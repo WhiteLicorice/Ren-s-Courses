@@ -12,15 +12,26 @@ function loadScript() {
     new Function(source)();
 }
 
-function buildDOM(chips = [], items = []) {
+function buildDOM(chips = [], items = [], types = []) {
     const chipHTML = chips.map(tag =>
         `<button class="course-filter-chip" data-tag="${tag}">${tag}</button>`
     ).join('');
+    const typeHTML = types.length
+        ? types.map(type =>
+              `<button class="material-type-chip" data-type="${type}" aria-pressed="false">${type}</button>`
+          ).join('') +
+          `<button id="material-type-filter-clear" style="display:none">Show All</button>`
+        : '';
     const clearBtn = `<button id="course-filter-clear" style="display:none">Clear</button>`;
-    const itemHTML = items.map(({ tags, label }) =>
-        `<div data-course-tags="${tags.join(' ')}">${label}</div>`
+    const itemHTML = items.map(({ tags = [], type = '', label }) =>
+        `<div data-course-tags="${tags.join(' ')}" data-material-type="${type}">${label}</div>`
     ).join('');
-    document.body.innerHTML = chipHTML + clearBtn + itemHTML;
+    document.body.innerHTML = chipHTML + typeHTML + clearBtn + itemHTML;
+}
+
+function byLabel(label) {
+    return [...document.querySelectorAll('[data-course-tags]')]
+        .find(el => el.textContent === label);
 }
 
 afterEach(() => {
@@ -149,5 +160,171 @@ describe('clearCourseFilter', () => {
     test('hide clear button after clear', () => {
         window.clearCourseFilter();
         expect(document.getElementById('course-filter-clear').style.display).toBe('none');
+    });
+});
+
+// ─── toggleMaterialType ──────────────────────────────────────────────────────
+
+describe('toggleMaterialType', () => {
+    beforeEach(() => {
+        buildDOM(
+            [],
+            [
+                { tags: ['cmsc-131'], type: 'lab', label: 'Lab A' },
+                { tags: ['cmsc-131'], type: 'lec', label: 'Lec A' },
+                { tags: ['cmsc-131'], type: '', label: 'Untyped A' },
+            ],
+            ['lab', 'lec']
+        );
+        loadScript();
+        window.initCourseFilter();
+    });
+
+    test('Lab hides lectures and untyped cards', () => {
+        window.toggleMaterialType('lab');
+        expect(byLabel('Lab A').style.display).toBe('');
+        expect(byLabel('Lec A').style.display).toBe('none');
+        expect(byLabel('Untyped A').style.display).toBe('none');
+    });
+
+    test('Lec hides labs and untyped cards', () => {
+        window.toggleMaterialType('lec');
+        expect(byLabel('Lec A').style.display).toBe('');
+        expect(byLabel('Lab A').style.display).toBe('none');
+        expect(byLabel('Untyped A').style.display).toBe('none');
+    });
+
+    test('toggling the active type again restores every card', () => {
+        window.toggleMaterialType('lab');
+        window.toggleMaterialType('lab');
+        expect(byLabel('Lab A').style.display).toBe('');
+        expect(byLabel('Lec A').style.display).toBe('');
+        expect(byLabel('Untyped A').style.display).toBe('');
+        expect(document.getElementById('material-type-filter-clear').style.display).toBe('none');
+    });
+
+    test('two active types show both typed cards and hide untyped', () => {
+        window.toggleMaterialType('lab');
+        window.toggleMaterialType('lec');
+        expect(byLabel('Lab A').style.display).toBe('');
+        expect(byLabel('Lec A').style.display).toBe('');
+        expect(byLabel('Untyped A').style.display).toBe('none');
+    });
+
+    test('persists the selected types as an array', () => {
+        window.toggleMaterialType('lab');
+        window.toggleMaterialType('lec');
+        expect(JSON.parse(localStorage.getItem('material-type-filter'))).toEqual(['lab', 'lec']);
+    });
+
+    test('reads the old single-value selection', () => {
+        localStorage.setItem('material-type-filter', 'lab');
+        window.initCourseFilter();
+        expect(byLabel('Lab A').style.display).toBe('');
+        expect(byLabel('Lec A').style.display).toBe('none');
+    });
+
+    test('updates aria-pressed and the active class', () => {
+        window.toggleMaterialType('lec');
+        expect(document.querySelector('[data-type="lab"]').getAttribute('aria-pressed')).toBe('false');
+        expect(document.querySelector('[data-type="lec"]').getAttribute('aria-pressed')).toBe('true');
+        expect(document.querySelector('[data-type="lec"]').classList.contains('bg-accent-dim')).toBe(true);
+    });
+
+    test('shows the type clear button while a type is active', () => {
+        window.toggleMaterialType('lab');
+        expect(document.getElementById('material-type-filter-clear').style.display).toBe('inline-flex');
+    });
+
+    test('ignores a saved type that is absent from the page', () => {
+        localStorage.setItem('material-type-filter', JSON.stringify(['lab']));
+        buildDOM(
+            [],
+            [
+                { type: 'lec', label: 'Lec B' },
+                { type: '', label: 'Untyped B' },
+            ],
+            ['lec']
+        );
+        loadScript();
+        window.initCourseFilter();
+
+        expect(byLabel('Lec B').style.display).toBe('');
+        expect(byLabel('Untyped B').style.display).toBe('');
+        expect(document.querySelector('[data-type="lec"]').getAttribute('aria-pressed')).toBe('false');
+        expect(document.getElementById('material-type-filter-clear').style.display).toBe('none');
+    });
+});
+
+// ─── clearMaterialType ───────────────────────────────────────────────────────
+
+describe('clearMaterialType', () => {
+    beforeEach(() => {
+        buildDOM(
+            [],
+            [
+                { type: 'lab', label: 'Lab A' },
+                { type: 'lec', label: 'Lec A' },
+                { type: '', label: 'Untyped A' },
+            ],
+            ['lab', 'lec']
+        );
+        loadScript();
+        window.initCourseFilter();
+        window.toggleMaterialType('lab');
+    });
+
+    test('shows all cards after clear', () => {
+        window.clearMaterialType();
+        expect(byLabel('Lab A').style.display).toBe('');
+        expect(byLabel('Lec A').style.display).toBe('');
+        expect(byLabel('Untyped A').style.display).toBe('');
+    });
+
+    test('persists an empty selection', () => {
+        window.clearMaterialType();
+        expect(JSON.parse(localStorage.getItem('material-type-filter'))).toEqual([]);
+    });
+
+    test('hides the clear button after clear', () => {
+        window.clearMaterialType();
+        expect(document.getElementById('material-type-filter-clear').style.display).toBe('none');
+    });
+});
+
+// ─── combined course and type filters ────────────────────────────────────────
+
+describe('combined course and type filters', () => {
+    beforeEach(() => {
+        buildDOM(
+            ['cmsc-131', 'cmsc-124'],
+            [
+                { tags: ['cmsc-131'], type: 'lab', label: '131 Lab' },
+                { tags: ['cmsc-131'], type: 'lec', label: '131 Lec' },
+                { tags: ['cmsc-124'], type: 'lab', label: '124 Lab' },
+            ],
+            ['lab', 'lec']
+        );
+        loadScript();
+        window.initCourseFilter();
+    });
+
+    test('an active course tag and type show only the intersection', () => {
+        window.toggleCourseFilter('cmsc-131');
+        window.toggleMaterialType('lab');
+
+        expect(byLabel('131 Lab').style.display).toBe('');
+        expect(byLabel('131 Lec').style.display).toBe('none');
+        expect(byLabel('124 Lab').style.display).toBe('none');
+    });
+
+    test('clearing the course filter keeps the type selection', () => {
+        window.toggleCourseFilter('cmsc-131');
+        window.toggleMaterialType('lab');
+        window.clearCourseFilter();
+
+        expect(byLabel('131 Lab').style.display).toBe('');
+        expect(byLabel('124 Lab').style.display).toBe('');
+        expect(byLabel('131 Lec').style.display).toBe('none');
     });
 });

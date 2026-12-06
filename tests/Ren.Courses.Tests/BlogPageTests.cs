@@ -106,6 +106,68 @@ public class BlogPageTests
     }
 
     [Fact]
+    public void Home_MaterialTypeChipsAndCardMarkersFollowVisibleTitles()
+    {
+        using var ctx = new BunitContext();
+        var service = CreateServiceWithPosts([
+            MaterialPost("lab-post", "Lab 1: Arrays"),
+            MaterialPost("lec-post", "Lecture 1: Introduction"),
+            MaterialPost("plain-post", "Reading"),
+        ]);
+        ctx.Services.AddSingleton(service);
+        ctx.Services.AddSingleton(new CourseContentProvider(service));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+        try
+        {
+            BuildTimeProvider.IsShowcaseMode = true;
+            var cut = ctx.Render<Blog>();
+
+            var types = cut.FindAll(".material-type-chip")
+                .Select(button => button.GetAttribute("data-type"))
+                .ToList();
+            Assert.Equal(["lab", "lec"], types);
+            Assert.Single(cut.FindAll("article[data-material-type=\"lab\"]"));
+            Assert.Single(cut.FindAll("article[data-material-type=\"lec\"]"));
+            Assert.Single(cut.FindAll("article:not([data-material-type])"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+        }
+    }
+
+    [Fact]
+    public void Home_WithoutTypedTitles_OmitsTheTypeFilter()
+    {
+        using var ctx = new BunitContext();
+        var service = CreateServiceWithPosts([
+            MaterialPost("reading-post", "Reading"),
+            MaterialPost("handout-post", "Handout"),
+        ]);
+        ctx.Services.AddSingleton(service);
+        ctx.Services.AddSingleton(new CourseContentProvider(service));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+        try
+        {
+            BuildTimeProvider.IsShowcaseMode = true;
+            var cut = ctx.Render<Blog>();
+
+            Assert.Empty(cut.FindAll(".material-type-chip"));
+            Assert.Equal(2, cut.FindAll("article:not([data-material-type])").Count);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+        }
+    }
+
+    [Fact]
     public void Article_WithSubmissions_RendersCompactSubmissionMenuBesideDownload()
     {
         using var ctx = new BunitContext();
@@ -638,6 +700,18 @@ public class BlogPageTests
 
         Assert.Contains("No Interop", cut.Markup);
     }
+
+    private static Post<CourseFrontMatter> MaterialPost(string url, string title) => new()
+    {
+        Url = url,
+        HtmlContent = "<p>Body</p>",
+        FrontMatter = new CourseFrontMatter
+        {
+            Title = title,
+            Published = new DateTime(2026, 3, 1),
+            Tags = ["fixture-course-a"],
+        },
+    };
 
     private static void ConfigureArticleScripts(BunitContext ctx, PdfGenerationManifest? manifest = null)
     {

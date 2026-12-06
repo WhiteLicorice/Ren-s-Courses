@@ -97,6 +97,52 @@ test.describe('Materials Filtered Page (/materials/fixture-course-a)', () => {
     // Published date is rendered as a <time> element.
     await expect(firstCard.locator('time')).toBeVisible();
   });
+
+  // ── Material type filter ────────────────────────────────────────────────────
+
+  test('type chips render and the course chips stay off this page', async ({ page }) => {
+    const types = await page.locator('.material-type-chip').evaluateAll(buttons =>
+      buttons.map(button => button.getAttribute('data-type'))
+    );
+    expect(types).toContain('lab');
+    expect(types).toContain('lec');
+    await expect(page.locator('.material-type-chip[data-type="all"]')).toHaveCount(0);
+    await expect(page.locator('.course-filter-chip')).toHaveCount(0);
+  });
+
+  test('Lab filters a course page with type chips only', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lab"]').click();
+    await expect(page.locator('.material-type-chip[data-type="lab"]'))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#material-type-filter-clear')).toBeVisible();
+
+    expect(await page.locator('article[data-material-type="lab"]:visible').count())
+      .toBeGreaterThan(0);
+    await expect(page.locator('article[data-material-type="lec"]:visible')).toHaveCount(0);
+    await expect(page.locator('article:not([data-material-type]):visible')).toHaveCount(0);
+  });
+
+  test('Lec filters a course page to lecture cards', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lec"]').click();
+    await expect(page.locator('.material-type-chip[data-type="lec"]'))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#material-type-filter-clear')).toBeVisible();
+
+    expect(await page.locator('article[data-material-type="lec"]:visible').count())
+      .toBeGreaterThan(0);
+    await expect(page.locator('article[data-material-type="lab"]:visible')).toHaveCount(0);
+  });
+
+  test('Show All restores the untyped card too', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lab"]').click();
+    await page.locator('#material-type-filter-clear').click();
+
+    await expect(page.locator('.material-type-chip[data-type="lab"]'))
+      .toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#material-type-filter-clear')).not.toBeVisible();
+    expect(await page.locator('article:not([data-material-type]):visible').count())
+      .toBeGreaterThan(0);
+  });
 });
 
 // ── Article page (/articles/fixture-course-a-lab1) ───────────────────────────

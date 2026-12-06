@@ -68,6 +68,7 @@
                 }
                 else
                 {
+                    <CourseFilter Types="@GetMaterialTypes()" />
                     <PostsList Posts="filteredPosts" />
                 }
             </div>
@@ -90,6 +91,17 @@
     private IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts()
     {
         return CourseContentProvider.GetVisiblePosts();
+    }
+
+    private IReadOnlyList<string> GetMaterialTypes()
+    {
+        if (filteredPosts is null) return [];
+        return filteredPosts
+            .Select(p => p.FrontMatter.MaterialTypeKey)
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t == "lab" ? 0 : 1)
+            .ToList();
     }
 
     protected override void OnInitialized()

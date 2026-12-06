@@ -133,4 +133,91 @@ test.describe('Home Page (/)', () => {
       }
     }
   });
+
+  // ── Material type filter ────────────────────────────────────────────────────
+
+  test('material type chips come from visible titles', async ({ page }) => {
+    const types = await page.locator('.material-type-chip').evaluateAll(buttons =>
+      buttons.map(button => button.getAttribute('data-type'))
+    );
+    expect(types).toContain('lab');
+    expect(types).toContain('lec');
+    await expect(page.locator('.material-type-chip[data-type="all"]')).toHaveCount(0);
+  });
+
+  test('Lab shows only laboratory cards', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lab"]').click();
+    await expect(page.locator('.material-type-chip[data-type="lab"]'))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#material-type-filter-clear')).toBeVisible();
+
+    expect(await page.locator('article[data-material-type="lab"]:visible').count())
+      .toBeGreaterThan(0);
+    await expect(page.locator('article[data-material-type="lec"]:visible')).toHaveCount(0);
+    await expect(
+      page.locator('article[data-course-tags]:not([data-material-type]):visible')
+    ).toHaveCount(0);
+  });
+
+  test('Lec shows only lecture cards', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lec"]').click();
+    await expect(page.locator('.material-type-chip[data-type="lec"]'))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#material-type-filter-clear')).toBeVisible();
+
+    expect(await page.locator('article[data-material-type="lec"]:visible').count())
+      .toBeGreaterThan(0);
+    await expect(page.locator('article[data-material-type="lab"]:visible')).toHaveCount(0);
+  });
+
+  test('toggling the active type restores every card', async ({ page }) => {
+    const labChip = page.locator('.material-type-chip[data-type="lab"]');
+    await labChip.click();
+    await labChip.click();
+
+    await expect(labChip).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#material-type-filter-clear')).not.toBeVisible();
+    expect(await page.locator('article[data-material-type="lab"]:visible').count())
+      .toBeGreaterThan(0);
+    expect(await page.locator('article[data-material-type="lec"]:visible').count())
+      .toBeGreaterThan(0);
+    expect(await page.locator(
+      'article[data-course-tags]:not([data-material-type]):visible'
+    ).count()).toBeGreaterThan(0);
+  });
+
+  test('Show All restores every card', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lab"]').click();
+    await page.locator('#material-type-filter-clear').click();
+
+    await expect(page.locator('.material-type-chip[data-type="lab"]'))
+      .toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#material-type-filter-clear')).not.toBeVisible();
+    expect(await page.locator('article[data-material-type="lab"]:visible').count())
+      .toBeGreaterThan(0);
+    expect(await page.locator('article[data-material-type="lec"]:visible').count())
+      .toBeGreaterThan(0);
+  });
+
+  test('course and type filters combine', async ({ page }) => {
+    await page.locator('.course-filter-chip[data-tag="fixture-course-a"]').click();
+    await page.locator('.material-type-chip[data-type="lab"]').click();
+
+    const visible = page.locator('article[data-course-tags]:visible');
+    expect(await visible.count()).toBeGreaterThan(0);
+    for (const card of await visible.all()) {
+      expect(await card.getAttribute('data-course-tags')).toContain('fixture-course-a');
+      expect(await card.getAttribute('data-material-type')).toBe('lab');
+    }
+  });
+
+  test('type selection survives a reload', async ({ page }) => {
+    await page.locator('.material-type-chip[data-type="lec"]').click();
+    await page.reload();
+    await page.waitForLoadState('load');
+
+    await expect(page.locator('.material-type-chip[data-type="lec"]'))
+      .toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('article[data-material-type="lab"]:visible')).toHaveCount(0);
+  });
 });

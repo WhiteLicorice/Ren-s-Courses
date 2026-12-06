@@ -1,5 +1,5 @@
 ---
-title: Fixture Due Today
+title: Fixture Lecture Due Today
 subtitle: Fixture Course A Due Today
 lead: A fixture whose deadline is the frozen build day, for the e2e suite.
 published: 2026-09-01

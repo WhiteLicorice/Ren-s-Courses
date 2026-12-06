@@ -27,7 +27,7 @@
         <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
 
         <div class="text-left">
-            <CourseFilter Tags="@_allTags" />
+            <CourseFilter Tags="@_allTags" Types="@_materialTypes" />
             @if (_visiblePosts.Any())
             {
                 <PostsList Posts="@blazorStaticContentService.Posts" />
@@ -281,6 +281,7 @@
     [Parameter] public string? FileName { get; set; }
     Post<CourseFrontMatter>? post;
     IReadOnlyList<string> _allTags = [];
+    IReadOnlyList<string> _materialTypes = [];
     List<Post<CourseFrontMatter>> _visiblePosts = [];
     List<DiagramMarkers.BodySegment> _bodySegments = [];
 
@@ -293,6 +294,12 @@
             .SelectMany(p => p.FrontMatter.Tags)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        _materialTypes = _visiblePosts
+            .Select(p => p.FrontMatter.MaterialTypeKey)
+            .OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t == "lab" ? 0 : 1)
             .ToList();
 
         if (string.IsNullOrWhiteSpace(FileName)) return;
