@@ -27,7 +27,9 @@ public class DiagramContentHygieneTests
                 continue;
 
             var candidate = Path.Combine(dir.FullName, "Content", "Materials");
-            return Directory.Exists(candidate) ? candidate : null;
+            var hasMarkdown = Directory.Exists(candidate)
+                && Directory.EnumerateFiles(candidate, "*.md", SearchOption.AllDirectories).Any();
+            return hasMarkdown ? candidate : null;
         }
 
         return null;
@@ -37,6 +39,44 @@ public class DiagramContentHygieneTests
         FindMaterialsDirectory(AppContext.BaseDirectory)
         ?? throw new InvalidOperationException(
             "Content/Materials is absent. MaterialDepotFact skips this test in that case.");
+
+    [Fact]
+    public void FindMaterialsDirectory_ReturnsNullWhenMaterialsFolderHasNoMarkdown()
+    {
+        var root = Path.Combine(Path.GetTempPath(),
+            $"ren-courses-depot-{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "Content", "Materials"));
+            File.WriteAllText(Path.Combine(root, "BlazorStaticMinimalBlog.csproj"), "<Project />");
+
+            Assert.Null(FindMaterialsDirectory(root));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void FindMaterialsDirectory_ReturnsTheFolderWhenItHoldsMarkdown()
+    {
+        var root = Path.Combine(Path.GetTempPath(),
+            $"ren-courses-depot-{Guid.NewGuid():N}");
+        try
+        {
+            var materials = Path.Combine(root, "Content", "Materials");
+            Directory.CreateDirectory(materials);
+            File.WriteAllText(Path.Combine(root, "BlazorStaticMinimalBlog.csproj"), "<Project />");
+            File.WriteAllText(Path.Combine(materials, "lesson.md"), "# Lesson");
+
+            Assert.Equal(materials, FindMaterialsDirectory(root));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
 
     [MaterialDepotFact]
     public void AllDiagrams_HaveValidUniqueKeys()
