@@ -113,6 +113,14 @@ Put an image in a `media` folder beside the Markdown file. Reference it as `medi
 
 Two materials in different folders must not share a slug. The build stops and names both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and names the file, the slug, and the allowed characters.
 
+### Material Types
+
+The Lab and Lec filters read the material title. A title that contains `Lab`, `Laboratory`, `Lec`, or `Lecture` becomes a lab or lecture entry. Matching ignores case. It accepts a number with no space, such as `Lab1`.
+
+A title that names both types takes the type named first. For example, `Lab 1 Lecture Notes` is a lab. A title that names neither type stays untyped. Untyped materials stay visible while no type is selected.
+
+The home page and every course tag page show Lab and Lec buttons below the course chips. A button appears only when the visible materials on that page include that type. Select a button to filter, and select it again to remove the filter. Show All clears every selected type. The filter keeps the date order and does not reorder the cards.
+
 ### Submission Links
 
 A material that requires a deliverable can declare one or more submission forms. The list is optional. Each entry renders as a named action on that material's article page.

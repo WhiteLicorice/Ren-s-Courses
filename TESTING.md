@@ -19,13 +19,13 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 12 suites, 223 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
+| JS | `npm test` | 12 suites, 237 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 301 tests | Yes |
 | Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 42 tests | Yes |
-| End-to-end | `npm run test:e2e` | 352 tests | No |
+| End-to-end | `npm run test:e2e` | 374 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-We measured the JS, .NET, Python, and end-to-end counts on 2026-11-11 on `master` after the B-004, B-005, B-006, B-008, and B-012 merges. The .NET gate now has 274 tests after term-window time coverage on 2026-11-16. The Python gate now has 42 tests after PHT midnight, case-insensitive release, and draft-key coverage. The Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+We measured the JS, .NET, Python, and end-to-end counts on 2026-11-11 on `master` after the B-004, B-005, B-006, B-008, and B-012 merges. The JS gate now has 237 tests and the .NET gate now has 301 tests after the Lab and Lec filter on 2026-12-06. The .NET count includes 6 tests that skip without the private material depot. The end-to-end inventory is 374 tests, confirmed with `npx playwright test --list`. The last executed end-to-end count is older. The Python gate now has 42 tests after PHT midnight, case-insensitive release, and draft-key coverage. The Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -43,7 +43,7 @@ Then run the suite:
 dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj
 ```
 
-The five content-hygiene tests and the material-layout real-corpus lint read `Content/Materials`. A clone without the private material depot has no such folder, so those six tests skip with `MaterialDepotFact`. The workflow clones the depot before the .NET gate, and its guard fails earlier if the checkout is empty.
+The five content-hygiene tests and the material-layout real-corpus lint read `Content/Materials`. A clone without the private material depot has no Markdown there, so those six tests skip with `MaterialDepotFact`. The guard requires at least one Markdown file, so an empty folder also skips. The workflow clones the depot before the .NET gate, and its guard fails earlier if the checkout is empty.
 
 ### Patterns to Keep
 
@@ -207,8 +207,8 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 
 | Spec file | What it covers |
 |---|---|
-| `home.spec.js` | `/`, the title, the glitch text, the lead, and the chip filter |
-| `materials.spec.js` | `/materials`, `/materials/{tag}`, `/articles/{slug}`, the tag cloud, post cards, the generated and external download actions, code blocks, and the copy button |
+| `home.spec.js` | `/`, the title, the glitch text, the lead, the course chip filter, and the Lab/Lec filter |
+| `materials.spec.js` | `/materials`, `/materials/{tag}`, `/articles/{slug}`, the tag cloud, the Lab/Lec filter, post cards, the generated and external download actions, code blocks, and the copy button |
 | `nested-materials.spec.js` | The nested fixture: the flat article URL, the image beside the file, the generated PDF link, and the image entry in the offline manifest |
 | `relative-materials.spec.js` | The fixture content built with a relative ContentPath, served under `/` and `/Ren-s-Courses/`: exact article URL, image natural width, linked PDF, and worker readiness |
 | `faqs.spec.js` | `/faqs`, the sections, the chip filter, the accordion, hash deep-linking, and `hashchange` |
