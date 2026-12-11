@@ -18,7 +18,7 @@
                 <span class="text-accent">./</span>Materials
             </h1>
             <p class="text-text-dim max-w-2xl mx-auto">
-                Browse materials by courses and topics.
+                Materials for A.Y. @_academicYearLabel.
             </p>
             <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
         </div>
@@ -29,6 +29,9 @@
     else
     {
         @* VIEW 2: SPECIFIC TAG LISTING *@
+        @{
+            var materialCount = filteredPosts?.Count ?? 0;
+        }
         <div>
             <div class="text-center mb-12">
                 @* 1. Title *@
@@ -38,16 +41,16 @@
 
                 @* 2. Description *@
                 <p class="text-text-dim max-w-2xl mx-auto">
-                    Displaying <span class="text-text-main font-semibold">@filteredPosts?.Count</span> materials.
+                    Displaying <span class="text-text-main font-semibold tabular-nums">@materialCount</span> @(materialCount == 1 ? "material" : "materials").
                 </p>
 
                 @* 3. Divider Line *@
                 <div class="mt-12 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
 
-                @* 4. Navigation (Moved Here) *@
+                @* 4. Navigation *@
                 <div class="flex justify-center">
                     <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl"
-                        class="inline-flex items-center gap-2 text-sm text-text-dim hover:text-accent transition-colors group">
+                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-2 text-sm text-text-dim hover:text-accent transition-colors group">
                         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -68,13 +71,25 @@
                 }
                 else
                 {
-                    <PostsList Posts="filteredPosts" />
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm text-text-dim">
+                        <span class="font-mono tabular-nums" data-materials-count aria-live="polite">
+                            @(materialCount == 1 ? "1 material" : $"{materialCount} materials")
+                        </span>
+                        <button type="button"
+                                data-materials-toggle-all
+                                onclick="toggleAllCourseSections()"
+                                aria-expanded="true"
+                                class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                            Collapse all
+                        </button>
+                    </div>
+                    <PostsList Posts="filteredPosts" GroupBySection="true" />
                 }
             </div>
 
             <div class="mt-16 pt-8 border-t border-border-muted flex justify-center">
                 <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl"
-                    class="px-6 py-2 rounded border border-border-muted text-sm font-medium text-text-dim hover:border-accent hover:text-accent transition-all">
+                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-6 py-2 rounded border border-border-muted text-sm font-medium text-text-dim hover:border-accent hover:text-accent transition-all">
                     View Other Materials
                 </a>
             </div>
@@ -86,6 +101,7 @@
     [Parameter] public string? TagName { get; set; }
 
     List<Post<CourseFrontMatter>>? filteredPosts;
+    string _academicYearLabel = string.Empty;
 
     private IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts()
     {
@@ -94,11 +110,19 @@
 
     protected override void OnInitialized()
     {
+        _academicYearLabel = GetAcademicYearLabel(BuildTimeProvider.LocalTermStart);
+
         if (!string.IsNullOrWhiteSpace(TagName))
         {
             filteredPosts = CourseContentProvider.GetVisiblePosts()
-                .Where(x => x.FrontMatter.Tags.Contains(TagName))
+                .Where(x => x.FrontMatter.Tags.Contains(TagName, StringComparer.OrdinalIgnoreCase))
                 .ToList();
         }
+    }
+
+    private static string GetAcademicYearLabel(DateTime localTermStart)
+    {
+        var startYear = localTermStart.Month >= 8 ? localTermStart.Year : localTermStart.Year - 1;
+        return $"{startYear}-{startYear + 1}";
     }
 }
