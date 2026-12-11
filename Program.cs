@@ -48,7 +48,8 @@ builder.Services.AddBlazorStaticService(opt =>
     // wwwroot/pdfs reaches the output with the rest of wwwroot. A layout that
     // generates its PDFs elsewhere publishes them to the same pdfs/ URL.
     if (!siteLayout.PublishesPdfsFromWwwroot)
-        opt.ContentToCopyToOutput.Add(new ContentToCopy(siteLayout.PdfOutputDirectory, "pdfs"));
+        opt.ContentToCopyToOutput.Add(new ContentToCopy(
+            Path.Combine(contentRootPath, siteLayout.PdfOutputDirectory), "pdfs"));
 })
 .AddBlazorStaticContentService<CourseFrontMatter>(opt =>
 {
@@ -173,7 +174,8 @@ app.MapRazorComponents<App>();
 if (!isDevelopment)
     ProductionOutput.Reset(contentRootPath, siteLayout.OutputFolderName);
 
-app.UseBlazorStaticGenerator(shutdownApp: !app.Environment.IsDevelopment());
+siteLayout.RunWithContentWorkingDirectory(() =>
+    app.UseBlazorStaticGenerator(shutdownApp: !app.Environment.IsDevelopment()));
 
 app.Run();
 
@@ -222,12 +224,41 @@ internal sealed record SiteLayout(
         ? Path.Combine(AppContext.BaseDirectory, "Content", "Courses")
         : Path.Combine(ContentRoot, "Courses");
 
-    // BlazorStatic resolves a relative ContentPath against the bin folder. Production
-    // and the relative fixture use that relative path. The absolute e2e fixture does
-    // not copy its tree to bin, so it passes an absolute path.
+    // BlazorStatic resolves a relative ContentPath against the bin folder when parsing
+    // posts, but UseBlazorStaticContent passes Path.GetFullPath(ContentPath) to
+    // PhysicalFileProvider against Environment.CurrentDirectory. Production and the
+    // relative fixture use that relative path. The absolute e2e fixture does not copy
+    // its tree to bin, so it passes an absolute path.
     internal string ContentPathFor(string contentRootPath) => this == EndToEndFixture
         ? Path.GetFullPath(Path.Combine(contentRootPath, ContentRoot))
         : ContentRoot;
+
+    internal string? ContentWorkingDirectory => this == RelativeFixture
+        ? AppContext.BaseDirectory
+        : null;
+
+    internal void RunWithContentWorkingDirectory(Action action) =>
+        RunWithContentWorkingDirectory(action, ContentWorkingDirectory);
+
+    internal static void RunWithContentWorkingDirectory(Action action, string? targetDirectory)
+    {
+        if (targetDirectory is null)
+        {
+            action();
+            return;
+        }
+
+        var previousDirectory = Environment.CurrentDirectory;
+        Environment.CurrentDirectory = targetDirectory;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previousDirectory;
+        }
+    }
 
     internal bool PublishesPdfsFromWwwroot => PdfOutputDirectory == Production.PdfOutputDirectory;
 
