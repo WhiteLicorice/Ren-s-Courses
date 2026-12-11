@@ -1,7 +1,8 @@
 # B-068 — Wave 7 Null.razor profanity comment nit
 
-**Status:** TODO
-**Severity:** Future-deferred non-MVP
+**Status:** DONE
+**Severity:** Nice to have
+**Source:** Wave 7 Ponytail audit on 2026-12-11.
 **Depends on:** —
 
 ## Impact
@@ -28,3 +29,7 @@ Promote during the next cleanup pass on `Components/`.
 
 - `Components/Null.razor` contains no informal profanity.
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

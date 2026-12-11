@@ -1,6 +1,6 @@
 # B-063 — Wave 6 client JS and E2E dead code and unused import nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Ponytail client JS, Jest, and Playwright audit on 2026-12-11.
 **Depends on:** —
@@ -22,3 +22,7 @@ Commented-out dead code in the table-of-contents builder and an unused fixture i
 ## Acceptance criteria
 
 - `npm test` and `npm run test:e2e` pass with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

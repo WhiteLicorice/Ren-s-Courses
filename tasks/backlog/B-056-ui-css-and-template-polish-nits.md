@@ -1,6 +1,6 @@
 # B-056 — UI, CSS, and template polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Impeccable UI/CSS audit and independent review on 2026-12-11.
 **Depends on:** —
@@ -26,3 +26,7 @@ Minor CSS duplication, duplicate head metadata, and small semantic/visual polish
 ## Acceptance criteria
 
 - Jest and Playwright E2E suites pass with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

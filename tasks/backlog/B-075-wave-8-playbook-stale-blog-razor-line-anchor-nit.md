@@ -1,6 +1,6 @@
 # B-075 — Wave 8 PLAYBOOK.md stale Blog.razor line anchor nit
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail docs and copy audit on 2026-12-11.
 **Depends on:** —
@@ -28,3 +28,7 @@ Promote during the next documentation maintenance pass.
 ## Acceptance criteria
 
 - `PLAYBOOK.md` references the accurate sticky TOC container location in `Components/Pages/Blog.razor`.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

@@ -1,7 +1,8 @@
 # B-069 — Wave 7 E2E calendar wait, console logging, evidence gating, and showcase empty-state nits
 
-**Status:** TODO
-**Severity:** Future-deferred non-MVP
+**Status:** DONE
+**Severity:** Nice to have
+**Source:** Wave 7 Ponytail audit on 2026-12-11.
 **Depends on:** —
 
 ## Impact
@@ -33,3 +34,7 @@ Promote during the next maintenance pass on `tests/e2e/` or `wwwroot/js/showcase
 ## Acceptance criteria
 
 - `npm test` and `npm run test:e2e` pass with 0 regressions.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

@@ -1,6 +1,6 @@
 # B-061 — Wave 6 C# backend project and whitespace-tag polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Ponytail C# backend audit on 2026-12-11.
 **Depends on:** —
@@ -23,3 +23,7 @@ A dead `<InternalsVisibleTo>` property inside `<PropertyGroup>` duplicates `Prop
 
 - Both cleanup items are implemented with regression tests for whitespace-only tag lists.
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

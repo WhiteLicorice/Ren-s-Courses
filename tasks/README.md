@@ -159,28 +159,28 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-052 | [C# build fix, course identity and provider hardening, and route pruning](backlog/B-052-csharp-build-fix-course-identity-provider-hardening-and-route-pruning.md) | DONE | B-050 |
 | B-053 | [WCAG AA theme contrast, focus rings, touch targets, and UI accessibility polish](backlog/B-053-wcag-aa-theme-contrast-focus-rings-touch-targets-and-a11y-polish.md) | DONE | B-047, B-050 |
 | B-054 | [Python RSS and CI hardening, and docs and board sync](backlog/B-054-python-rss-ci-hardening-and-docs-board-sync.md) | DONE | B-051 |
-| B-055 | [C# backend minor polish and micro-optimizations](backlog/B-055-csharp-backend-minor-polish-and-micro-optimizations.md) | TODO | — |
-| B-056 | [UI, CSS, and template polish nits](backlog/B-056-ui-css-and-template-polish-nits.md) | TODO | — |
-| B-057 | [Client JS, service worker, and Jest fixture polish nits](backlog/B-057-client-js-service-worker-and-jest-fixture-polish-nits.md) | TODO | — |
-| B-058 | [CI workflow, feed filename, and content-check script polish nits](backlog/B-058-ci-workflow-feed-filename-and-content-check-polish-nits.md) | TODO | — |
-| B-059 | [Repository documentation layout and banner wording polish nits](backlog/B-059-repository-docs-layout-and-banner-wording-polish-nits.md) | TODO | — |
-| B-060 | [RensMarkdownTemplates docs, comments, and minor resource polish nits](backlog/B-060-rensmarkdowntemplates-docs-comments-and-resource-polish-nits.md) | TODO | — |
-| B-061 | [Wave 6 C# backend project and whitespace-tag polish nits](backlog/B-061-wave-6-csharp-backend-project-and-whitespace-tag-nits.md) | TODO | — |
-| B-062 | [Wave 6 UI aria-label and calendar tabindex polish nits](backlog/B-062-wave-6-ui-aria-label-and-calendar-tabindex-nits.md) | TODO | — |
-| B-063 | [Wave 6 client JS and E2E dead code and unused import nits](backlog/B-063-wave-6-client-js-and-e2e-dead-code-nits.md) | TODO | — |
-| B-064 | [Wave 6 gitignore unreachable vscode negation rules nit](backlog/B-064-wave-6-gitignore-unreachable-vscode-negation-nit.md) | TODO | — |
-| B-065 | [Wave 6 TESTING.md and DESIGN.md minor wording alignment nits](backlog/B-065-wave-6-testing-and-design-docs-minor-alignment-nits.md) | TODO | — |
-| B-066 | [Wave 6 RensMarkdownTemplates csproj, HTTP disposal, and CLI parsing nits](backlog/B-066-wave-6-rensmarkdowntemplates-csproj-http-and-cli-nits.md) | TODO | — |
-| B-067 | [Wave 7 C# launchSettings nesting and legacy test namespace nits](backlog/B-067-wave-7-csharp-launchsettings-and-test-namespace-nits.md) | TODO | — |
-| B-068 | [Wave 7 Null.razor profanity comment nit](backlog/B-068-wave-7-null-razor-comment-polish-nit.md) | TODO | — |
-| B-069 | [Wave 7 E2E calendar wait, console logging, evidence gating, and showcase empty-state nits](backlog/B-069-wave-7-e2e-and-showcase-empty-state-nits.md) | TODO | — |
-| B-070 | [Wave 7 RensMarkdownTemplates test helper, cache dedup, and pipeline hash nits](backlog/B-070-wave-7-rensmarkdowntemplates-helper-cache-and-hash-nits.md) | TODO | — |
-| B-071 | [Wave 8 C# backend comment polish nits](backlog/B-071-wave-8-csharp-backend-comment-polish-nits.md) | TODO | — |
-| B-072 | [Wave 8 Svg.razor stale FIXME comment nit](backlog/B-072-wave-8-svg-razor-stale-fixme-comment-nit.md) | TODO | — |
-| B-073 | [Wave 8 client JS fallback and passive scroll listener nits](backlog/B-073-wave-8-client-js-fallback-and-passive-scroll-nits.md) | TODO | — |
-| B-074 | [Wave 8 task board metadata consistency nit for B-067 through B-070](backlog/B-074-wave-8-task-board-metadata-consistency-nit.md) | TODO | — |
-| B-075 | [Wave 8 PLAYBOOK.md stale Blog.razor line anchor nit](backlog/B-075-wave-8-playbook-stale-blog-razor-line-anchor-nit.md) | TODO | — |
-| B-076 | [Wave 8 RensMarkdownTemplates test helper stdout, SHA256 disposal, and comment nits](backlog/B-076-wave-8-rensmarkdowntemplates-stdout-sha256-and-comment-nits.md) | TODO | — |
+| B-055 | [C# backend minor polish and micro-optimizations](backlog/B-055-csharp-backend-minor-polish-and-micro-optimizations.md) | DONE | — |
+| B-056 | [UI, CSS, and template polish nits](backlog/B-056-ui-css-and-template-polish-nits.md) | DONE | — |
+| B-057 | [Client JS, service worker, and Jest fixture polish nits](backlog/B-057-client-js-service-worker-and-jest-fixture-polish-nits.md) | DONE | — |
+| B-058 | [CI workflow, feed filename, and content-check script polish nits](backlog/B-058-ci-workflow-feed-filename-and-content-check-polish-nits.md) | DONE | — |
+| B-059 | [Repository documentation layout and banner wording polish nits](backlog/B-059-repository-docs-layout-and-banner-wording-polish-nits.md) | DONE | — |
+| B-060 | [RensMarkdownTemplates docs, comments, and minor resource polish nits](backlog/B-060-rensmarkdowntemplates-docs-comments-and-resource-polish-nits.md) | DONE | — |
+| B-061 | [Wave 6 C# backend project and whitespace-tag polish nits](backlog/B-061-wave-6-csharp-backend-project-and-whitespace-tag-nits.md) | DONE | — |
+| B-062 | [Wave 6 UI aria-label and calendar tabindex polish nits](backlog/B-062-wave-6-ui-aria-label-and-calendar-tabindex-nits.md) | DONE | — |
+| B-063 | [Wave 6 client JS and E2E dead code and unused import nits](backlog/B-063-wave-6-client-js-and-e2e-dead-code-nits.md) | DONE | — |
+| B-064 | [Wave 6 gitignore unreachable vscode negation rules nit](backlog/B-064-wave-6-gitignore-unreachable-vscode-negation-nit.md) | DONE | — |
+| B-065 | [Wave 6 TESTING.md and DESIGN.md minor wording alignment nits](backlog/B-065-wave-6-testing-and-design-docs-minor-alignment-nits.md) | DONE | — |
+| B-066 | [Wave 6 RensMarkdownTemplates csproj, HTTP disposal, and CLI parsing nits](backlog/B-066-wave-6-rensmarkdowntemplates-csproj-http-and-cli-nits.md) | DONE | — |
+| B-067 | [Wave 7 C# launchSettings nesting and legacy test namespace nits](backlog/B-067-wave-7-csharp-launchsettings-and-test-namespace-nits.md) | DONE | — |
+| B-068 | [Wave 7 Null.razor profanity comment nit](backlog/B-068-wave-7-null-razor-comment-polish-nit.md) | DONE | — |
+| B-069 | [Wave 7 E2E calendar wait, console logging, evidence gating, and showcase empty-state nits](backlog/B-069-wave-7-e2e-and-showcase-empty-state-nits.md) | DONE | — |
+| B-070 | [Wave 7 RensMarkdownTemplates test helper, cache dedup, and pipeline hash nits](backlog/B-070-wave-7-rensmarkdowntemplates-helper-cache-and-hash-nits.md) | DONE | — |
+| B-071 | [Wave 8 C# backend comment polish nits](backlog/B-071-wave-8-csharp-backend-comment-polish-nits.md) | DONE | — |
+| B-072 | [Wave 8 Svg.razor stale FIXME comment nit](backlog/B-072-wave-8-svg-razor-stale-fixme-comment-nit.md) | DONE | — |
+| B-073 | [Wave 8 client JS fallback and passive scroll listener nits](backlog/B-073-wave-8-client-js-fallback-and-passive-scroll-nits.md) | DONE | — |
+| B-074 | [Wave 8 task board metadata consistency nit for B-067 through B-070](backlog/B-074-wave-8-task-board-metadata-consistency-nit.md) | DONE | — |
+| B-075 | [Wave 8 PLAYBOOK.md stale Blog.razor line anchor nit](backlog/B-075-wave-8-playbook-stale-blog-razor-line-anchor-nit.md) | DONE | — |
+| B-076 | [Wave 8 RensMarkdownTemplates test helper stdout, SHA256 disposal, and comment nits](backlog/B-076-wave-8-rensmarkdowntemplates-stdout-sha256-and-comment-nits.md) | DONE | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 

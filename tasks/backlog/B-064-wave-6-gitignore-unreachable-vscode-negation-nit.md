@@ -1,6 +1,6 @@
 # B-064 — Wave 6 gitignore unreachable vscode negation rules nit
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Ponytail tooling and CI audit on 2026-12-11.
 **Depends on:** —
@@ -21,3 +21,7 @@
 ## Acceptance criteria
 
 - `.gitignore` has no contradictory `.vscode` rules and `git status` remains clean.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

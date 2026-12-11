@@ -1,6 +1,6 @@
 # B-066 — Wave 6 RensMarkdownTemplates csproj, HTTP disposal, and CLI parsing nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Ponytail RensMarkdownTemplates audit on 2026-12-11.
 **Depends on:** —
@@ -24,3 +24,7 @@ Three minor cleanup items remain in `Dependencies/RensMarkdownTemplates`: a no-o
 ## Acceptance criteria
 
 - `dotnet test tests/RensMarkdownTemplates.Tests/RensMarkdownTemplates.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

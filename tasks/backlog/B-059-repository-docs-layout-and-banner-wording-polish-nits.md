@@ -1,6 +1,6 @@
 # B-059 — Repository documentation layout and banner wording polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Impeccable docs and copy audit on 2026-12-11.
 **Depends on:** —
@@ -22,3 +22,7 @@ Two minor documentation omissions remain in `README.md` and `PLAYBOOK.md`.
 ## Acceptance criteria
 
 - Updated docs contain zero em/en dashes and zero prose semicolons.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

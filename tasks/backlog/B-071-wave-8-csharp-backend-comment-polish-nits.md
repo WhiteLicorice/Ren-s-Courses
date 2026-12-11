@@ -1,6 +1,6 @@
 # B-071 — Wave 8 C# backend comment polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail C# backend audit on 2026-12-11.
 **Depends on:** —
@@ -30,3 +30,7 @@ Promote during the next maintenance pass on `Program.cs` or `Services/BuildTimeP
 ## Acceptance criteria
 
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

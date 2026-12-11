@@ -1,6 +1,6 @@
 # B-072 — Wave 8 Svg.razor stale FIXME comment nit
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail UI and accessibility audit on 2026-12-11.
 **Depends on:** —
@@ -28,3 +28,7 @@ Promote during the next cleanup pass on `Components/`.
 ## Acceptance criteria
 
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

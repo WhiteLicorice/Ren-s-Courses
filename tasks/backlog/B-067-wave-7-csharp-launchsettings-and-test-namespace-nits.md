@@ -1,7 +1,8 @@
 # B-067 — Wave 7 C# launchSettings nesting and legacy test namespace nits
 
-**Status:** TODO
-**Severity:** Future-deferred non-MVP
+**Status:** DONE
+**Severity:** Nice to have
+**Source:** Wave 7 Ponytail audit on 2026-12-11.
 **Depends on:** —
 
 ## Impact
@@ -30,3 +31,7 @@ Promote during the next maintenance pass on `Properties/launchSettings.json` or 
 
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
 - `Properties/launchSettings.json` validates with `"IIS Express"` as a direct child of `"profiles"`.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.
