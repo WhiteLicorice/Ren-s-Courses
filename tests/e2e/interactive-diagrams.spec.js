@@ -495,12 +495,11 @@ test('a below-the-fold widget is ready before it enters the viewport', async ({ 
                 initialized: element.dataset.diagramInitialized
             };
         });
-        if (state.top < state.viewportHeight && state.initialized === 'true') {
-            readyBeforeVisible = true;
+        if (state.initialized === 'true') {
+            readyBeforeVisible = state.top >= state.viewportHeight;
             break;
         }
-        if (state.initialized === 'true' && state.top >= state.viewportHeight) {
-            readyBeforeVisible = true;
+        if (state.top < state.viewportHeight) {
             break;
         }
         await page.evaluate(() => window.scrollBy(0, 120));

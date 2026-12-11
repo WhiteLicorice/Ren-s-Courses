@@ -9,7 +9,7 @@ var FILTER_KEY = 'course-filter';
 
 var ACTIVE_CHIP_CLASSES = ['bg-accent', 'border-accent', 'text-accent-contrast', 'font-semibold'];
 var INACTIVE_CHIP_CLASSES = ['bg-bg-base', 'border-border-muted', 'text-text-main', 'font-medium'];
-var ACTIVE_COUNT_CLASSES = ['bg-accent-contrast/20', 'text-accent-contrast'];
+var ACTIVE_COUNT_CLASSES = ['bg-transparent', 'border', 'border-accent-contrast/40', 'text-accent-contrast'];
 var INACTIVE_COUNT_CLASSES = ['bg-surface-hover', 'text-text-dim'];
 
 function _normalizeTag(tag) {

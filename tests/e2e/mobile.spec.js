@@ -33,7 +33,7 @@ test.describe('Mobile phone viewport gates @mobile', () => {
 
   test('mobile menu opens, exposes grouped theme select, and closes @mobile', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    const menuBtn = page.locator('#mobile-menu-button');
+    const menuBtn = page.locator('#toggle-button');
     await expect(menuBtn).toBeVisible();
     await menuBtn.tap();
 

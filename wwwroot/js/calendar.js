@@ -33,6 +33,7 @@ function updateCalendarDesktopOverflow(tags) {
         let eventData;
         try {
             eventData = JSON.parse(moreButton.dataset.events || '[]');
+            if (!Array.isArray(eventData)) eventData = [];
         } catch (error) {
             console.error('Failed to parse calendar event data', error);
             eventData = [];
@@ -135,9 +136,19 @@ window.openEventPopoverFromData = (buttonEl) => {
         overflowData = [];
     }
     eventsEl.textContent = '';
+    const isSafeEventUrl = (rawUrl) => {
+        if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+            return false;
+        }
+    };
+
     overflowData.forEach(evt => {
         let el;
-        if (evt.url) {
+        if (isSafeEventUrl(evt.url)) {
             el = document.createElement('a');
             el.href = evt.url;
             el.target = '_blank';
@@ -172,6 +183,12 @@ window.openEventPopoverFromData = (buttonEl) => {
 
     popover.style.top = `${top}px`;
     popover.style.left = `${left}px`;
+    const previousCellId = popover.dataset.activeCell;
+    if (previousCellId && previousCellId !== (buttonEl.dataset.cell || '')) {
+        const prevBtn = document.querySelector(`button[data-cell="${previousCellId}"]`);
+        if (prevBtn) prevBtn.setAttribute('aria-expanded', 'false');
+    }
+
     popover.classList.remove('hidden');
     popover.dataset.activeCell = buttonEl.dataset.cell || '';
     buttonEl.setAttribute('aria-expanded', 'true');

@@ -73,4 +73,41 @@ describe('scroll button keyboard focusability (B-043)', () => {
         expect(btn.hasAttribute('tabindex')).toBe(false);
         expect(btn.hasAttribute('aria-hidden')).toBe(false);
     });
+
+    test('blurs #scroll-btn when it is document.activeElement before setting aria-hidden="true"', () => {
+        buildDOM();
+        Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1; });
+        loadScript();
+
+        window.initScrollButton();
+        const btn = document.getElementById('scroll-btn');
+
+        // Reveal the scroll button (scroll down past 300px, then scroll up).
+        window.scrollY = 500;
+        window.dispatchEvent(new Event('scroll'));
+        window.scrollY = 420;
+        window.dispatchEvent(new Event('scroll'));
+        expect(btn.hasAttribute('aria-hidden')).toBe(false);
+
+        btn.focus();
+        expect(document.activeElement).toBe(btn);
+
+        let ariaHiddenAtBlur = 'not-called';
+        const originalBlur = btn.blur.bind(btn);
+        const blurSpy = jest.spyOn(btn, 'blur').mockImplementation(() => {
+            ariaHiddenAtBlur = btn.getAttribute('aria-hidden');
+            originalBlur();
+        });
+
+        // Scroll back to top so the button hides.
+        window.scrollY = 0;
+        window.dispatchEvent(new Event('scroll'));
+
+        expect(blurSpy).toHaveBeenCalledTimes(1);
+        expect(ariaHiddenAtBlur).toBeNull();
+        expect(document.activeElement).not.toBe(btn);
+        expect(btn.getAttribute('aria-hidden')).toBe('true');
+        expect(btn.getAttribute('tabindex')).toBe('-1');
+    });
 });

@@ -205,12 +205,11 @@ test.describe('Calendar Page (/calendar)', () => {
     // Use innerText() — label has text-transform:uppercase so innerText !== textContent.
     const labelAtLimit = await label.innerText();
 
-    // One more click must leave the label unchanged.
-    await prevBtn.click();
-    await page.waitForFunction(
-      (expected) => document.getElementById('month-label')?.innerText === expected,
-      labelAtLimit
-    );
+    // At the first month, prevBtn is disabled and calling changeMonth(-1) is a no-op.
+    await expect(prevBtn).toBeDisabled();
+    await page.evaluate(() => {
+      if (typeof window.changeMonth === 'function') window.changeMonth(-1);
+    });
     expect(await label.innerText()).toBe(labelAtLimit);
   });
 
@@ -548,7 +547,7 @@ test.describe('Calendar agenda readability (/calendar, touch)', () => {
     const reports = [];
     for (const viewport of AGENDA_VIEWPORTS) {
       await openCalendar(page, viewport);
-      for (const theme of ['light', 'dark']) {
+      for (const theme of ['rens-courses-light', 'rens-courses-dark']) {
         await selectTheme(page, theme);
         const report = await page.evaluate(measureAgendaLabels);
         reports.push({ viewport, theme, ...report });

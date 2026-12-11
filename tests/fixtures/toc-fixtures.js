@@ -62,7 +62,7 @@ function buildSection(section, index) {
 
 function buildTocHarnessPage() {
     return `<!doctype html>
-<html lang="en" data-theme="dark" class="scroll-smooth">
+<html lang="en" data-theme="rens-courses-dark" class="scroll-smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,15 +70,14 @@ function buildTocHarnessPage() {
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="min-h-screen bg-bg-base font-sans text-text-dim antialiased selection:bg-accent selection:text-white">
+<body class="min-h-screen bg-bg-base font-sans text-text-main antialiased selection:bg-accent selection:text-accent-contrast">
 <div class="flex min-h-screen flex-col bg-bg-base transition-colors duration-300">
     <header id="main-navbar"
         class="fixed top-0 left-0 right-0 z-40 w-full border-b border-border-muted bg-bg-base transition-transform duration-300">
         <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 xl:px-0"></div>
     </header>
-    <header id="header"> </header>
     <main id="main" class="grow w-full mx-auto px-4 sm:px-6">
-        <div class="w-full animate-fade-in">
+        <div class="w-full">
             <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(auto,65ch)_1fr] gap-8 relative max-w-[1920px] mx-auto">
                 <div class="hidden xl:block"></div>
                 <article class="min-w-0 w-full mx-auto max-w-[65ch]">

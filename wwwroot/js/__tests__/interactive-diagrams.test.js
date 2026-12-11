@@ -1216,3 +1216,59 @@ describe('diagram fixture parity contract (B-028)', () => {
         expect(prodPrev).toContain('min-h-[44px]');
     });
 });
+
+describe('refresh concurrency serialization (Wave 3)', () => {
+    test('serializes concurrent refresh() calls so an older in-flight render cannot overwrite a newer width', async () => {
+        availableWidth = 1600;
+        mount('wideTokenStream');
+
+        let releaseNarrow;
+        let holdNextNarrow = false;
+        let inFlightRenders = 0;
+        let maxInFlightRenders = 0;
+
+        const baseMermaid = createMermaid();
+        const mermaid = {
+            ...baseMermaid,
+            render: jest.fn(async (id, definition) => {
+                inFlightRenders += 1;
+                maxInFlightRenders = Math.max(maxInFlightRenders, inFlightRenders);
+                try {
+                    if (holdNextNarrow && /^\s*flowchart\s+TB\b/.test(definition)) {
+                        holdNextNarrow = false;
+                        await new Promise(resolve => { releaseNarrow = resolve; });
+                    }
+                    return await baseMermaid.render(id, definition);
+                } finally {
+                    inFlightRenders -= 1;
+                }
+            })
+        };
+
+        await window.initInteractiveDiagrams(mermaid);
+        const widget = widgets()[0];
+        expect(widget.dataset.diagramLayout).toBe('fit');
+
+        // Start a first refresh at narrow width that suspends mid-render on the narrow variant.
+        holdNextNarrow = true;
+        availableWidth = 360;
+        resizeObservers.forEach(observer => observer.trigger());
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await Promise.resolve();
+        expect(typeof releaseNarrow).toBe('function');
+
+        // While the first refresh is still in-flight, resize to a newer wide width.
+        availableWidth = 1700;
+        resizeObservers.forEach(observer => observer.trigger());
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await Promise.resolve();
+
+        // Release the older in-flight narrow render and let queued refresh settle.
+        releaseNarrow();
+        await new Promise(resolve => setTimeout(resolve, 20));
+
+        expect(maxInFlightRenders).toBe(1);
+        expect(widget.dataset.diagramLayout).toBe('fit');
+        expect(px(stepsOf(widget)[0].stage.style.width)).toBe(1700);
+    });
+});

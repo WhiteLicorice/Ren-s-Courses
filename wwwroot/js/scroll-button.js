@@ -17,6 +17,9 @@ window.initScrollButton = () => {
 
     const setHidden = (hidden) => {
         if (hidden) {
+            if (document.activeElement === btn && typeof btn.blur === 'function') {
+                btn.blur();
+            }
             btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
             btn.classList.remove('opacity-100', 'translate-y-0');
             btn.setAttribute('tabindex', '-1');
