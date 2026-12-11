@@ -16,9 +16,7 @@
             .ToList();
         var schoolYearLabel = yearItems[0].FrontMatter.GetSchoolYear();
         var uniqueCoursesInYear = yearItems
-            .SelectMany(p => p.FrontMatter.Tags ?? Enumerable.Empty<string>())
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => t.Trim())
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -53,10 +51,7 @@
                 @foreach (var post in yearItems)
                 {
                     var project = post.FrontMatter;
-                    var projectTags = (project.Tags ?? Enumerable.Empty<string>())
-                        .Where(t => !string.IsNullOrWhiteSpace(t))
-                        .Select(t => t.Trim())
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                    var projectTags = CourseIdentity.GetEffectiveCourseKeys(project.Tags, project.Type)
                         .ToList();
                     var authors = project.GetAuthorObjects()
                         .Select(a => a.Name?.Trim())

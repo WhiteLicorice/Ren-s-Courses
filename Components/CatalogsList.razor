@@ -1,15 +1,17 @@
 @using BlazorStatic
+@using BlazorStaticMinimalBlog.Models
 @typeparam T where T : class, IFrontMatter, IFrontMatterWithTags, new()
 
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 px-4">
     @{
-        // Generic logic to extract tags from any FrontMatter type
-        // Assumes that each FrontMatter type implements a Tags interface!
+        // Generic logic to extract effective course keys from any FrontMatter type.
         var tagsWithCount = Posts
-        .SelectMany(x => x.FrontMatter.Tags ?? new List<string>())
-        .GroupBy(x => x)
-        .Select(group => new { Tag = group.Key, Count = group.Count() })
-        .OrderBy(x => x.Tag);
+        .SelectMany(x => CourseIdentity.GetEffectiveCourseKeys(
+            x.FrontMatter.Tags,
+            (x.FrontMatter as ICourseTypedFrontMatter)?.Type))
+        .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)
+        .Select(group => new { Tag = group.First(), Count = group.Count() })
+        .OrderBy(x => x.Tag, StringComparer.OrdinalIgnoreCase);
 
         foreach (var tagGroup in tagsWithCount)
         {

@@ -7,8 +7,14 @@ namespace BlazorStaticMinimalBlog.Models;
 /// All properties added beyond <see cref="MarkdownFrontMatter"/> are optional so existing
 /// Markdown files that omit them continue to deserialize with safe defaults.
 /// </summary>
-public class CourseFrontMatter : MarkdownFrontMatter, IFrontMatter, IFrontMatterWithTags
+public class CourseFrontMatter : MarkdownFrontMatter, IFrontMatter, IFrontMatterWithTags, ICourseTypedFrontMatter
 {
+    /// <summary>
+    /// Optional course component type (e.g. <c>Lecture</c>, <c>Laboratory</c>, or any custom type).
+    /// Defaults to <c>null</c> for courses without a lec/lab split.
+    /// </summary>
+    public string? Type { get; set; }
+
     /// <summary>
     /// Optional material category (e.g., <c>Lecture</c>, <c>Lab</c>, <c>Machine Problem</c>,
     /// <c>Exam</c>, <c>Slides</c>, <c>Reading</c>, <c>Announcement</c>).
@@ -93,10 +99,10 @@ public class CourseFrontMatter : MarkdownFrontMatter, IFrontMatter, IFrontMatter
     };
 
     /// <summary>
-    /// Returns the first non-blank tag in <see cref="MarkdownFrontMatter.Tags"/> (trimmed),
+    /// Returns the first non-blank raw catalog tag in <see cref="MarkdownFrontMatter.Tags"/> (trimmed),
     /// or <c>"General"</c> when no non-blank course tag is present.
     /// </summary>
-    public string GetPrimaryCourse()
+    public string GetBaseCourse()
     {
         if (Tags is null)
         {
@@ -113,6 +119,35 @@ public class CourseFrontMatter : MarkdownFrontMatter, IFrontMatter, IFrontMatter
 
         return "General";
     }
+
+    /// <summary>
+    /// Returns the effective primary course key (combining the first non-blank tag with <see cref="Type"/>),
+    /// or <c>"General"</c> when no non-blank course tag is present.
+    /// </summary>
+    public string GetPrimaryCourse()
+    {
+        if (Tags is null)
+        {
+            return "General";
+        }
+
+        foreach (var tag in Tags)
+        {
+            if (!string.IsNullOrWhiteSpace(tag))
+            {
+                return CourseIdentity.BuildCourseKey(tag, Type);
+            }
+        }
+
+        return "General";
+    }
+
+    /// <summary>
+    /// Returns all distinct effective course keys derived from <see cref="MarkdownFrontMatter.Tags"/>
+    /// and <see cref="Type"/>.
+    /// </summary>
+    public IEnumerable<string> GetCourseKeys() =>
+        CourseIdentity.GetEffectiveCourseKeys(Tags, Type);
 
     /// <summary>
     /// Returns the section grouping label for this material: <see cref="Module"/> if non-blank,

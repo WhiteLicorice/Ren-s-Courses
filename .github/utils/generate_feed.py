@@ -1,6 +1,7 @@
 import os
 import datetime
 import html
+import re
 from glob import glob
 from typing import Dict, TypedDict, List, Optional, Union
 
@@ -55,6 +56,36 @@ def get_active_courses() -> set:
     """Comma-separated ACTIVE_COURSES env var, mirroring BuildTimeProvider."""
     raw = os.environ.get("ACTIVE_COURSES", "")
     return {c.strip().lower() for c in raw.split(",") if c.strip()}
+
+def normalize_course_type_slug(raw_type: Optional[object]) -> Optional[str]:
+    """Mirror CourseIdentity.NormalizeTypeSlug: Lecture->lec, Laboratory->lab, arbitrary->slug."""
+    if raw_type is None:
+        return None
+    trimmed = str(raw_type).strip().lower()
+    if not trimmed:
+        return None
+    if trimmed in ("lecture", "lec"):
+        return "lec"
+    if trimmed in ("laboratory", "lab"):
+        return "lab"
+    slug = re.sub(r"[^a-z0-9]+", "-", trimmed).strip("-")
+    return slug or None
+
+def effective_course_keys(tags: List[str], raw_type: Optional[object]) -> List[str]:
+    """Mirror CourseIdentity.GetEffectiveCourseKeys: distinct effective keys preserving order."""
+    slug = normalize_course_type_slug(raw_type)
+    seen = set()
+    keys: List[str] = []
+    for tag in tags or []:
+        trimmed = str(tag).strip()
+        if not trimmed:
+            continue
+        key = f"{trimmed}-{slug}" if slug else trimmed
+        lowered = key.lower()
+        if lowered not in seen:
+            seen.add(lowered)
+            keys.append(key)
+    return keys
 
 def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Optional[datetime.datetime]:
     """
@@ -247,14 +278,20 @@ def generate_feed() -> None:
                 # Fallback if someone wrote tags: "tag1" scalar string
                 tags = [str(raw_tags)] if str(raw_tags).strip() else []
 
+            raw_type = metadata.get('type')
+            course_keys = effective_course_keys(tags, raw_type)
+
             # Parity with CourseContentProvider: posts outside the term window
             # are not published at all; tagged posts additionally need an
-            # active course.
+            # active course (matching either effective key or bare base tag).
             if pub_date < start:
                 print(f"Skipping Past Term Post: {title} ({pub_date} < {start})")
                 continue
-            if tags and not any(t.lower() in active_courses for t in tags):
-                print(f"Skipping Inactive Course Post: {title} ({tags} not active)")
+            if tags and not (
+                any(k.lower() in active_courses for k in course_keys)
+                or any(t.strip().lower() in active_courses for t in tags)
+            ):
+                print(f"Skipping Inactive Course Post: {title} ({course_keys} not active)")
                 continue
 
             # Prepare Data
@@ -274,7 +311,7 @@ def generate_feed() -> None:
                 "subtitle": subtitle,
                 "url": url,
                 "date": pub_date,
-                "tags": tags,
+                "tags": course_keys,
                 "abstract": abstract
             })
 

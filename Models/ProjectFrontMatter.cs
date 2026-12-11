@@ -2,7 +2,7 @@ using BlazorStatic;
 
 namespace BlazorStaticMinimalBlog.Models
 {
-    public class ProjectFrontMatter : IFrontMatter, IFrontMatterWithTags
+    public class ProjectFrontMatter : IFrontMatter, IFrontMatterWithTags, ICourseTypedFrontMatter
     {
         public string Title { get; set; } = string.Empty;
         public DateTime Published { get; set; } = DateTime.Now;
@@ -14,6 +14,7 @@ namespace BlazorStaticMinimalBlog.Models
         public string Thumbnail { get; set; } = string.Empty;
         public int SchoolYear { get; set; } = DateTime.Now.Year;
         public List<string> Tags { get; set; } = new();
+        public string? Type { get; set; }
 
         public List<ProjectAuthor> GetAuthorObjects()
         {

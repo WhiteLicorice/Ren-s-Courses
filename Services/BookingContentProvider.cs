@@ -26,6 +26,6 @@ public class BookingContentProvider
         => sourcePosts
             .Where(p => showcaseMode
                 || !p.FrontMatter.Tags.Any()
-                || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags))
+                || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags, p.FrontMatter.Type))
             .OrderBy(p => p.FrontMatter.Name);
 }

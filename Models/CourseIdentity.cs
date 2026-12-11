@@ -1,0 +1,96 @@
+using System.Text.RegularExpressions;
+
+namespace BlazorStaticMinimalBlog.Models;
+
+/// <summary>
+/// Implemented by course-tagged frontmatter models that carry an optional <c>type</c>
+/// (e.g. <c>Lecture</c>, <c>Laboratory</c>, or any custom course-component label).
+/// </summary>
+public interface ICourseTypedFrontMatter
+{
+    string? Type { get; set; }
+}
+
+/// <summary>
+/// Shared identity helper that combines a clean catalog course tag (e.g. <c>cmsc-124</c>)
+/// with an optional frontmatter <c>type</c> (e.g. <c>Lecture</c>, <c>Laboratory</c>)
+/// into an effective course key (e.g. <c>cmsc-124-lec</c>, <c>cmsc-124-lab</c>).
+/// </summary>
+public static partial class CourseIdentity
+{
+    [GeneratedRegex("[^a-z0-9]+", RegexOptions.CultureInvariant)]
+    private static partial Regex NonAlphanumericRunRegex();
+
+    /// <summary>
+    /// Normalizes a frontmatter <c>type</c> value into a URL-safe lowercase slug:
+    /// <list type="bullet">
+    ///   <item><description><c>null</c> or whitespace returns <c>null</c>.</description></item>
+    ///   <item><description><c>lecture</c> or <c>lec</c> (case-insensitive) returns <c>"lec"</c>.</description></item>
+    ///   <item><description><c>laboratory</c> or <c>lab</c> (case-insensitive) returns <c>"lab"</c>.</description></item>
+    ///   <item><description>Any other value is lowercased, non-alphanumeric runs collapsed to <c>'-'</c>, and trimmed; empty returns <c>null</c>.</description></item>
+    /// </list>
+    /// </summary>
+    public static string? NormalizeTypeSlug(string? courseType)
+    {
+        if (string.IsNullOrWhiteSpace(courseType))
+        {
+            return null;
+        }
+
+        var trimmed = courseType.Trim().ToLowerInvariant();
+        if (trimmed is "lecture" or "lec")
+        {
+            return "lec";
+        }
+
+        if (trimmed is "laboratory" or "lab")
+        {
+            return "lab";
+        }
+
+        var slug = NonAlphanumericRunRegex().Replace(trimmed, "-").Trim('-');
+        return string.IsNullOrEmpty(slug) ? null : slug;
+    }
+
+    /// <summary>
+    /// Builds an effective course key from a base catalog tag and optional <c>type</c>.
+    /// Returns the trimmed base tag when <see cref="NormalizeTypeSlug"/> is <c>null</c>.
+    /// </summary>
+    public static string BuildCourseKey(string baseCourseTag, string? courseType)
+    {
+        var trimmed = (baseCourseTag ?? string.Empty).Trim();
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return string.Empty;
+        }
+
+        var slug = NormalizeTypeSlug(courseType);
+        return slug is null ? trimmed : $"{trimmed}-{slug}";
+    }
+
+    /// <summary>
+    /// Yields distinct (case-insensitive) effective course keys for every non-blank tag in <paramref name="tags"/>.
+    /// </summary>
+    public static IEnumerable<string> GetEffectiveCourseKeys(IEnumerable<string>? tags, string? courseType)
+    {
+        if (tags is null)
+        {
+            yield break;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var tag in tags)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+            {
+                continue;
+            }
+
+            var key = BuildCourseKey(tag, courseType);
+            if (!string.IsNullOrEmpty(key) && seen.Add(key))
+            {
+                yield return key;
+            }
+        }
+    }
+}

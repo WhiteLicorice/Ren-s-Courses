@@ -125,7 +125,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-019 | [Read materials and media from course and material folders](backlog/B-019-read-materials-and-media-from-course-and-material-folders.md) | DONE | — |
 | B-020 | [Move the depot materials into course and material folders](backlog/B-020-move-the-depot-materials-into-course-and-material-folders.md) | DONE | B-018, B-019 |
 | B-021 | [Remove the favicon placeholders from the content media folders](backlog/B-021-remove-the-favicon-placeholders-from-the-content-media-folders.md) | DONE | — |
-| B-022 | [Add a License page at the end of each generated PDF](backlog/B-022-add-a-license-page-at-the-end-of-each-generated-pdf.md) | TODO | B-018 |
+| B-022 | [Add a License page at the end of each generated PDF](backlog/B-022-add-a-license-page-at-the-end-of-each-generated-pdf.md) | IN PROGRESS | B-018 |
 | B-023 | [Update the RensMarkdownTemplates pin in every consumer](backlog/B-023-update-the-rensmarkdowntemplates-pin-in-every-consumer.md) | TODO | B-022 |
 | B-024 | [Decide whether the offline worker verifies entry bytes](backlog/B-024-decide-whether-the-offline-worker-verifies-entry-bytes.md) | DONE | B-010 |
 | B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | DONE | — |
@@ -136,7 +136,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-030 | [Make the content guard check more than one Markdown file](backlog/B-030-make-the-content-guard-check-more-than-one-markdown-file.md) | DONE | B-018 |
 | B-031 | [Align the page URL and the feed segment with the material slug](backlog/B-031-align-the-page-url-and-the-feed-segment-with-the-material-slug.md) | TODO | — |
 | B-032 | [Make the relative fixture profile work without a depot checkout](backlog/B-032-make-the-relative-fixture-profile-work-without-a-depot-checkout.md) | TODO | — |
-| B-033 | [Make the generator npm install include dev dependencies](backlog/B-033-make-the-generator-npm-install-include-dev-dependencies.md) | TODO | — |
+| B-033 | [Make the generator npm install include dev dependencies](backlog/B-033-make-the-generator-npm-install-include-dev-dependencies.md) | DONE | — |
 | B-034 | [Fail the build on conflict markers in tracked files](backlog/B-034-fail-the-build-on-conflict-markers-in-tracked-files.md) | DONE | — |
 | B-035 | [Generate a PDF from the cached Tectonic bundle without the network](backlog/B-035-generate-a-pdf-from-the-cached-tectonic-bundle-without-the-network.md) | DONE | — |
 | B-036 | [Fix calendar PHT term window and phantom prior month](backlog/B-036-fix-calendar-pht-term-window-and-phantom-prior-month.md) | DONE | — |

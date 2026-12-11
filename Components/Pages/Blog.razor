@@ -76,7 +76,7 @@
             <header class="border-b border-border-muted pb-10 pt-10 text-center">
                 @* 1. Tags *@
                 <div class="mb-6 flex justify-center gap-2">
-                    @foreach (var tag in post.FrontMatter.Tags)
+                    @foreach (var tag in post.FrontMatter.GetCourseKeys())
                     {
                         <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl/@tag"
                             class="rounded border border-accent/50 bg-accent-dim px-2 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-white transition-colors uppercase tracking-wider">
@@ -297,14 +297,15 @@
             .ToList();
         // Chips derive from visible posts only — inactive courses are not offered.
         _allTags = _visiblePosts
-            .SelectMany(p => p.FrontMatter.Tags)
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         _tagCounts = _allTags.ToDictionary(
             tag => tag,
-            tag => _visiblePosts.Count(p => p.FrontMatter.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)),
+            tag => _visiblePosts.Count(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)
+                .Contains(tag, StringComparer.OrdinalIgnoreCase)),
             StringComparer.OrdinalIgnoreCase);
 
         if (string.IsNullOrWhiteSpace(FileName)) return;

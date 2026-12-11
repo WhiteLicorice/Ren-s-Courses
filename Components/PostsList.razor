@@ -52,7 +52,7 @@
                     var effectiveDate = StatusService.GetEffectiveDate(fm);
                     var pdfInfo = ResolvePdf(post);
 
-                    <article data-course-tags="@string.Join(" ", fm.Tags)"
+                    <article data-course-tags="@string.Join(" ", fm.GetCourseKeys())"
                         data-material-kind="@kind"
                         class="grid grid-cols-[36px_minmax(0,1fr)] sm:grid-cols-[36px_minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 sm:gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4 bg-surface hover:bg-surface-hover/30 transition-colors text-left">
 

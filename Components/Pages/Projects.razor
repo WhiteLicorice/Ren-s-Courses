@@ -135,10 +135,7 @@
             .ToList();
 
         courseTags = allPosts
-            .SelectMany(p => (p.FrontMatter.Tags ?? Enumerable.Empty<string>())
-                .Where(t => !string.IsNullOrWhiteSpace(t))
-                .Select(t => t.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)
                 .Select(t => (Tag: t, Post: p)))
             .GroupBy(x => x.Tag, StringComparer.OrdinalIgnoreCase)
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)

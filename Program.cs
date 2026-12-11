@@ -397,6 +397,34 @@ public static class WebsiteKeys
     {
         MaterialLayout.Normalize(svc, contentService, materialsDirectory);
         RemoveHiddenArticlePages(svc, contentService);
+        AddEffectiveTagPages(svc, contentService);
+    }
+
+    internal static void AddEffectiveTagPages(
+        BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService)
+    {
+        if (!contentService.Options.Tags.AddTagPagesFromPosts)
+            return;
+
+        var tagPageUrl = contentService.Options.Tags.TagsPageUrl;
+        if (string.IsNullOrWhiteSpace(tagPageUrl))
+            return;
+
+        var existing = svc.Options.PagesToGenerate
+            .Select(p => p.Url)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var key in new CourseContentProvider(contentService).GetAllTags())
+        {
+            var url = $"{tagPageUrl}/{key}";
+            if (existing.Add(url))
+            {
+                svc.Options.PagesToGenerate.Add(new PageToGenerate(
+                    url,
+                    Path.Combine(tagPageUrl, $"{key}.html"),
+                    null));
+            }
+        }
     }
 
     internal static void RemoveHiddenArticlePages(

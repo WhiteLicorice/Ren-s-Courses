@@ -115,7 +115,9 @@
         if (!string.IsNullOrWhiteSpace(TagName))
         {
             filteredPosts = CourseContentProvider.GetVisiblePosts()
-                .Where(x => x.FrontMatter.Tags.Contains(TagName, StringComparer.OrdinalIgnoreCase))
+                .Where(x => CourseIdentity.GetEffectiveCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
+                        .Contains(TagName, StringComparer.OrdinalIgnoreCase)
+                    || x.FrontMatter.Tags.Contains(TagName, StringComparer.OrdinalIgnoreCase))
                 .ToList();
         }
     }

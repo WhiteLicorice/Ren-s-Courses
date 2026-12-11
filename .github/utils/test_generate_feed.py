@@ -600,6 +600,157 @@ Body
                 titles,
             )
 
+    def test_normalize_course_type_slug_and_effective_keys(self):
+        self.assertIsNone(generate_feed.normalize_course_type_slug(None))
+        self.assertIsNone(generate_feed.normalize_course_type_slug("   "))
+        self.assertIsNone(generate_feed.normalize_course_type_slug("---"))
+        self.assertEqual("lec", generate_feed.normalize_course_type_slug("Lecture"))
+        self.assertEqual("lec", generate_feed.normalize_course_type_slug("  LEC  "))
+        self.assertEqual("lab", generate_feed.normalize_course_type_slug("Laboratory"))
+        self.assertEqual("lab", generate_feed.normalize_course_type_slug("lab"))
+        self.assertEqual("recitation", generate_feed.normalize_course_type_slug("Recitation"))
+        self.assertEqual("studio-workshop", generate_feed.normalize_course_type_slug("Studio / Workshop"))
+
+        self.assertEqual(
+            ["cmsc-124-lec"],
+            generate_feed.effective_course_keys(["cmsc-124"], "Lecture"),
+        )
+        self.assertEqual(
+            ["cmsc-124-lab"],
+            generate_feed.effective_course_keys(["cmsc-124", "CMSC-124"], "Laboratory"),
+        )
+        self.assertEqual(
+            ["cmsc-124-recitation"],
+            generate_feed.effective_course_keys(["cmsc-124"], "Recitation"),
+        )
+        self.assertEqual(
+            ["cmsc-197-gdd"],
+            generate_feed.effective_course_keys(["cmsc-197-gdd"], None),
+        )
+
+    def test_course_type_selective_active_courses_and_effective_feeds(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "cmsc-131-lab1.md",
+                """---
+title: CMSC 131 Lab 1
+published: 2026-05-20
+tags:
+  - cmsc-131
+type: Laboratory
+lead: Lab exercise.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "cmsc-131-lec1.md",
+                """---
+title: CMSC 131 Lecture 1
+published: 2026-05-20
+tags:
+  - cmsc-131
+type: Lecture
+lead: Lecture notes.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "cmsc-124-rec1.md",
+                """---
+title: CMSC 124 Recitation 1
+published: 2026-05-21
+tags:
+  - cmsc-124
+type: Recitation
+lead: Custom type recitation.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "cmsc-197-gdd-1.md",
+                """---
+title: CMSC 197 GDD Intro
+published: 2026-05-22
+tags:
+  - cmsc-197-gdd
+lead: Omitted type defaults to None.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="cmsc-131-lab,cmsc-124-recitation,cmsc-197-gdd",
+            )
+
+            tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
+            self.assertEqual(
+                ["feed-cmsc-124-recitation.xml", "feed-cmsc-131-lab.xml", "feed-cmsc-197-gdd.xml"],
+                tag_feeds,
+            )
+
+            master_root = ET.fromstring(Path(output_dir, "feed.xml").read_text(encoding="utf-8"))
+            master_titles = [item.findtext("title") for item in master_root.findall("./channel/item")]
+            self.assertEqual(
+                ["CMSC 197 GDD Intro", "CMSC 124 Recitation 1", "CMSC 131 Lab 1"],
+                master_titles,
+            )
+
+    def test_bare_course_tag_in_active_courses_matches_all_types(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "cmsc-124-lec.md",
+                """---
+title: CMSC 124 Lecture
+published: 2026-05-20
+tags:
+  - cmsc-124
+type: Lecture
+lead: Lecture.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "cmsc-124-lab.md",
+                """---
+title: CMSC 124 Lab
+published: 2026-05-21
+tags:
+  - cmsc-124
+type: Laboratory
+lead: Lab.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="cmsc-124",
+            )
+
+            tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
+            self.assertEqual(["feed-cmsc-124-lab.xml", "feed-cmsc-124-lec.xml"], tag_feeds)
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

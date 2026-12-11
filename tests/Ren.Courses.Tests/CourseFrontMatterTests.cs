@@ -309,4 +309,100 @@ public class CourseFrontMatterTests
         Assert.Equal("General", legacy.GetSectionLabel());
         Assert.Null(legacy.Order);
     }
+
+    // ----------------------------------------------------------------
+    // 8. Formal course type field, CourseIdentity, and active matching
+    // ----------------------------------------------------------------
+    [Fact]
+    public void Type_DefaultsToNull_WhenOmitted()
+    {
+        var fm = new CourseFrontMatter { Tags = ["cmsc-197-gdd"] };
+
+        Assert.Null(fm.Type);
+        Assert.Equal("cmsc-197-gdd", fm.GetBaseCourse());
+        Assert.Equal("cmsc-197-gdd", fm.GetPrimaryCourse());
+        Assert.Equal(["cmsc-197-gdd"], fm.GetCourseKeys().ToList());
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("   ", null)]
+    [InlineData("---", null)]
+    [InlineData("Lecture", "lec")]
+    [InlineData("  lecture  ", "lec")]
+    [InlineData("LEC", "lec")]
+    [InlineData("Laboratory", "lab")]
+    [InlineData("lab", "lab")]
+    [InlineData("Recitation", "recitation")]
+    [InlineData("Studio / Workshop", "studio-workshop")]
+    public void CourseIdentity_NormalizeTypeSlug_HandlesStandardAndArbitraryValues(
+        string? rawType,
+        string? expectedSlug)
+    {
+        Assert.Equal(expectedSlug, CourseIdentity.NormalizeTypeSlug(rawType));
+    }
+
+    [Theory]
+    [InlineData("cmsc-124", null, "cmsc-124", "cmsc-124")]
+    [InlineData("cmsc-124", "Lecture", "cmsc-124", "cmsc-124-lec")]
+    [InlineData("cmsc-124", "Laboratory", "cmsc-124", "cmsc-124-lab")]
+    [InlineData("cmsc-124", "Recitation", "cmsc-124", "cmsc-124-recitation")]
+    [InlineData("cmsc-197-gdd", null, "cmsc-197-gdd", "cmsc-197-gdd")]
+    public void GetPrimaryCourse_And_GetBaseCourse_ReflectTypeField(
+        string rawTag,
+        string? courseType,
+        string expectedBase,
+        string expectedPrimary)
+    {
+        var fm = new CourseFrontMatter
+        {
+            Tags = [rawTag],
+            Type = courseType
+        };
+
+        Assert.Equal(expectedBase, fm.GetBaseCourse());
+        Assert.Equal(expectedPrimary, fm.GetPrimaryCourse());
+        Assert.Equal([expectedPrimary], fm.GetCourseKeys().ToList());
+    }
+
+    [Fact]
+    public void ParseFrontMatter_WithTypeField_DeserializesAndBuildsEffectiveCourseKey()
+    {
+        const string yaml = """
+            ---
+            title: CMSC 124 Lab 1
+            published: 2026-08-15
+            tags: [cmsc-124]
+            type: Laboratory
+            ---
+            Lab body.
+            """;
+
+        var post = new EphemeralPost<CourseFrontMatter>(yaml);
+        var fm = post.FrontMatter;
+
+        Assert.Equal("Laboratory", fm.Type);
+        Assert.Equal("cmsc-124", fm.GetBaseCourse());
+        Assert.Equal("cmsc-124-lab", fm.GetPrimaryCourse());
+    }
+
+    [Fact]
+    public void BuildTimeProvider_IsCourseActive_MatchesEffectiveKeyAndBareBaseTag()
+    {
+        var selective = BuildTimeProvider.ParseActiveCourses("cmsc-124-lec,cmsc-124-lab,cmsc-131-lab");
+
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Lecture", selective));
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Laboratory", selective));
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Laboratory", selective));
+        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Lecture", selective));
+        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Recitation", selective));
+
+        var bareCourse = BuildTimeProvider.ParseActiveCourses("cmsc-124");
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Lecture", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Laboratory", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Recitation", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], null, bareCourse));
+        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Laboratory", bareCourse));
+    }
 }

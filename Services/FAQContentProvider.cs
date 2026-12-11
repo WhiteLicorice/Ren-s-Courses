@@ -48,7 +48,7 @@ public class FAQContentProvider
         if (fm.Published < localTermStart
             || fm.Published >= localTermEnd)
             return false;
-        return !fm.Tags.Any() || BuildTimeProvider.IsCourseActive(fm.Tags);
+        return !fm.Tags.Any() || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     public List<string> GetAllTags()
@@ -56,7 +56,7 @@ public class FAQContentProvider
 
     public List<string> GetAllTags(IEnumerable<Post<FAQFrontmatter>> filteredPosts)
         => filteredPosts
-            .SelectMany(p => p.FrontMatter.Tags)
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
             .ToList();

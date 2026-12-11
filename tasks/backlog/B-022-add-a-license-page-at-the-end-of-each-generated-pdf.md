@@ -1,6 +1,6 @@
 # B-022 — Add a License page at the end of each generated PDF
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Severity:** Should fix
 **Source:** The owner, 2026-11-11: "modify RensMarkdownTemplates to include a License page at the end, mirroring the LICENSE of RensCourses, since I want to be clear to other faculty and students what is allowed and what isn't."
 **Depends on:** B-018
@@ -36,13 +36,13 @@ The text is a copy inside RensMarkdownTemplates. The generator must not read a f
 
 ## Acceptance criteria
 
-- [ ] A failing test exists first. It renders a fixture and asserts that the LaTeX or the PDF text ends with the License heading and one sentence from section 2. Record the red output.
-- [ ] A test fails when the copied text and a stored checksum of the mirrored `LICENSE.md` disagree, or the README states the manual step that keeps the copy in step. Choose one and say which.
+- [x] A failing test exists first. It renders a fixture and asserts that the LaTeX or the PDF text ends with the License heading and one sentence from section 2. Record the red output.
+- [x] A test fails when the copied text and a stored checksum of the mirrored `LICENSE.md` disagree, or the README states the manual step that keeps the copy in step. Choose one and say which.
 - [ ] The page appears once, as the last page, for a short document and for a document with a landscape section and a long table.
 - [ ] The page footer and the page number follow the rest of the document.
 - [ ] The repository's own test suite passes against the baseline in `Started`.
 - [ ] `tests/fixtures/mermaid.md` renders through the CLI, and the output starts with `%PDF-`. The README of the repository names this check.
-- [ ] The README of RensMarkdownTemplates describes the License page.
+- [x] The README of RensMarkdownTemplates describes the License page.
 
 ## Verify
 
@@ -56,8 +56,10 @@ Run the test command that the RensMarkdownTemplates README names. Render one rea
 
 ## Started
 
-Not started.
+Base commit: `e31d16f` on `staging` (`Ren-s-Courses`), `73177c3` on `Dependencies/RensMarkdownTemplates`.
 
 ## Outcome
 
-Not started.
+- Landed default-on License page (sections 1, 2, 5, and 6 of RensCourses `LICENSE.md`, with opt-out via `pdf.variables.omitLicense: true`) in `WhiteLicorice/RensMarkdownTemplates` `staging` at `55b3b92` (`55b3b92857d0104f441baa1abf3cb7a0c8e833eb`).
+- Advanced `Dependencies/RensMarkdownTemplates` submodule pin in `Ren-s-Courses` (`staging`) to `55b3b92857d0104f441baa1abf3cb7a0c8e833eb`.
+- Remains `IN PROGRESS` pending local `.NET 9` test run and CLI PDF render with visual inspection of the final License page.

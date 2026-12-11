@@ -1,6 +1,7 @@
 namespace BlazorStaticMinimalBlog.Services;
 
 using System.Globalization;
+using BlazorStaticMinimalBlog.Models;
 
 public static class BuildTimeProvider
 {
@@ -19,8 +20,34 @@ public static class BuildTimeProvider
     public static IReadOnlySet<string> ActiveCourses { get; } = ParseActiveCourses(Environment.GetEnvironmentVariable("ACTIVE_COURSES"));
 
     // Tagged content is course-scoped: it is visible only when at least one of
-    // its tags matches an active course.
-    public static bool IsCourseActive(IEnumerable<string> tags) => tags.Any(ActiveCourses.Contains);
+    // its tags (or effective course key with type) matches an active course.
+    public static bool IsCourseActive(IEnumerable<string> tags) => IsCourseActive(tags, null);
+
+    public static bool IsCourseActive(IEnumerable<string> tags, string? courseType) =>
+        IsCourseActive(tags, courseType, ActiveCourses);
+
+    // Internal for direct unit testing via InternalsVisibleTo.
+    internal static bool IsCourseActive(
+        IEnumerable<string>? tags,
+        string? courseType,
+        IReadOnlySet<string> activeCourses)
+    {
+        if (tags is null)
+            return false;
+
+        foreach (var tag in tags)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+                continue;
+
+            var trimmed = tag.Trim();
+            var effectiveKey = CourseIdentity.BuildCourseKey(trimmed, courseType);
+            if (activeCourses.Contains(effectiveKey) || activeCourses.Contains(trimmed))
+                return true;
+        }
+
+        return false;
+    }
 
     // Internal for direct unit testing via InternalsVisibleTo.
     internal static HashSet<string> ParseActiveCourses(string? raw)

@@ -51,7 +51,7 @@ public class CalendarEventProvider
         => sourcePosts.Where(p =>
             showcaseMode
             || !p.FrontMatter.Tags.Any()
-            || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags));
+            || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags, p.FrontMatter.Type));
 
     // Extracted for testability — pure function with no DI dependencies
     internal static List<CalendarEvent> BuildEvents(
@@ -104,7 +104,12 @@ public class CalendarEventProvider
         {
             var fm = post.FrontMatter;
             var postUrl = $"{coursePageUrl}/{post.Url}";
-            var tagClasses = string.Join(" ", fm.Tags.Select(t => $"tag-{t.ToLowerInvariant().Replace(" ", "-")}"));
+            var tagTokens = CourseIdentity.GetEffectiveCourseKeys(fm.Tags, fm.Type)
+                .Concat((fm.Tags ?? Enumerable.Empty<string>())
+                    .Where(t => !string.IsNullOrWhiteSpace(t))
+                    .Select(t => t.Trim()))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            var tagClasses = string.Join(" ", tagTokens.Select(t => $"tag-{t.ToLowerInvariant().Replace(" ", "-")}"));
 
             events.Add(new CalendarEvent
             {

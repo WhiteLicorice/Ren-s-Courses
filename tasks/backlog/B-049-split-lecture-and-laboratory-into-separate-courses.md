@@ -11,27 +11,31 @@ Lecture and laboratory sections of the same catalog course (for example, `CMSC 1
 
 ## Evidence
 
-- `Ren-s-Grades-Viewer/objects/CourseDirectory.ts` already tracks lecture and laboratory offerings independently per academic year (for A.Y. 2026-2027: `CMSC 124` Lecture + Laboratory and `CMSC 131 Laboratory` only).
-- `.github/workflows/build-and-publish.yml:34` set `ACTIVE_COURSES: "cmsc-124,cmsc-131"`.
-- `WhiteLicorice/RensMaterialDepot` carried 96 files tagged with bare `cmsc-124`, `cmsc-125`, or `cmsc-131` across `Bookings/`, `Events/`, `FAQs/`, `Materials/`, and `Projects/`.
+- `Ren-s-Grades-Viewer/objects/CourseDirectory.ts` tracks lecture and laboratory offerings independently per academic year (for A.Y. 2026-2027: `CMSC 124` Lecture + Laboratory and `CMSC 131 Laboratory` only).
+- `.github/workflows/build-and-publish.yml:34` previously set `ACTIVE_COURSES: "cmsc-124,cmsc-131"`.
+- `WhiteLicorice/RensMaterialDepot` carries 96 files tagged with `cmsc-124`, `cmsc-125`, or `cmsc-131` across `Bookings/`, `Events/`, `FAQs/`, `Materials/`, and `Projects/`.
 
 ## Expected behavior
 
-- Each course with distinct lecture and laboratory offerings uses explicit `-lec` and `-lab` course tags (`cmsc-124-lec`, `cmsc-124-lab`, `cmsc-125-lec`, `cmsc-125-lab`, `cmsc-131-lec`, `cmsc-131-lab`). Single combined electives (`cmsc-197-gdd`) keep their existing tag.
+- Course-tagged frontmatter keeps clean catalog tags (`tags: [cmsc-124]`, `tags: [cmsc-125]`, `tags: [cmsc-131]`, `tags: [cmsc-197-gdd]`) and introduces a formal optional `type` frontmatter field (`type: Lecture`, `type: Laboratory`, or any custom type, defaulting to `null` when omitted).
+- Shared identity logic (`Models/CourseIdentity.cs` in C# and `normalize_course_type_slug` / `effective_course_keys` in `.github/utils/generate_feed.py`) maps `Lecture`/`lec` to `lec`, `Laboratory`/`lab` to `lab`, and any other string to a lowercase hyphenated slug, producing effective course keys such as `cmsc-124-lec`, `cmsc-124-lab`, `cmsc-131-lab`, or `cmsc-124-recitation`. Omitted `type` keeps the bare tag (such as `cmsc-197-gdd`).
+- `BuildTimeProvider.IsCourseActive(tags, courseType)` and `generate_feed.py` match either the effective course key or the bare base tag against `ACTIVE_COURSES`, so `ACTIVE_COURSES="cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"` activates CMSC 124 Lecture/Lab and CMSC 131 Lab while hiding CMSC 131 Lecture, and a bare `cmsc-124` matches all types under `cmsc-124`.
+- All providers (`CourseContentProvider`, `BookingContentProvider`, `FAQContentProvider`, `CalendarEventProvider`), Razor UI surfaces (`Blog.razor`, `PostsList.razor`, `Materials.razor`, `FAQs.razor`, `Projects.razor`, `ProjectsList.razor`, `CatalogsList.razor`, `Bookings.razor`), static tag page generation (`Program.cs`), and per-course RSS feeds (`feed-<effective-key>.xml`) use effective course keys consistently.
 - Existing material filenames and article slugs stay unchanged so published `/articles/<slug>` URLs and PDF filenames do not break.
-- `ACTIVE_COURSES` in `.github/workflows/build-and-publish.yml` activates the exact sections taught this term (`cmsc-124-lec,cmsc-124-lab,cmsc-131-lab`).
-- `PLAYBOOK.md` documents the `-lec` / `-lab` course-tag convention.
 
 ## Acceptance criteria
 
-- [x] All 96 `cmsc-124`, `cmsc-125`, and `cmsc-131` files in `RensMaterialDepot` are migrated to `-lec` or `-lab` tags with zero bare legacy tags remaining, preserving filenames/slugs and YAML validity.
-- [x] `.github/workflows/build-and-publish.yml` sets `ACTIVE_COURSES: "cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"`.
-- [x] `PLAYBOOK.md` records the separate `-lec` / `-lab` course convention.
-- [x] Board validator, Python tests, conflict-marker guard, and Jest suites pass.
+- [x] `Models/CourseIdentity.cs` implements `NormalizeTypeSlug`, `BuildCourseKey`, and `GetEffectiveCourseKeys`, and all five course-tagged frontmatter models (`CourseFrontMatter`, `BookingFrontmatter`, `CalendarEventFrontmatter`, `FAQFrontmatter`, `ProjectFrontMatter`) expose `public string? Type { get; set; }`.
+- [x] `BuildTimeProvider.IsCourseActive(tags, courseType)`, all four content providers, and all Razor filter/chip/grouping surfaces use effective course keys while keeping bare-tag matching backward compatible.
+- [x] `.github/utils/generate_feed.py` mirrors `CourseIdentity` and emits per-course RSS feeds by effective key, with unit tests in `.github/utils/test_generate_feed.py`.
+- [x] C# unit tests in `tests/Ren.Courses.Tests/CourseFrontMatterTests.cs` cover `Type` defaults, standard and arbitrary type slugs, `GetBaseCourse()`, `GetPrimaryCourse()`, and `BuildTimeProvider.IsCourseActive(tags, type)`.
+- [x] All 96 `cmsc-124`, `cmsc-125`, and `cmsc-131` files in `RensMaterialDepot` keep clean catalog tags and declare `type: Lecture` or `type: Laboratory` (leaving 36 `cmsc-197-gdd` files and `Events/iiars-conference.md` untouched).
+- [x] `.github/workflows/build-and-publish.yml` sets `ACTIVE_COURSES: "cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"`, and `PLAYBOOK.md` documents the formal `type` field and `CourseIdentity` contract.
+- [x] Board validator, Python tests, feed dry-run against `RensMaterialDepot/Materials`, conflict-marker guard, and Jest suites pass.
 
 ## Verify
 
-Run `tasks/validate_board.py`, `.github/utils` unittest, `check_conflict_markers.sh`, and `npm test`. On merge of `RensMaterialDepot` `staging` to `master`, verify that `feed-cmsc-124-lec.xml`, `feed-cmsc-124-lab.xml`, and `feed-cmsc-131-lab.xml` generate cleanly.
+Run `tasks/validate_board.py`, `tasks` unit tests, `.github/utils` unittest, `check_conflict_markers.sh`, `npm test -- --no-coverage --ci`, and a `generate_feed.py` dry-run against `RensMaterialDepot/Materials` with `ACTIVE_COURSES="cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"`. Run `dotnet test` locally in a `.NET 9` environment to verify the new C# unit tests.
 
 ## Out of scope
 
@@ -40,14 +44,13 @@ Run `tasks/validate_board.py`, `.github/utils` unittest, `check_conflict_markers
 
 ## Started
 
-Base commit: `1efb0c3` on `staging` (`Ren-s-Courses`), `a6c8c96` on `master` (`RensMaterialDepot`).
+Base commit: `e31d16f` on `staging` (`Ren-s-Courses`), `a6c8c96` on `master` (`RensMaterialDepot`).
 
 ## Outcome
 
-- Migrated 96 files in `WhiteLicorice/RensMaterialDepot` on `staging` (`b018686`, `96 insertions(+), 96 deletions(-)`):
-  - `cmsc-124-lab` (28: 1 booking, `lab0..lab5` + `spec`, 20 projects), `cmsc-124-lec` (19: `act0`, `act3..act15`, `cs1`, `ps1..ps4`).
-  - `cmsc-125-lab` (7: 1 booking, 2 FAQs, `lab0..lab3`), `cmsc-125-lec` (4: 1 midterm event, `ps1..ps3`).
-  - `cmsc-131-lab` (35: 1 booking, `b1..b7`, `lab1..lab5`, 22 projects), `cmsc-131-lec` (3: `pd`, `ps1`, `sp`).
-  - `cmsc-197-gdd` unchanged (36). Verified 0 bare `cmsc-124`/`cmsc-125`/`cmsc-131` tags remain.
-- Updated `.github/workflows/build-and-publish.yml` `ACTIVE_COURSES` to `"cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"` and documented the convention in `PLAYBOOK.md`.
-- Verified board validator (`49` records), board tests (`9/9`), `.github/utils` Python tests (`68/68`), conflict-marker check (`0` markers), and Jest (`16/16` suites, `297/297` tests).
+- Implemented `Models/CourseIdentity.cs` and `ICourseTypedFrontMatter`, added optional `Type` to all five course-tagged frontmatter models (`CourseFrontMatter`, `BookingFrontmatter`, `CalendarEventFrontmatter`, `FAQFrontmatter`, `ProjectFrontMatter`), added `GetBaseCourse()` and `GetCourseKeys()`, and updated `GetPrimaryCourse()` to return effective course keys.
+- Updated `BuildTimeProvider.IsCourseActive`, `CourseContentProvider`, `BookingContentProvider`, `FAQContentProvider`, `CalendarEventProvider`, `Program.cs` (`AddEffectiveTagPages`), and Razor components (`Blog.razor`, `PostsList.razor`, `Materials.razor`, `FAQs.razor`, `Projects.razor`, `ProjectsList.razor`, `CatalogsList.razor`, `Bookings.razor`) to bind effective course keys consistently.
+- Updated `.github/utils/generate_feed.py` with `normalize_course_type_slug` and `effective_course_keys`, added Python unit tests in `.github/utils/test_generate_feed.py`, and added C# unit tests in `tests/Ren.Courses.Tests/CourseFrontMatterTests.cs`.
+- Reset `WhiteLicorice/RensMaterialDepot` `staging` to `origin/master` (`a6c8c96`) and added `type: Lecture` (26 files) or `type: Laboratory` (70 files) across 96 files while keeping clean catalog tags intact (`dc86752`, `96 files changed, 96 insertions(+)`). Left 36 `cmsc-197-gdd` files and `Events/iiars-conference.md` untouched and verified all 133 Markdown files parse cleanly with `python-frontmatter`.
+- Updated `PLAYBOOK.md` `Static Generation` notes for the formal `type:` field and `CourseIdentity` contract.
+- Verified feed dry-run against `RensMaterialDepot/Materials` (`ACTIVE_COURSES="cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"`): generated `feed-cmsc-124-lec.xml`, `feed-cmsc-124-lab.xml`, and `feed-cmsc-131-lab.xml`, and excluded `cmsc-131-lec`.
