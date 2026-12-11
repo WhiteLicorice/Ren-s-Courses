@@ -128,7 +128,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-022 | [Add a License page at the end of each generated PDF](backlog/B-022-add-a-license-page-at-the-end-of-each-generated-pdf.md) | TODO | B-018 |
 | B-023 | [Update the RensMarkdownTemplates pin in every consumer](backlog/B-023-update-the-rensmarkdowntemplates-pin-in-every-consumer.md) | TODO | B-022 |
 | B-024 | [Decide whether the offline worker verifies entry bytes](backlog/B-024-decide-whether-the-offline-worker-verifies-entry-bytes.md) | DONE | B-010 |
-| B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | TODO | — |
+| B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | DONE | — |
 | B-026 | [Let two site builds run at once on one machine](backlog/B-026-let-two-site-builds-run-at-once-on-one-machine.md) | DONE | — |
 | B-027 | [Cache the Tectonic directory that the generator reads](backlog/B-027-cache-the-tectonic-directory-that-the-generator-reads.md) | DONE | — |
 | B-028 | [Make the diagram fixture carry the production control classes](backlog/B-028-make-the-diagram-fixture-carry-the-production-control-classes.md) | DONE | — |
@@ -152,6 +152,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-046 | [Redesign Showcase for multiple School Years with overlapping courses](backlog/B-046-redesign-showcase-for-multiple-school-years-and-courses.md) | DONE | — |
 | B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | DONE | — |
 | B-048 | [Define formal CourseFrontMatter metadata schema](backlog/B-048-define-formal-course-frontmatter-metadata-schema.md) | DONE | — |
+| B-049 | [Split lecture and laboratory into separate courses](backlog/B-049-split-lecture-and-laboratory-into-separate-courses.md) | DONE | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 

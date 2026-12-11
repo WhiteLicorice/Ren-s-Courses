@@ -31,7 +31,8 @@ env:
   SHOWCASE_MODE: "false"
   # Comma-separated courses offered this term. Course-scoped content (bookings,
   # articles, calendar entries, FAQs) is hidden when no tag matches.
-  ACTIVE_COURSES: "cmsc-124,cmsc-131"
+  # Lecture and laboratory are tracked as separate courses (e.g., cmsc-124-lec vs cmsc-124-lab).
+  ACTIVE_COURSES: "cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"
 
 jobs:
   # fastcron calls this workflow hourly. Most calls have nothing to publish,
@@ -243,7 +244,9 @@ jobs:
 
       - name: Build for Netlify
         run: |
-          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release
+          set -o pipefail
+          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release 2>&1 | tee "$RUNNER_TEMP/netlify-build.log"
+          python -B .github/utils/check_pdf_generation.py "$RUNNER_TEMP/netlify-build.log"
 
       - name: Inject Feeds to Netlify Output
         run: |
@@ -300,7 +303,9 @@ jobs:
 
       - name: Build for GitHub Pages
         run: |
-          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release
+          set -o pipefail
+          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release 2>&1 | tee "$RUNNER_TEMP/gh-pages-build.log"
+          python -B .github/utils/check_pdf_generation.py "$RUNNER_TEMP/gh-pages-build.log"
 
       - name: Inject Feeds to GitHub Output
         run: |

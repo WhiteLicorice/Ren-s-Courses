@@ -21,7 +21,7 @@ The public repository does not track the course materials. The workflow clones t
 |---|---|---|---|
 | JS | `npm test` | 12 suites, 223 tests | Yes |
 | .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 62 tests | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 68 tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
@@ -242,8 +242,8 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 12. Run the .NET gate in Release.
 13. Run the Python gate.
 14. Generate the per-course RSS feeds.
-15. Build for Netlify with `base href="/"`, then minify, stamp, finalize, and push to `netlify-pages`.
-16. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, then repeat and push to `gh-pages`.
+15. Build for Netlify with `base href="/"`, verify zero unavailable PDFs (`.github/utils/check_pdf_generation.py`), then minify, stamp, finalize, and push to `netlify-pages`.
+16. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, verify zero unavailable PDFs, then repeat and push to `gh-pages`.
 
 Step 6 fails the run when the depot checkout is empty. No build then reads an empty `Content`.
 
