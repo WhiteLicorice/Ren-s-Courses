@@ -164,13 +164,52 @@ def is_draft(metadata) -> bool:
         for key, value in (metadata or {}).items()
     )
 
-def article_slug(filepath: str) -> str:
+ALLOWED_SLUG = re.compile(r"\A[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\Z")
+
+
+def article_slug(filepath: str, content_dir: Optional[str] = None) -> str:
     """Mirror the site: relative path without extension, strip /index, last segment."""
-    relative = os.path.relpath(filepath, CONTENT_DIR)
+    root = CONTENT_DIR if content_dir is None else content_dir
+    relative = os.path.relpath(filepath, root)
     relative = os.path.splitext(relative)[0].replace("\\", "/")
     if relative.endswith("/index"):
         relative = relative[: -len("/index")]
     return relative.rsplit("/", 1)[-1]
+
+
+def url_slug_problem(slug: str) -> Optional[str]:
+    """Mirror MaterialLayout.UrlSlugProblem: ASCII letters, digits, underscore, hyphen, letter or digit at both edges."""
+    if ALLOWED_SLUG.match(slug):
+        return None
+    return (
+        f"the slug '{slug}' is outside the allowed set. "
+        "Use only letters, digits, underscore, and hyphen, "
+        "and start and end with a letter or digit"
+    )
+
+
+def validate_unique_slugs(content_dir: Optional[str] = None) -> None:
+    """Mirror MaterialLayout.ValidateUniqueSlugs so standalone feed runs apply the same allowlist and duplicate check."""
+    root = CONTENT_DIR if content_dir is None else content_dir
+    if not os.path.exists(root):
+        return
+
+    seen: Dict[str, str] = {}
+    for filepath in sorted(glob(os.path.join(root, "**", "*.md"), recursive=True)):
+        slug = article_slug(filepath, root)
+        problem = url_slug_problem(slug)
+        if problem is not None:
+            raise ValueError(
+                f"Material '{filepath}' cannot publish: {problem}. Rename the file."
+            )
+
+        key = slug.lower()
+        if key in seen:
+            raise ValueError(
+                f"Two materials share the file name '{slug}'. "
+                f"Rename one of them: {seen[key]} and {filepath}"
+            )
+        seen[key] = filepath
 
 
 def generate_rss_xml(posts: List[PostItem], title_suffix: str = "") -> str:
@@ -257,6 +296,8 @@ def generate_feed() -> None:
     if not os.path.exists(CONTENT_DIR):
         print(f"[FeedGen] Error: Content directory '{CONTENT_DIR}' not found.")
         return
+
+    validate_unique_slugs(CONTENT_DIR)
 
     # 1. SCAN (Replaced Regex loop with python-frontmatter)
     for filepath in glob(os.path.join(CONTENT_DIR, "**", "*.md"), recursive=True):

@@ -1079,6 +1079,104 @@ Body
             titles = [item.findtext("title") for item in root.findall("./channel/item")]
             self.assertEqual(["Alpha", "Mid", "Zeta"], titles)
 
+    def test_url_slug_problem_matches_build_allowlist(self):
+        for safe in ("lesson", "Lesson", "lesson_plan", "lesson-plan", "a1", "a"):
+            self.assertIsNone(generate_feed.url_slug_problem(safe), safe)
+
+        for unsafe in (
+            "",
+            "-lesson-",
+            "-lesson",
+            "lesson-",
+            "_lesson",
+            "lesson_",
+            "lesson ",
+            " lesson",
+            "lesson.html",
+            "a#b",
+            "a?b",
+            "a%b",
+            "a b",
+            "café",
+            "lesson\n",
+        ):
+            problem = generate_feed.url_slug_problem(unsafe)
+            self.assertIsNotNone(problem, repr(unsafe))
+            self.assertIn("allowed", problem)
+
+    def test_standalone_feed_rejects_disallowed_slugs(self):
+        for rel_path in (
+            "-lesson-.md",
+            "-lesson.md",
+            "lesson-.md",
+            "fixture-course-a/-lesson-/index.md",
+            "lesson.html.md",
+            "lesson .md",
+        ):
+            with self.subTest(rel_path=rel_path):
+                with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+                    target = Path(content_dir, rel_path)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(
+                        """---
+title: Disallowed Slug Material
+published: 2026-05-20
+tags:
+  - fixture-course-a
+lead: Must fail standalone feed validation.
+---
+Body
+""",
+                        encoding="utf-8",
+                    )
+
+                    with self.assertRaises(ValueError) as ctx:
+                        self._run_generate_feed(
+                            content_dir,
+                            output_dir,
+                            static_gen_time="2026-05-25T23:20:01Z",
+                            term_start="2026-01-19",
+                            term_end="2026-05-26",
+                            active_courses="fixture-course-a",
+                        )
+
+                    self.assertIn("allowed", str(ctx.exception))
+                    self.assertFalse(Path(output_dir, "feed.xml").exists())
+
+    def test_standalone_feed_rejects_duplicate_slugs_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            for rel_path, title in (
+                ("one/lesson.md", "First Lesson"),
+                ("two/Lesson.md", "Second Lesson"),
+            ):
+                target = Path(content_dir, rel_path)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(
+                    f"""---
+title: {title}
+published: 2026-05-20
+tags:
+  - fixture-course-a
+lead: Duplicate slug test.
+---
+Body
+""",
+                    encoding="utf-8",
+                )
+
+            with self.assertRaises(ValueError) as ctx:
+                self._run_generate_feed(
+                    content_dir,
+                    output_dir,
+                    static_gen_time="2026-05-25T23:20:01Z",
+                    term_start="2026-01-19",
+                    term_end="2026-05-26",
+                    active_courses="fixture-course-a",
+                )
+
+            self.assertIn("lesson", str(ctx.exception).lower())
+            self.assertFalse(Path(output_dir, "feed.xml").exists())
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

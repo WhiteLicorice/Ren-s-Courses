@@ -146,7 +146,7 @@ public class MaterialLayoutTests
     }
 
     [Fact]
-    public void ValidateUniqueSlugs_RejectsNormalizedPdfNameCollision()
+    public void ValidateUniqueSlugs_RejectsLeadingHyphenInPair()
     {
         using var temp = new TempDir();
         var first = Path.Combine(temp.Path, "lesson.md");
@@ -157,8 +157,8 @@ public class MaterialLayoutTests
         var exception = Assert.Throws<InvalidOperationException>(
             () => MaterialLayout.ValidateUniqueSlugs(temp.Path));
 
-        Assert.Contains(first, exception.Message);
         Assert.Contains(second, exception.Message);
+        Assert.Contains("allowed", exception.Message);
     }
 
     [Fact]
@@ -254,6 +254,11 @@ public class MaterialLayoutTests
     [InlineData("a.b", "allowed")]
     [InlineData("a b", "allowed")]
     [InlineData("café", "allowed")]
+    [InlineData("-lesson-", "allowed")]
+    [InlineData("-lesson", "allowed")]
+    [InlineData("lesson-", "allowed")]
+    [InlineData("_lesson", "allowed")]
+    [InlineData("lesson_", "allowed")]
     public void UrlSlugProblem_RejectsUnsafeSlugs(string slug, string reason)
     {
         var problem = MaterialLayout.UrlSlugProblem(slug);
@@ -269,6 +274,7 @@ public class MaterialLayoutTests
     [InlineData("lesson_plan")]
     [InlineData("lesson-plan")]
     [InlineData("a1")]
+    [InlineData("a")]
     public void UrlSlugProblem_AcceptsSafeSlugs(string slug)
     {
         Assert.Null(MaterialLayout.UrlSlugProblem(slug));
@@ -280,7 +286,7 @@ public class MaterialLayoutTests
     [InlineData("course/index/index.md")]
     [InlineData("course/index.md")]
     [InlineData("Lesson.md")]
-    [InlineData("-lesson-.md")]
+    [InlineData("a.md")]
     [InlineData("course/lab/lesson.md")]
     public void ValidateUniqueSlugs_AcceptsSafePaths(string relativePath)
     {
@@ -292,6 +298,25 @@ public class MaterialLayoutTests
             () => MaterialLayout.ValidateUniqueSlugs(temp.Path));
 
         Assert.Null(exception);
+    }
+
+    [Theory]
+    [InlineData("-lesson-.md")]
+    [InlineData("-lesson.md")]
+    [InlineData("lesson-.md")]
+    [InlineData("course/-lesson-/index.md")]
+    public void ValidateUniqueSlugs_RejectsEdgeHyphens(string relativePath)
+    {
+        using var temp = new TempDir();
+        var file = Path.Combine(temp.Path,
+            relativePath.Replace('/', Path.DirectorySeparatorChar));
+        WriteMaterial(file);
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => MaterialLayout.ValidateUniqueSlugs(temp.Path));
+
+        Assert.Contains(file, exception.Message);
+        Assert.Contains("allowed", exception.Message);
     }
 
     [MaterialDepotFact]

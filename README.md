@@ -111,7 +111,7 @@ A material can sit directly in `Content/Materials`. It can also sit inside `Cont
 
 Put an image in a `media` folder beside the Markdown file. Reference it as `media/<file>`. The build publishes the image under `Content/Materials/<course>/<material>/media/`, and the PDF embeds it.
 
-Two materials in different folders must not share a slug. The build stops and prints both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and prints the file, the slug, and the allowed characters.
+Two materials in different folders must not share a slug. The build stops and prints both paths. The raw slug (the file stem, or the parent folder name for a nested `index.md`) must match `^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$`. It must start and end with an ASCII letter or digit and use only ASCII letters, digits, underscores, and hyphens. Leading or trailing hyphens and underscores are rejected so the page URL, feed link, feed GUID, PDF name, and duplicate key always agree on one name. Both the site build and a standalone `generate_feed.py` run stop on any disallowed or duplicate slug and print the file, the slug, and the allowed characters.
 
 ### Course Frontmatter Metadata
 
