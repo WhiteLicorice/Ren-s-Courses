@@ -159,6 +159,12 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-052 | [C# build fix, course identity and provider hardening, and route pruning](backlog/B-052-csharp-build-fix-course-identity-provider-hardening-and-route-pruning.md) | DONE | B-050 |
 | B-053 | [WCAG AA theme contrast, focus rings, touch targets, and UI accessibility polish](backlog/B-053-wcag-aa-theme-contrast-focus-rings-touch-targets-and-a11y-polish.md) | DONE | B-047, B-050 |
 | B-054 | [Python RSS and CI hardening, and docs and board sync](backlog/B-054-python-rss-ci-hardening-and-docs-board-sync.md) | DONE | B-051 |
+| B-055 | [C# backend minor polish and micro-optimizations](backlog/B-055-csharp-backend-minor-polish-and-micro-optimizations.md) | TODO | — |
+| B-056 | [UI, CSS, and template polish nits](backlog/B-056-ui-css-and-template-polish-nits.md) | TODO | — |
+| B-057 | [Client JS, service worker, and Jest fixture polish nits](backlog/B-057-client-js-service-worker-and-jest-fixture-polish-nits.md) | TODO | — |
+| B-058 | [CI workflow, feed filename, and content-check script polish nits](backlog/B-058-ci-workflow-feed-filename-and-content-check-polish-nits.md) | TODO | — |
+| B-059 | [Repository documentation layout and banner wording polish nits](backlog/B-059-repository-docs-layout-and-banner-wording-polish-nits.md) | TODO | — |
+| B-060 | [RensMarkdownTemplates docs, comments, and minor resource polish nits](backlog/B-060-rensmarkdowntemplates-docs-comments-and-resource-polish-nits.md) | TODO | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
