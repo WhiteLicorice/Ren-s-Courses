@@ -157,5 +157,59 @@ class ValidateBoardTest(unittest.TestCase):
         self.assertIn("Task board not found", result.stderr)
 
 
+    def test_a_duplicate_board_link_is_rejected(self):
+        rows = [
+            "| B-001 | [Example](backlog/B-001-example.md) | DONE | — |\n",
+            "| B-002 | [Example](backlog/B-001-example.md) | DONE | — |\n",
+        ]
+        files = {"backlog/B-001-example.md": task("B-001", "Example")}
+        with TemporaryBoard(rows, files) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Duplicate board link: backlog/B-001-example.md.", result.stderr)
+
+    def test_a_missing_task_file_is_rejected(self):
+        rows = ["| B-001 | [Missing](backlog/B-001-missing.md) | TODO | — |\n"]
+        with TemporaryBoard(rows, {}) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Task file not found for B-001: backlog/B-001-missing.md.", result.stderr)
+
+    def test_a_missing_or_invalid_heading_is_rejected(self):
+        rows = ["| B-001 | [Example](backlog/B-001-example.md) | DONE | — |\n"]
+        files = {
+            "backlog/B-001-example.md": (
+                "# Plain Heading Without Identifier\n\n"
+                "**Status:** DONE\n"
+                "**Depends on:** —\n"
+            )
+        }
+        with TemporaryBoard(rows, files) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Task B-001 has no valid heading.", result.stderr)
+
+    def test_a_heading_id_mismatch_is_rejected(self):
+        rows = ["| B-001 | [Example](backlog/B-001-example.md) | DONE | — |\n"]
+        files = {"backlog/B-001-example.md": task("B-002", "Example")}
+        with TemporaryBoard(rows, files) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Task B-001 heading identifier differs.", result.stderr)
+
+    def test_a_dependency_mismatch_is_rejected(self):
+        rows = [
+            "| 00 | [Base](sprint/00-base.md) | DONE | — |\n",
+            "| B-001 | [Example](backlog/B-001-example.md) | TODO | 00 |\n",
+        ]
+        files = {
+            "sprint/00-base.md": task("00", "Base"),
+            "backlog/B-001-example.md": task("B-001", "Example", status="TODO", depends="—"),
+        }
+        with TemporaryBoard(rows, files) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Task B-001 dependencies differ.", result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

@@ -34,7 +34,7 @@ def get_current_time() -> datetime.datetime:
     frozen_time_str: Optional[str] = os.environ.get("STATIC_GEN_TIME")
     
     if frozen_time_str:
-        now = parse_date(frozen_time_str)
+        now = parse_date(frozen_time_str, default_tz=datetime.timezone.utc)
         if now is not None:
             print(f"[FeedGen] Using Frozen Time (UTC): {now}")
             return now
@@ -114,10 +114,14 @@ def feed_course_keys(tags: List[str], raw_type: Optional[object]) -> List[str]:
                 keys.append(candidate)
     return keys
 
-def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Optional[datetime.datetime]:
+def parse_date(
+    date_obj: Union[str, datetime.date, datetime.datetime],
+    default_tz: datetime.tzinfo = LMS_TZ,
+) -> Optional[datetime.datetime]:
     """
     Robustly parses a date input into a timezone-aware UTC datetime object.
     Accepts Strings (classic regex path) OR native datetime objects (YAML auto-parsed).
+    Naive inputs default to default_tz (LMS_TZ for content dates, UTC for build timestamps).
     """
     dt = None
 
@@ -129,9 +133,9 @@ def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Option
         else:
             dt = date_obj
 
-        # If it's naive (no timezone), assign LMS_TZ (PHT) logic
+        # If it's naive (no timezone), assign default_tz
         if dt.tzinfo is None:
-             dt = dt.replace(tzinfo=LMS_TZ)
+             dt = dt.replace(tzinfo=default_tz)
 
     # B. Handle Strings (Fallback if YAML loaded it as a string)
     elif isinstance(date_obj, str):
@@ -142,18 +146,17 @@ def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Option
             try:
                 dt = datetime.datetime.fromisoformat(clean_date)
                 
-                # Treat naive strings (like "2026-01-19") as PHT, just like Native Objects above.
+                # Treat naive strings using default_tz, matching Native Objects above.
                 if dt.tzinfo is None:
-                     dt = dt.replace(tzinfo=LMS_TZ)
+                     dt = dt.replace(tzinfo=default_tz)
                      
             except ValueError:
                 # 2. Fallback: Parse as Date Only (e.g. 2025-12-13)
                 dt = datetime.datetime.strptime(clean_date, "%Y-%m-%d")
-                # Apply PHT (Midnight PH)
-                dt = dt.replace(tzinfo=LMS_TZ)
+                dt = dt.replace(tzinfo=default_tz)
 
         except ValueError as e:
-             print(f"[FeedGen] Date parse error for string '{date_obj}': {e}")
+             print(f"[FeedGen] Date parse error for string '{date_obj}': {e}", file=sys.stderr)
              return None
 
     # C. Final Conversion to UTC
@@ -339,14 +342,16 @@ def generate_feed() -> None:
             metadata = normalize_metadata(post.metadata)
             
             # Safely access fields (dict.get handles missing keys)
-            # We skip if 'published' is missing entirely
-            if 'published' not in metadata:
+            # Skip drafts before validating published, and skip files without published
+            if is_draft(metadata) or 'published' not in metadata:
                 continue
 
-            pub_date = parse_date(metadata.get('published'))
-
-            # --- FILTERING LOGIC ---
-            if not pub_date or is_draft(metadata):
+            raw_published = metadata.get('published')
+            pub_date = parse_date(raw_published)
+            if pub_date is None:
+                msg = f"Invalid published value {raw_published!r}"
+                print(f"[FeedGen] Error parsing {filepath}: {msg}", file=sys.stderr)
+                parse_errors.append(f"{filepath}: {msg}")
                 continue
 
             title = metadata.get('title')

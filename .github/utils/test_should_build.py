@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import io
 import tempfile
 import unittest
@@ -566,6 +567,107 @@ class ShouldBuildTests(unittest.TestCase):
             )
             self.assertTrue(build)
             self.assertIn("act15.md", reason)
+
+    def test_read_deployed_parses_naive_build_time_as_utc(self):
+        with tempfile.TemporaryDirectory() as metadata:
+            path = Path(metadata, "gh-pages.txt")
+            path.write_text(
+                "Build Time: 2026-11-11T19:17:29\nDepot Commit: 9e9af1bb63\n",
+                encoding="utf-8",
+            )
+
+            deployed = should_build.read_deployed("gh-pages", str(path))
+
+            self.assertEqual(
+                datetime.datetime(2026, 11, 11, 19, 17, 29, tzinfo=datetime.timezone.utc),
+                deployed.build_time,
+            )
+
+    def test_cli_parses_naive_now_as_utc(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as metadata:
+            # published: 2026-11-12 is 2026-11-11T16:00:00Z.
+            # Naive --now 2026-11-11T16:12:00 must be UTC (triggers build), not PHT (08:12Z).
+            self._write_material(materials, "course-a/act15/act15.md", "2026-11-12")
+            path = Path(metadata, "netlify-pages.txt")
+            path.write_text(
+                "Build Time: 2026-11-11T14:10:51Z\nDepot Commit: 9e9af1b\n",
+                encoding="utf-8",
+            )
+
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                should_build.main(
+                    [
+                        "--materials-dir", materials,
+                        "--depot-sha", "9e9af1b",
+                        "--deployed", f"netlify-pages={path}",
+                        "--now", "2026-11-11T16:12:00",
+                    ]
+                )
+
+            self.assertEqual("build=true\n", stdout.getvalue())
+
+    def test_decide_with_empty_deployed_list_builds(self):
+        with tempfile.TemporaryDirectory() as materials:
+            build, reason = should_build.decide(
+                "9e9af1b",
+                [],
+                materials,
+                should_build.generate_feed.parse_date("2026-11-11T19:30:00Z"),
+            )
+
+            self.assertTrue(build)
+            self.assertIn("no deployed branch metadata", reason)
+
+    def test_cli_rejects_invalid_now_argument(self):
+        with tempfile.TemporaryDirectory() as materials:
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit) as ctx:
+                    should_build.main(
+                        [
+                            "--materials-dir", materials,
+                            "--depot-sha", "9e9af1b",
+                            "--now", "not-a-timestamp",
+                        ]
+                    )
+
+            self.assertIn("Invalid --now value", str(ctx.exception))
+
+    def test_cli_rejects_malformed_deployed_argument(self):
+        with tempfile.TemporaryDirectory() as materials:
+            with self.assertRaises(SystemExit) as ctx:
+                should_build.main(
+                    [
+                        "--materials-dir", materials,
+                        "--depot-sha", "9e9af1b",
+                        "--deployed", "missing-separator",
+                        "--now", "2026-11-11T19:30:00Z",
+                    ]
+                )
+
+            self.assertIn("NAME=PATH", str(ctx.exception))
+
+    def test_release_due_logs_and_skips_corrupt_frontmatter(self):
+        with tempfile.TemporaryDirectory() as materials:
+            corrupt = Path(materials, "course-a/broken.md")
+            corrupt.parent.mkdir(parents=True)
+            corrupt.write_text(
+                "---\ntitle: [unterminated\npublished: 2026-11-12\n---\nBody\n",
+                encoding="utf-8",
+            )
+
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                due = should_build.release_due(
+                    materials,
+                    should_build.generate_feed.parse_date("2026-11-11T14:10:51Z"),
+                    should_build.generate_feed.parse_date("2026-11-11T16:12:00Z"),
+                )
+
+            self.assertIsNone(due)
+            self.assertIn("[gate] Cannot read", stderr.getvalue())
+            self.assertIn("broken.md", stderr.getvalue())
 
     @staticmethod
     def _write_material(

@@ -44,7 +44,7 @@ def read_deployed(name: str, path: str) -> Deployed:
         key = key.strip().lower()
         value = value.strip()
         if key == "build time":
-            build_time = generate_feed.parse_date(value)
+            build_time = generate_feed.parse_date(value, default_tz=datetime.timezone.utc)
         elif key == "depot commit":
             depot_sha = value
 
@@ -150,7 +150,7 @@ def main(argv=None) -> int:
     parser.add_argument("--now", required=True)
     args = parser.parse_args(argv)
 
-    now = generate_feed.parse_date(args.now)
+    now = generate_feed.parse_date(args.now, default_tz=datetime.timezone.utc)
     if now is None:
         raise SystemExit(f"Invalid --now value: {args.now}")
 
