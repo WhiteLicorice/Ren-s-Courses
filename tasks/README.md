@@ -106,7 +106,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | # | Task | Status | Depends on |
 | --- | --- | --- | --- |
 | B-001 | [Remove Play and Speed from the diagram widget](backlog/B-001-remove-play-and-speed-from-the-diagram-widget.md) | DONE | B-010 |
-| B-002 | [Measure the Playwright timeout again after the playback tests leave](backlog/B-002-measure-the-playwright-timeout-again.md) | TODO | B-001 |
+| B-002 | [Measure the Playwright timeout again after the playback tests leave](backlog/B-002-measure-the-playwright-timeout-again.md) | DONE | B-001 |
 | B-003 | [Raise phone tap targets to 44 pixels](backlog/B-003-raise-phone-tap-targets-to-44-pixels.md) | DONE | B-001 |
 | B-004 | [Make the mobile table of contents usable by touch](backlog/B-004-make-the-mobile-table-of-contents-usable-by-touch.md) | DONE | — |
 | B-005 | [Make calendar agenda labels readable on a phone](backlog/B-005-make-calendar-agenda-labels-readable.md) | DONE | — |
