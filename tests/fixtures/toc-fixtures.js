@@ -77,8 +77,8 @@ function buildTocHarnessPage() {
         <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 xl:px-0"></div>
     </header>
     <header id="header"> </header>
-    <main id="main" class="flex-grow w-full mx-auto max-w-5xl px-4 sm:px-6 xl:px-0">
-        <div class="w-full px-4 animate-fade-in">
+    <main id="main" class="grow w-full mx-auto px-4 sm:px-6">
+        <div class="w-full animate-fade-in">
             <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(auto,65ch)_1fr] gap-8 relative max-w-[1920px] mx-auto">
                 <div class="hidden xl:block"></div>
                 <article class="min-w-0 w-full mx-auto max-w-[65ch]">
@@ -91,7 +91,7 @@ function buildTocHarnessPage() {
                                 <span><span class="text-accent mr-2">>></span>Table of Contents</span>
                             </summary>
                             <div class="p-4 pt-0 border-t border-border-muted/50">
-                                <nav id="mobile-toc-content" class="mt-2"></nav>
+                                <nav id="mobile-toc-content" aria-label="Mobile table of contents" class="mt-2"></nav>
                             </div>
                         </details>
                     </div>
@@ -104,7 +104,7 @@ function buildTocHarnessPage() {
                 </article>
                 <aside class="hidden xl:block relative">
                     <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
-                        <nav id="toc-content"></nav>
+                        <nav id="toc-content" aria-label="Table of contents"></nav>
                     </div>
                 </aside>
             </div>
