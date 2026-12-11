@@ -1336,6 +1336,41 @@ Body
             self.assertIn(missing_dir, str(ctx.exception))
             self.assertFalse(Path(output_dir, "feed.xml").exists())
 
+    def test_get_current_time_parses_offset_iso_timestamps(self):
+        with mock.patch.dict(
+            os.environ,
+            {"STATIC_GEN_TIME": "2026-05-26T08:30:00+08:00"},
+            clear=False,
+        ):
+            parsed = generate_feed.get_current_time()
+        self.assertEqual(
+            datetime.datetime(2026, 5, 26, 0, 30, 0, tzinfo=datetime.timezone.utc),
+            parsed,
+        )
+
+    def test_generate_feed_raises_on_malformed_frontmatter(self):
+        import io
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "broken-post.md",
+                "---\ntitle: [unterminated\npublished: 2026-05-20\n---\nBody\n",
+            )
+            stderr_buf = io.StringIO()
+            with mock.patch("sys.stderr", stderr_buf):
+                with self.assertRaises(RuntimeError) as ctx:
+                    self._run_generate_feed(
+                        content_dir,
+                        output_dir,
+                        static_gen_time="2026-05-25T23:20:01Z",
+                        term_start="2026-01-19",
+                        term_end="2026-05-26",
+                        active_courses="fixture-course-a",
+                    )
+            self.assertIn("broken-post.md", str(ctx.exception))
+            self.assertIn("broken-post.md", stderr_buf.getvalue())
+            self.assertFalse(Path(output_dir, "feed.xml").exists())
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")
