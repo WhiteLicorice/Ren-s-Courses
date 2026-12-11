@@ -26,7 +26,7 @@ public class CalendarEventProviderTests
         Assert.Equal("Holiday", evt.Tooltip);
         Assert.Equal(HolidayDate, evt.Date);
         Assert.Equal(EventType.Holiday, evt.Type);
-        Assert.Equal("bg-accent/10 text-accent border-accent", evt.CssClass);
+        Assert.Equal("bg-accent-dim text-accent border-accent", evt.CssClass);
         Assert.Null(evt.Url);
     }
 
@@ -522,6 +522,40 @@ public class CalendarEventProviderTests
             var cssClass = (string)method.Invoke(null, [eventType])!;
             Assert.False(string.IsNullOrEmpty(cssClass),
                 $"GetDefaultCssForEventType returned empty for EventType.{eventType}");
+            Assert.DoesNotContain("dark:", cssClass);
+            Assert.DoesNotContain("bg-accent/10", cssClass);
         }
+    }
+
+    [Fact]
+    public void BuildEvents_CourseEvents_UseSemanticThemeTokensWithoutDarkOverrides()
+    {
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture Milestone",
+                Published = TestDate1,
+                Deadline = TestDate2,
+                ProgressReportDates = [new DateTime(2026, 3, 5)],
+                DefenseDates = [new DateTime(2026, 3, 20)],
+                Tags = ["fixture-course-a"]
+            },
+            Url = "fixture-milestone",
+            HtmlContent = "<p>test</p>"
+        };
+
+        var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
+
+        var release = Assert.Single(results, e => e.Type == EventType.Release);
+        var deadline = Assert.Single(results, e => e.Type == EventType.Deadline);
+        var progress = Assert.Single(results, e => e.Type == EventType.Progress);
+        var defense = Assert.Single(results, e => e.Type == EventType.Defense);
+
+        Assert.StartsWith("bg-info-bg text-info border-info ", release.CssClass);
+        Assert.StartsWith("bg-fail-bg text-fail border-fail font-bold ", deadline.CssClass);
+        Assert.StartsWith("bg-warn-bg text-warn border-warn ", progress.CssClass);
+        Assert.StartsWith("bg-pass-bg text-pass border-pass ", defense.CssClass);
+        Assert.All(results, e => Assert.DoesNotContain("dark:", e.CssClass));
     }
 }

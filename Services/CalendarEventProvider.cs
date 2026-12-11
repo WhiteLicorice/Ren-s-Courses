@@ -71,7 +71,7 @@ public class CalendarEventProvider
                 Tooltip = "Holiday",
                 Date = h.Date,
                 Type = EventType.Holiday,
-                CssClass = "bg-accent/10 text-accent border-accent",
+                CssClass = "bg-accent-dim text-accent border-accent",
                 Url = null
             });
         }
@@ -117,7 +117,7 @@ public class CalendarEventProvider
                 Tooltip = "Release",
                 Date = fm.Published.Date,
                 Type = EventType.Release,
-                CssClass = $"bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500 {tagClasses}",
+                CssClass = $"bg-info-bg text-info border-info {tagClasses}",
                 Url = postUrl
             });
 
@@ -129,7 +129,7 @@ public class CalendarEventProvider
                     Tooltip = "Deadline",
                     Date = fm.Deadline.Value.Date,
                     Type = EventType.Deadline,
-                    CssClass = $"bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500 font-bold {tagClasses}",
+                    CssClass = $"bg-fail-bg text-fail border-fail font-bold {tagClasses}",
                     Url = postUrl
                 });
             }
@@ -144,7 +144,7 @@ public class CalendarEventProvider
                         Tooltip = "Progress",
                         Date = date.Date,
                         Type = EventType.Progress,
-                        CssClass = $"bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500 {tagClasses}",
+                        CssClass = $"bg-warn-bg text-warn border-warn {tagClasses}",
                         Url = postUrl
                     });
                 }
@@ -160,7 +160,7 @@ public class CalendarEventProvider
                         Tooltip = "Defense",
                         Date = date.Date,
                         Type = EventType.Defense,
-                        CssClass = $"bg-green-500/10 text-green-700 dark:text-green-400 border-green-500 {tagClasses}",
+                        CssClass = $"bg-pass-bg text-pass border-pass {tagClasses}",
                         Url = postUrl
                     });
                 }
@@ -174,13 +174,13 @@ public class CalendarEventProvider
     {
         return eventType switch
         {
-            EventType.Holiday => "bg-accent/10 text-accent border-accent",
-            EventType.Custom => "bg-accent/10 text-accent border-accent",
-            EventType.Release => "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500",
-            EventType.Deadline => "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500 font-bold",
-            EventType.Progress => "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500",
-            EventType.Defense => "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500",
-            _ => "bg-accent/10 text-accent border-accent"
+            EventType.Holiday => "bg-accent-dim text-accent border-accent",
+            EventType.Custom => "bg-accent-dim text-accent border-accent",
+            EventType.Release => "bg-info-bg text-info border-info",
+            EventType.Deadline => "bg-fail-bg text-fail border-fail font-bold",
+            EventType.Progress => "bg-warn-bg text-warn border-warn",
+            EventType.Defense => "bg-pass-bg text-pass border-pass",
+            _ => "bg-accent-dim text-accent border-accent"
         };
     }
 }

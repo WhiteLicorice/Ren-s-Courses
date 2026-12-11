@@ -1092,7 +1092,9 @@ summary:focus-visible {
     stroke-linejoin: round;
 }
 
-.copy-button.copied {
+.copy-button.copied,
+.copy-button.copied:hover {
+    background-color: var(--pass-bg);
     color: var(--copy-success);
     border-color: var(--copy-success);
 }
@@ -1415,6 +1417,12 @@ summary:focus-visible {
         background-color: Highlight;
         color: HighlightText;
         border-color: Highlight;
+    }
+
+    button[aria-pressed="true"] [data-chip-count] {
+        background-color: transparent;
+        color: HighlightText;
+        border-color: HighlightText;
     }
 
     [data-today="true"] {

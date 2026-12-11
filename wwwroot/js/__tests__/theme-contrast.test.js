@@ -177,4 +177,38 @@ describe('site.css WCAG AA contrast audit (all 17 themes)', () => {
         expect(contrastRatio(accentRgb, dimOnBase)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(accentRgb, dimOnSurface)).toBeGreaterThanOrEqual(4.5);
     });
+
+    test('copied copy-button hover preserves pass background and forced-colors styles active chip counts', () => {
+        expect(cssSource).toMatch(/\.copy-button\.copied,\s*\.copy-button\.copied:hover\s*\{[\s\S]*background-color:\s*var\(--pass-bg\);/);
+        expect(cssSource).toMatch(/@media\s*\(forced-colors:\s*active\)[\s\S]*button\[aria-pressed="true"\]\s+\[data-chip-count\]\s*\{[\s\S]*color:\s*HighlightText;[\s\S]*border-color:\s*HighlightText;/);
+    });
+
+    test.each(EXPECTED_THEMES)('theme "%s" semantic calendar and copied button tokens meet WCAG AA', (themeName) => {
+        const tokens = themeMap[themeName];
+        expect(contrastRatio(tokens['--copy-success'], tokens['--pass-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--copy-success'], tokens['--code-bg'])).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(tokens['--info'], tokens['--info-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--fail'], tokens['--fail-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--warn'], tokens['--warn-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--pass'], tokens['--pass-bg'])).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('@media print semantic calendar and copied button tokens meet WCAG AA', () => {
+        const printMatch = cssSource.match(/@media\s+print\s*\{([\s\S]*?)\n\}/);
+        expect(printMatch).not.toBeNull();
+        const vars = {};
+        const varRegex = /(--[a-zA-Z0-9-]+)\s*:\s*([^;]+);/g;
+        let vm;
+        while ((vm = varRegex.exec(printMatch[1])) !== null) {
+            vars[vm[1].trim()] = vm[2].trim();
+        }
+        const accentDimOnSurface = compositeOver(vars['--accent-dim'], vars['--bg-surface']);
+        expect(contrastRatio(vars['--accent'], accentDimOnSurface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--copy-success'], vars['--pass-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--copy-success'], vars['--code-bg'])).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(vars['--info'], vars['--info-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--fail'], vars['--fail-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--warn'], vars['--warn-bg'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--pass'], vars['--pass-bg'])).toBeGreaterThanOrEqual(4.5);
+    });
 });

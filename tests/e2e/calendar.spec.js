@@ -10,7 +10,7 @@ const CALENDAR_FIXTURE_GROUPS = [
     tooltip: 'Fixture match event',
     eventType: 'Custom',
     url: null,
-    cssClass: 'bg-accent/10 text-accent border-accent',
+    cssClass: 'bg-accent-dim text-accent border-accent',
   },
   {
     tags: ['fixture-other'],
@@ -19,7 +19,7 @@ const CALENDAR_FIXTURE_GROUPS = [
     tooltip: 'Fixture other event',
     eventType: 'Custom',
     url: null,
-    cssClass: 'bg-accent/10 text-accent border-accent',
+    cssClass: 'bg-accent-dim text-accent border-accent',
   },
 ];
 
