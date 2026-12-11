@@ -235,6 +235,89 @@ public class WebsiteKeysTests
         Assert.Contains("listing", remaining);
     }
 
+    // ================================================================
+    // AddEffectiveTagPages
+    // ================================================================
+
+    [Fact]
+    public void AddEffectiveTagPages_PrunesInactiveDraftAndFutureTagRoutes_AndAddsVisibleRoutes()
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [
+                ("materials", "<p>catalog</p>"),
+                ("materials/fixture-course-a", "<p>active umbrella</p>"),
+                ("materials/fixture-course-c", "<p>inactive tag</p>"),
+                ("materials/draft-course", "<p>draft tag</p>"),
+                ("materials/future-course", "<p>future tag</p>"),
+            ]);
+
+        var tagsProp = contentService.Options.GetType().GetProperty("Tags")!;
+        var tagsObj = tagsProp.GetValue(contentService.Options)
+            ?? Activator.CreateInstance(tagsProp.PropertyType, nonPublic: true)!;
+        tagsProp.PropertyType.GetProperty("TagsPageUrl")!.SetValue(tagsObj, "materials");
+        tagsProp.PropertyType.GetProperty("AddTagPagesFromPosts")!.SetValue(tagsObj, true);
+        tagsProp.SetValue(contentService.Options, tagsObj);
+
+        SetPosts(contentService, new List<Post<CourseFrontMatter>>
+        {
+            new()
+            {
+                Url = "active-lab",
+                HtmlContent = "<p>active</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Active Lab",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["fixture-course-a"],
+                    Type = "Laboratory",
+                },
+            },
+            MakePost("inactive-post", "fixture-course-c"),
+            new()
+            {
+                Url = "draft-post",
+                HtmlContent = "<p>draft</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Draft",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["draft-course"],
+                    IsDraft = true,
+                },
+            },
+            new()
+            {
+                Url = "future-post",
+                HtmlContent = "<p>future</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Future",
+                    Published = new DateTime(2026, 4, 1),
+                    Tags = ["future-course"],
+                },
+            },
+        });
+
+        WebsiteKeys.AddEffectiveTagPages(svc, contentService);
+
+        var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
+        Assert.Contains("materials", remaining);
+        Assert.Contains("materials/fixture-course-a", remaining);
+        Assert.Contains("materials/fixture-course-a-lab", remaining);
+        Assert.DoesNotContain("materials/fixture-course-c", remaining);
+        Assert.DoesNotContain("materials/draft-course", remaining);
+        Assert.DoesNotContain("materials/future-course", remaining);
+    }
+
+    [Fact]
+    public void SiteLayout_CoursesDirectory_IsolatesRelativeFixture()
+    {
+        Assert.Equal(Path.Combine("Content", "Courses"), SiteLayout.Production.CoursesDirectory);
+        Assert.Equal(Path.Combine("tests/fixtures/site/Content", "Courses"), SiteLayout.EndToEndFixture.CoursesDirectory);
+        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "Content", "Courses"), SiteLayout.RelativeFixture.CoursesDirectory);
+    }
+
     // ----------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------

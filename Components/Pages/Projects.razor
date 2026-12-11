@@ -37,11 +37,11 @@
                     </div>
                     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by school year" data-showcase-year-chips>
                         <button type="button"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                             data-showcase-year="all"
                             aria-pressed="true">
                             <span>All Years</span>
-                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white" data-chip-count>@allPosts.Count</span>
+                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-accent-contrast/20 text-accent-contrast" data-chip-count>@allPosts.Count</span>
                         </button>
 
                         @foreach (var yearEntry in schoolYears)
@@ -65,11 +65,11 @@
                     </div>
                     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by course" data-showcase-course-chips>
                         <button type="button"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                             data-showcase-course="all"
                             aria-pressed="true">
                             <span>All Courses</span>
-                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white" data-chip-count>@allPosts.Count</span>
+                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-accent-contrast/20 text-accent-contrast" data-chip-count>@allPosts.Count</span>
                         </button>
 
                         @foreach (var courseEntry in courseTags)

@@ -119,13 +119,16 @@ In addition to the base `MarkdownFrontMatter` fields (`title`, `subtitle`, `lead
 
 | Field | Type | Purpose |
 | --- | --- | --- |
-| `materialType` | `string` | Category label (e.g., `Lecture`, `Lab`, `Machine Problem`, `Exam`, `Slides`, `Reading`, `Announcement`); normalized via `GetMaterialKind()` / `GetMaterialTypeLabel()` with `material` / `Material` fallback |
+| `type` | `string` | Course component type (e.g., `Lecture`, `Laboratory`, or a custom label), combined with each base tag in `CourseIdentity` to form effective course keys such as `cmsc-124-lec` and `cmsc-124-lab` |
+| `materialType` | `string` | Category label (e.g., `Lecture`, `Lab`, `Machine Problem`, `Exam`, `Slides`, `Reading`, `Announcement`), normalized via `GetMaterialKind()` / `GetMaterialTypeLabel()` with `material` / `Material` fallback |
 | `courseTitle` | `string` | Human-readable course name (e.g., `"Design and Implementation of Programming Languages"`) |
-| `module` | `string` | Module or topic heading; takes precedence over `week` in `GetSectionLabel()` |
-| `week` | `string` | Week or date-window label (e.g., `Week 9`); fallback section label when `module` is unset |
+| `module` | `string` | Module or topic heading that takes precedence over `week` in `GetSectionLabel()` |
+| `week` | `string` | Week or date-window label (e.g., `Week 9`), used as the fallback section label when `module` is unset |
 | `order` | `int` | Optional integer sort tie-breaker within a section |
 | `pdfUrl` | `string` | Optional explicit PDF URL or path |
 | `hasPdf` | `bool` | Optional explicit PDF availability flag (falls back to convention when omitted) |
+
+Optional course-level catalog files live under `Content/Courses/*.md` (provisioned from `RensMaterialDepot/Courses/`). `CourseMetadataProvider` parses their frontmatter for course titles, descriptions, credits, prerequisites, and per-component schedules and venues rendered on course overview cards and `/materials/{tag}` pages.
 
 ### Submission Links
 

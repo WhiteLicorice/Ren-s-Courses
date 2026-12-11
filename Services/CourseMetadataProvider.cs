@@ -70,13 +70,15 @@ public class CourseMetadataProvider
             return baseMatch;
         }
 
-        // Longest base-key prefix fallback for custom component slugs (e.g. cmsc-124-studio-workshop).
+        // Longest base-key prefix fallback restricted to recognized component suffixes
+        // (e.g. cmsc-124-studio-workshop matches cmsc-124, while cmsc-197-gdd never matches cmsc-197).
         CourseMetadataFrontMatter? prefixMatch = null;
         var longestPrefix = 0;
         foreach (var kv in _metadata)
         {
             if (kv.Key.Length > longestPrefix
-                && trimmed.StartsWith(kv.Key + "-", StringComparison.OrdinalIgnoreCase))
+                && trimmed.StartsWith(kv.Key + "-", StringComparison.OrdinalIgnoreCase)
+                && IsRecognizedComponentSuffix(trimmed[kv.Key.Length..]))
             {
                 longestPrefix = kv.Key.Length;
                 prefixMatch = kv.Value;
@@ -232,6 +234,23 @@ public class CourseMetadataProvider
         return result;
     }
 
+    private static bool IsRecognizedComponentSuffix(string remainder)
+    {
+        if (string.IsNullOrWhiteSpace(remainder) || !remainder.StartsWith('-'))
+        {
+            return false;
+        }
+
+        var segments = remainder[1..].Split('-', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0)
+        {
+            return false;
+        }
+
+        return segments.All(segment => KnownComponentSuffixes.Any(
+            known => string.Equals(known.Suffix[1..], segment, StringComparison.OrdinalIgnoreCase)));
+    }
+
     private static int GetComponentSortRank(string courseKey)
     {
         var label = ResolveComponentLabel(courseKey);
@@ -308,9 +327,10 @@ public class CourseMetadataProvider
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 // Skip unreadable or malformed course metadata files without breaking the build.
+                Console.Error.WriteLine($"[CourseMetadataProvider] Failed to parse '{file}': {ex.Message}");
             }
         }
 

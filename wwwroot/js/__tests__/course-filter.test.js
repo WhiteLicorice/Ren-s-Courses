@@ -15,7 +15,7 @@ function buildMoodleDOM({ chips = [], sections = [], includeUtilityBar = true } 
     const totalItems = sections.reduce((sum, s) => sum + s.items.length, 0);
 
     const allChipHTML = chips.length > 0
-        ? `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-white font-semibold"><span>All Courses</span><span data-chip-count class="bg-white/20 text-white">${totalItems}</span></button>`
+        ? `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-accent-contrast font-semibold"><span>All Courses</span><span data-chip-count class="bg-accent-contrast/20 text-accent-contrast">${totalItems}</span></button>`
         : '';
 
     const chipHTML = chips.map(tag =>
@@ -162,7 +162,7 @@ describe('toggleCourseFilter', () => {
         expect(chipB.getAttribute('aria-pressed')).toBe('true');
         expect(chipC.getAttribute('aria-pressed')).toBe('false');
         expect(chipA.classList.contains('bg-accent')).toBe(true);
-        expect(chipA.classList.contains('text-white')).toBe(true);
+        expect(chipA.classList.contains('text-accent-contrast')).toBe(true);
         expect(chipB.classList.contains('bg-accent')).toBe(true);
         expect(chipC.classList.contains('bg-accent')).toBe(false);
 
@@ -343,7 +343,7 @@ describe('umbrella course filtering', () => {
 
     function buildUmbrellaDOM() {
         const totalItems = UMBRELLA_FIXTURE.sections.reduce((sum, s) => sum + s.items.length, 0);
-        const allChipHTML = `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-white font-semibold"><span>All Courses</span><span data-chip-count>${totalItems}</span></button>`;
+        const allChipHTML = `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-accent-contrast font-semibold"><span>All Courses</span><span data-chip-count>${totalItems}</span></button>`;
         const chipHTML = UMBRELLA_FIXTURE.chips.map(c =>
             `<button type="button" class="course-filter-chip bg-bg-base border-border-muted text-text-main font-medium" data-tag="${c.tag}" aria-pressed="false"><span>${c.label}</span><span data-chip-count>1</span></button>`
         ).join('');
@@ -410,5 +410,54 @@ describe('umbrella course filtering', () => {
         const providerSource = fs.readFileSync(path.join(__dirname, '../../../Services/CourseMetadataProvider.cs'), 'utf8');
         expect(razorSource).not.toContain('(All)');
         expect(providerSource).not.toContain('(All)');
+    });
+
+    test('intersects stored filter tags with rendered page chips without clobbering localStorage', () => {
+        // Simulate selecting a course on Home that does not exist on /faqs
+        localStorage.setItem('course-filter', JSON.stringify(['cmsc-124-lec']));
+        buildMoodleDOM({
+            chips: ['cmsc-131-lab'],
+            sections: [
+                {
+                    key: 'cmsc-131-lab',
+                    items: [
+                        { tags: ['cmsc-131-lab', 'cmsc-131'], label: 'FAQ 1' },
+                        { tags: ['cmsc-131-lab', 'cmsc-131'], label: 'FAQ 2' },
+                    ],
+                },
+            ],
+        });
+        loadScript();
+
+        // Stored tag is absent on this page, so all items remain visible instead of blanking
+        const visiblePosts = Array.from(document.querySelectorAll('[data-course-tags]'))
+            .filter(el => el.style.display !== 'none' && !el.hidden);
+        expect(visiblePosts).toHaveLength(2);
+        expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('true');
+
+        // localStorage retains the other page's stored selection
+        expect(JSON.parse(localStorage.getItem('course-filter'))).toEqual(['cmsc-124-lec']);
+    });
+
+    test('active chip and count badge use accent-contrast token classes', () => {
+        buildMoodleDOM({
+            chips: ['cmsc-124', 'cmsc-131-lab'],
+            sections: [
+                {
+                    key: 'cmsc-124',
+                    items: [{ tags: ['cmsc-124'], label: 'Item 1' }],
+                },
+            ],
+        });
+        loadScript();
+
+        window.toggleCourseFilter('cmsc-124');
+        const chip = document.querySelector('[data-tag="cmsc-124"]');
+        const count = chip.querySelector('[data-chip-count]');
+        expect(chip.classList.contains('bg-accent')).toBe(true);
+        expect(chip.classList.contains('text-accent-contrast')).toBe(true);
+        expect(chip.classList.contains('text-white')).toBe(false);
+        expect(count.classList.contains('bg-accent-contrast/20')).toBe(true);
+        expect(count.classList.contains('text-accent-contrast')).toBe(true);
     });
 });

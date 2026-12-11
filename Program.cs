@@ -100,7 +100,8 @@ await holidaysProvider.InitializeAsync();
 builder.Services.AddSingleton(holidaysProvider);
 
 builder.Services.AddSingleton<CourseContentProvider>();
-builder.Services.AddSingleton<CourseMetadataProvider>();
+builder.Services.AddSingleton(new CourseMetadataProvider(
+    Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.CoursesDirectory))));
 builder.Services.AddSingleton<FAQContentProvider>();
 builder.Services.AddSingleton<BookingContentProvider>();
 builder.Services.AddSingleton<FrontmatterStatusService>();
@@ -216,6 +217,10 @@ internal sealed record SiteLayout(
     internal string MaterialsDirectory => this == RelativeFixture
         ? Path.Combine(AppContext.BaseDirectory, "Content", "Materials")
         : Path.Combine(ContentRoot, "Materials");
+
+    internal string CoursesDirectory => this == RelativeFixture
+        ? Path.Combine(AppContext.BaseDirectory, "Content", "Courses")
+        : Path.Combine(ContentRoot, "Courses");
 
     // BlazorStatic resolves a relative ContentPath against the bin folder. Production
     // and the relative fixture use that relative path. The absolute e2e fixture does
@@ -342,11 +347,6 @@ public static class WebsiteKeys
         public const string UrlPrefix = "articles";
     }
 
-    public static class Courses
-    {
-        public static string SourcePath => $"{ContentRoot}/Courses";
-    }
-
     public static class Projects
     {
         public static string SourcePath => $"{ContentRoot}/Projects";
@@ -416,24 +416,35 @@ public static class WebsiteKeys
         if (string.IsNullOrWhiteSpace(tagPageUrl))
             return;
 
-        var existing = svc.Options.PagesToGenerate
-            .Select(p => p.Url)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
+        var normalizedTagPageUrl = tagPageUrl.TrimEnd('/');
         var visiblePosts = new CourseContentProvider(contentService).GetVisiblePosts().ToList();
         var routeKeys = visiblePosts
             .SelectMany(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase);
+            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var visibleKeySet = routeKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var prefix = normalizedTagPageUrl + "/";
+        var stalePages = svc.Options.PagesToGenerate
+            .Where(p => p.Url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && !visibleKeySet.Contains(p.Url[prefix.Length..]))
+            .ToList();
+        foreach (var stale in stalePages)
+            svc.Options.PagesToGenerate.Remove(stale);
+
+        var existing = svc.Options.PagesToGenerate
+            .Select(p => p.Url)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var key in routeKeys)
         {
-            var url = $"{tagPageUrl}/{key}";
+            var url = $"{normalizedTagPageUrl}/{key}";
             if (existing.Add(url))
             {
                 svc.Options.PagesToGenerate.Add(new PageToGenerate(
                     url,
-                    Path.Combine(tagPageUrl, $"{key}.html"),
+                    Path.Combine(normalizedTagPageUrl, $"{key}.html"),
                     null));
             }
         }

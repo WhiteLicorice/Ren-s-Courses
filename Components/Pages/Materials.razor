@@ -18,7 +18,7 @@
         @* VIEW 1: THE TAG CLOUD (Catalog) *@
         <div class="text-center mb-12">
             <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-                <span class="text-accent">./</span>Materials
+                <span class="text-accent" aria-hidden="true">./</span>Materials
             </h1>
             <p class="text-text-dim max-w-2xl mx-auto">
                 Materials for A.Y. @_academicYearLabel.
@@ -32,32 +32,36 @@
     else
     {
         @* VIEW 2: SPECIFIC TAG LISTING *@
-        @{
-            var materialCount = filteredPosts?.Count ?? 0;
-            var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
-            var resolvedSchedule = _courseMetadata?.ResolveSchedule(_activeComponentLabel);
-            var resolvedVenue = _courseMetadata?.ResolveVenue(_activeComponentLabel);
-        }
+        var materialCount = filteredPosts?.Count ?? 0;
+        var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
+        var activeComponentLabels = string.IsNullOrWhiteSpace(_activeComponentLabel)
+            ? _componentKeys
+                .Select(CourseMetadataProvider.ResolveComponentLabel)
+                .Where(label => !string.IsNullOrWhiteSpace(label))
+                .Cast<string>()
+                .ToList()
+            : null;
+        var resolvedSchedule = !string.IsNullOrWhiteSpace(_activeComponentLabel)
+            ? _courseMetadata?.ResolveSchedule(_activeComponentLabel)
+            : _courseMetadata?.ResolveSchedule(activeComponentLabels);
+        var resolvedVenue = !string.IsNullOrWhiteSpace(_activeComponentLabel)
+            ? _courseMetadata?.ResolveVenue(_activeComponentLabel)
+            : _courseMetadata?.ResolveVenue(activeComponentLabels);
         <div>
             <div class="text-center mb-12">
                 @* 1. Title *@
                 <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-                    <span class="text-accent">#</span>@TagName
+                    <span class="text-accent" aria-hidden="true">#</span>@TagName
                 </h1>
 
-                @* 2. Description *@
-                <p class="text-text-dim max-w-2xl mx-auto">
-                    Displaying <span class="text-text-main font-semibold tabular-nums">@materialCount</span> @(materialCount == 1 ? "material" : "materials").
-                </p>
-
-                @* 3. Divider Line *@
-                <div class="mt-12 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+                @* 2. Divider Line *@
+                <div class="mt-10 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
 
                 @* 4. Navigation *@
                 <div class="flex justify-center">
                     <a href="@tagPageUrl"
                         class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-2 text-sm text-text-dim hover:text-accent transition-colors group">
-                        <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
+                        <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -69,7 +73,7 @@
             <div class="max-w-4xl mx-auto">
                 @if (_courseMetadata is not null)
                 {
-                    <section data-course-overview
+                    <section data-course-overview aria-label="Course overview"
                              class="bg-surface border border-border-muted rounded-xl p-5 sm:p-6 mb-6 text-left">
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                             <div class="flex flex-wrap items-center gap-2">
@@ -89,7 +93,7 @@
                                 {
                                     <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim"
                                           data-course-credits>
-                                        @_courseMetadata.Credits.Value.ToString("0.0", CultureInfo.InvariantCulture) units
+                                        @_courseMetadata.Credits.Value.ToString("0.#", CultureInfo.InvariantCulture) @(Math.Abs(_courseMetadata.Credits.Value - 1.0) < 0.0001 ? "unit" : "units")
                                     </span>
                                 }
 
@@ -138,11 +142,11 @@
                             </p>
                         }
 
-                        @if (_courseMetadata.Prerequisites.Count > 0)
+                        @if (_courseMetadata.Prerequisites is { Count: > 0 })
                         {
                             <div class="flex flex-wrap items-center gap-2 mb-4" data-course-prerequisites>
                                 <span class="font-mono text-xs font-semibold uppercase tracking-wider text-text-dim">
-                                    Prerequisites
+                                    @(_courseMetadata.Prerequisites.Count == 1 ? "Prerequisite" : "Prerequisites")
                                 </span>
                                 @foreach (var prereq in _courseMetadata.Prerequisites)
                                 {
@@ -277,8 +281,8 @@
     }
 
     private static string GetSwitcherLinkClass(bool isActive) => isActive
-        ? "inline-flex items-center px-2.5 py-1 rounded-full border border-accent bg-accent text-white font-mono text-xs font-semibold transition-colors"
-        : "inline-flex items-center px-2.5 py-1 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent font-mono text-xs font-medium transition-colors";
+        ? "inline-flex items-center min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-full border border-accent bg-accent text-accent-contrast font-mono text-xs font-semibold transition-colors"
+        : "inline-flex items-center min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent font-mono text-xs font-medium transition-colors";
 
     private static string GetAcademicYearLabel(DateTime localTermStart)
     {

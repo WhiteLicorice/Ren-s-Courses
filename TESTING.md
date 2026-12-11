@@ -19,14 +19,14 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 12 suites, 223 tests | Yes |
+| JS | `npm test` | 16 suites, 303 tests | Yes |
 | .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 68 tests | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 80 tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-We measured the JS, .NET, Python, and end-to-end counts on 2026-11-11 on `master` after the B-004, B-005, B-006, B-008, and B-012 merges. The .NET gate now has 274 tests after term-window time coverage on 2026-11-16. The Python gate now has 42 tests after PHT midnight, case-insensitive release, and draft-key coverage. The Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate now has 16 suites and 303 tests, and the Python gate now has 80 tests after the B-052 to B-054 audit wave. The .NET gate baseline was 274 tests on 2026-11-16, with additional regression tests added through B-052 and verified in CI. The end-to-end count was measured on 2026-11-11 on `master`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -109,9 +109,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-`.github/utils/generate_feed.py` builds one RSS 2.0 feed per course at build time. It has 17 tests. They cover feed generation, date parsing, the term-end boundary, empty-feed output, showcase-mode skipping, the active-course gate, the draft key, and nested materials.
-
-`.github/utils/should_build.py` decides whether a dispatch or scheduled run needs a full build. It has 25 tests. They cover depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. They also confirm no repeat build on the same PHT day. The `check` job uses this gate. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 80 tests across four modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_pdf_generation.py` and `check_conflict_markers.sh` verify PDF build logs and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v
@@ -231,8 +229,8 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 1. Run the `check` job. It checks out the site and the depot, reads `build-metadata.txt` from `netlify-pages` and `gh-pages`, and prints `build=true` or `build=false`. A push or `mode=force` prints `build=true` without the comparison.
 2. Stop when the check prints `build=false`. The heavy job does not start.
 3. Check out the repository with recursive submodules.
-4. Check tracked text files for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh`).
-6. Check out the private material depot into `Content`.
+4. Check out the private material depot into `Content`.
+5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh . Content`).
 6. Verify that `Content/Materials` holds a Markdown file.
 7. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
 8. Restore the PDF toolchain cache and the generated PDF cache.

@@ -81,6 +81,7 @@
             var scheme = (entry && entry.scheme) ? entry.scheme : 'dark';
 
             document.documentElement.setAttribute('data-theme', mode);
+            document.documentElement.setAttribute('data-color-scheme', scheme);
 
             var prismTheme = document.getElementById('prism-theme-link');
             if (prismTheme) {
@@ -108,7 +109,7 @@
     <HeadOutlet />
 </head>
 
-<body class="min-h-screen bg-bg-base font-sans text-text-dim antialiased selection:bg-accent selection:text-white">
+<body class="min-h-screen bg-bg-base font-sans text-text-dim antialiased selection:bg-accent selection:text-accent-contrast">
     <Routes />
 
     @* --- CUSTOM SCRIPTS --- *@

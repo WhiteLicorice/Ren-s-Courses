@@ -25,7 +25,7 @@ public class BookingContentProvider
         IEnumerable<Post<BookingFrontmatter>> sourcePosts, bool showcaseMode)
         => sourcePosts
             .Where(p => showcaseMode
-                || !p.FrontMatter.Tags.Any()
+                || !(p.FrontMatter.Tags?.Any() ?? false)
                 || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags, p.FrontMatter.Type))
             .OrderBy(p => p.FrontMatter.Name);
 }

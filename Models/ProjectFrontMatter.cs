@@ -18,7 +18,9 @@ namespace BlazorStaticMinimalBlog.Models
 
         public List<ProjectAuthor> GetAuthorObjects()
         {
-            return Authors.Select(x => new ProjectAuthor { Name = x }).ToList();
+            return (Authors ?? Enumerable.Empty<string>())
+                .Select(x => new ProjectAuthor { Name = x })
+                .ToList();
         }
 
         public string GetSchoolYear()

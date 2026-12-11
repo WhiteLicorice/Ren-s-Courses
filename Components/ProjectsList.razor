@@ -26,7 +26,7 @@
             data-showcase-year-section="@schoolYearLabel">
 
             <summary
-                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -42,7 +42,7 @@
                         @(uniqueCoursesInYear.Any() ? string.Join(" · ", uniqueCoursesInYear) : $"A.Y. {schoolYearLabel}")
                     </h2>
                 </div>
-                <span class="font-mono text-xs text-text-dim shrink-0" data-showcase-section-count>
+                <span class="font-mono text-xs text-text-dim tabular-nums shrink-0" data-showcase-section-count>
                     @FormatProjectCount(yearItems.Count)
                 </span>
             </summary>

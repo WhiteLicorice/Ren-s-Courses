@@ -197,6 +197,110 @@ public class CourseMetadataProviderTests
             CourseIdentity.GetFilterCourseKeys(["fixture-303-elective"], null).ToList());
     }
 
+    [Fact]
+    public void ResolveScheduleAndVenue_MissingComponent_ReturnsNullWithoutFallingBack()
+    {
+        var meta = new CourseMetadataFrontMatter
+        {
+            Code = "FIX 131",
+            Tags = ["fixture-131"],
+            Schedules = new Dictionary<string, string>
+            {
+                ["Lecture"] = "TF, 9:00 AM - 10:30 AM",
+            },
+            Venues = new Dictionary<string, string>
+            {
+                ["Lecture"] = "Hall B",
+            },
+        };
+
+        Assert.Equal("TF, 9:00 AM - 10:30 AM", meta.ResolveSchedule("Lecture"));
+        Assert.Null(meta.ResolveSchedule("Laboratory"));
+        Assert.Null(meta.ResolveSchedule("lab"));
+        Assert.Equal("Hall B", meta.ResolveVenue("Lecture"));
+        Assert.Null(meta.ResolveVenue("Laboratory"));
+        Assert.Null(meta.ResolveVenue("lab"));
+    }
+
+    [Fact]
+    public void ResolveScheduleAndVenue_ActiveComponents_FiltersUmbrellaEntriesStrictly()
+    {
+        var meta = new CourseMetadataFrontMatter
+        {
+            Code = "FIX 131",
+            Tags = ["fixture-131"],
+            Schedules = new Dictionary<string, string>
+            {
+                ["Lecture"] = "TF, 9:00 AM - 10:30 AM",
+                ["Laboratory"] = "TF, 1:00 PM - 4:00 PM",
+            },
+            Venues = new Dictionary<string, string>
+            {
+                ["Lecture"] = "Hall B",
+                ["Laboratory"] = "Lab 2",
+            },
+        };
+
+        Assert.Equal("TF, 1:00 PM - 4:00 PM", meta.ResolveSchedule(["Laboratory"]));
+        Assert.Equal("Lab 2", meta.ResolveVenue(["Laboratory"]));
+        Assert.Equal(
+            "Lecture: TF, 9:00 AM - 10:30 AM | Laboratory: TF, 1:00 PM - 4:00 PM",
+            meta.ResolveSchedule(["Lecture", "Laboratory"]));
+        Assert.Null(meta.ResolveSchedule(["Recitation"]));
+        Assert.Null(meta.ResolveVenue(["Recitation"]));
+    }
+
+    [Fact]
+    public void PrefixFallback_RestrictedToRecognizedComponentSuffixes()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("cmsc-197.md", """
+            ---
+            title: "Special Topics Base"
+            code: "CMSC 197"
+            tags: [cmsc-197]
+            ---
+            """);
+        temp.WriteFile("cmsc-124.md", """
+            ---
+            title: "Programming Languages"
+            code: "CMSC 124"
+            tags: [cmsc-124]
+            ---
+            """);
+
+        var provider = new CourseMetadataProvider(temp.Path);
+
+        Assert.NotNull(provider.GetMetadata("cmsc-197"));
+        Assert.NotNull(provider.GetMetadata("cmsc-197-lab"));
+        Assert.Null(provider.GetMetadata("cmsc-197-gdd"));
+        Assert.Null(provider.GetMetadata("cmsc-197-gdd-lab"));
+        Assert.NotNull(provider.GetMetadata("cmsc-124-studio-workshop"));
+    }
+
+    [Fact]
+    public void NullYamlCollections_DeserializeSafelyWithoutNullReference()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-nulls.md", """
+            ---
+            title: "Null Collections Course"
+            code: "FIX 199"
+            tags:
+            prerequisites:
+            ---
+            """);
+
+        var provider = new CourseMetadataProvider(temp.Path);
+        var meta = provider.GetMetadata("fix-199");
+
+        Assert.NotNull(meta);
+        Assert.NotNull(meta.Tags);
+        Assert.Empty(meta.Tags);
+        Assert.NotNull(meta.Prerequisites);
+        Assert.Empty(meta.Prerequisites);
+    }
+
     private sealed class TempCoursesDir : IDisposable
     {
         public string Path { get; }

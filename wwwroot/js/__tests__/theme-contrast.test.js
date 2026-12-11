@@ -109,20 +109,27 @@ describe('site.css WCAG AA contrast audit (all 17 themes)', () => {
             '--text-dim',
             '--accent',
             '--accent-dim',
+            '--accent-contrast',
         ];
         for (const key of required) {
             expect(tokens[key]).toBeDefined();
         }
 
-        // Normal text >= 4.5:1 on both --bg-base and --bg-surface
+        // Normal text >= 4.5:1 on --bg-base, --bg-surface, and --surface-hover
         expect(contrastRatio(tokens['--text-main'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(tokens['--text-main'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--text-main'], tokens['--surface-hover'])).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(tokens['--text-dim'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(tokens['--text-dim'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--text-dim'], tokens['--surface-hover'])).toBeGreaterThanOrEqual(4.5);
 
-        // Accent links/code >= 4.5:1 on both --bg-base and --bg-surface
+        // Accent links/code >= 4.5:1 on --bg-base, --bg-surface, and --surface-hover
         expect(contrastRatio(tokens['--accent'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(tokens['--accent'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--accent'], tokens['--surface-hover'])).toBeGreaterThanOrEqual(4.5);
+
+        // Active chip/button foreground (--accent-contrast) >= 4.5:1 on --accent
+        expect(contrastRatio(tokens['--accent-contrast'], tokens['--accent'])).toBeGreaterThanOrEqual(4.5);
 
         // UI borders >= 3.0:1 on both --bg-base and --bg-surface
         expect(contrastRatio(tokens['--border-muted'], tokens['--bg-base'])).toBeGreaterThanOrEqual(3.0);

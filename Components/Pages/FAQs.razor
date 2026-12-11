@@ -25,7 +25,7 @@
     }
     else
     {
-        @* Course filter chip bar — shows all distinct tags *@
+        @* Course filter chip bar: shows all distinct tags *@
         <CourseFilter Tags="@_allTags" />
 
         @* One section per course group *@
@@ -60,13 +60,13 @@
                     </ol>
                 </nav>
 
-                @* Accordion — one <details> per FAQ *@
+                @* Accordion: one <details> per FAQ *@
                 <div class="space-y-2">
                     @foreach (var faq in group.Value)
                     {
                         <details id="@SlugHelper.Slugify(faq.FrontMatter.Question)"
                                  class="group bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
-                            <summary class="flex items-center justify-between min-h-[44px] p-4 cursor-pointer list-none select-none">
+                            <summary class="flex items-center justify-between min-h-[44px] p-4 cursor-pointer list-none select-none focus-visible:outline-offset-[-2px]">
                                 <span class="font-mono font-bold text-text-main text-sm leading-snug pr-4">
                                     <span class="text-accent mr-2" aria-hidden="true">Q.</span>@faq.FrontMatter.Question
                                 </span>
@@ -86,6 +86,11 @@
 
             </section>
         }
+
+        <div class="hidden p-7 text-center border border-dashed border-border-muted rounded-xl bg-surface text-text-dim text-sm"
+             data-materials-empty role="status" hidden>
+            No FAQs match the selected course filters.
+        </div>
     }
 </div>
 

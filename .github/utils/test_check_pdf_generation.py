@@ -48,6 +48,22 @@ class CheckPdfGenerationTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("PDF generation failed", msg)
 
+    def test_unexpected_pdf_generation_error_fails(self) -> None:
+        log = (
+            "warn: PdfGeneratorService[0]\n"
+            "      Unexpected PDF generation error while processing material.\n"
+            "PDF gen: 10 docs, 10 gen, 0 cached, 0 external, 0 fallback, 0 unavailable [00:00:02.00]\n"
+        )
+        ok, msg = check_log_text(log)
+        self.assertFalse(ok)
+        self.assertIn("Unexpected PDF generation error", msg)
+
+    def test_zero_docs_processed_fails(self) -> None:
+        log = "PDF gen: 0 docs, 0 gen, 0 cached, 0 external, 0 fallback, 0 unavailable [00:00:00.01]\n"
+        ok, msg = check_log_text(log)
+        self.assertFalse(ok)
+        self.assertIn("0 docs were processed", msg)
+
     def test_cli_reads_log_file_and_sets_exit_code(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             good_log = Path(tmp) / "good.log"

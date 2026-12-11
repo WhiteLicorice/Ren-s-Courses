@@ -1,30 +1,42 @@
 @using BlazorStatic
 @using BlazorStaticMinimalBlog.Models
+@using BlazorStaticMinimalBlog.Services
+@using Microsoft.Extensions.DependencyInjection
 @typeparam T where T : class, IFrontMatter, IFrontMatterWithTags, new()
+@inject IServiceProvider ServiceProvider
 
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 px-4">
     @{
+        var metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
         // Generic logic to extract effective course keys from any FrontMatter type.
-        var tagsWithCount = Posts
-        .SelectMany(x => CourseIdentity.GetFilterCourseKeys(
-            x.FrontMatter.Tags,
-            (x.FrontMatter as ICourseTypedFrontMatter)?.Type))
-        .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)
-        .Select(group => new { Tag = group.First(), Count = group.Count() })
-        .OrderBy(x => x.Tag, StringComparer.OrdinalIgnoreCase);
+        var countByTag = Posts
+            .SelectMany(x => CourseIdentity.GetFilterCourseKeys(
+                x.FrontMatter.Tags,
+                (x.FrontMatter as ICourseTypedFrontMatter)?.Type))
+            .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.First(), group => group.Count(), StringComparer.OrdinalIgnoreCase);
 
-        foreach (var tagGroup in tagsWithCount)
+        var orderedTags = CourseMetadataProvider.BuildOrderedFilterTags(countByTag.Keys);
+
+        foreach (var tag in orderedTags)
         {
-            <a href="@($"{BaseUrl}/{tagGroup.Tag}")"
+            if (!countByTag.TryGetValue(tag, out var count))
+            {
+                continue;
+            }
+
+            var label = CourseMetadataProvider.FormatChipLabel(tag, metadataProvider?.GetMetadata(tag));
+
+            <a href="@($"{BaseUrl}/{tag}")"
                 class="group flex items-center justify-between p-4 rounded-lg border border-border-muted bg-surface hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10 transition-all duration-200">
 
                 <span class="font-mono font-medium text-text-dim group-hover:text-accent transition-colors truncate">
-                    <span class="text-text-dim opacity-50 mr-1 group-hover:text-accent/50">#</span>@tagGroup.Tag
+                    <span class="text-text-dim opacity-50 mr-1 group-hover:text-accent/50" aria-hidden="true">#</span>@label
                 </span>
 
                 <span
-                    class="flex items-center justify-center h-6 min-w-[1.5rem] px-2 rounded bg-bg-base border border-border-muted text-xs text-text-dim group-hover:text-text-main group-hover:border-accent/30 transition-colors">
-                    @tagGroup.Count
+                    class="flex items-center justify-center h-6 min-w-[1.5rem] px-2 rounded bg-bg-base border border-border-muted text-xs font-mono tabular-nums text-text-dim group-hover:text-text-main group-hover:border-accent/30 transition-colors">
+                    @count
                 </span>
             </a>
         }

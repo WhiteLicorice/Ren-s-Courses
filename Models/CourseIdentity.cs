@@ -54,7 +54,8 @@ public static partial class CourseIdentity
 
     /// <summary>
     /// Builds an effective course key from a base catalog tag and optional <c>type</c>.
-    /// Returns the trimmed base tag when <see cref="NormalizeTypeSlug"/> is <c>null</c>.
+    /// Returns the trimmed base tag when <see cref="NormalizeTypeSlug"/> is <c>null</c>
+    /// or when the base tag already ends with the normalized component suffix.
     /// </summary>
     public static string BuildCourseKey(string baseCourseTag, string? courseType)
     {
@@ -65,7 +66,19 @@ public static partial class CourseIdentity
         }
 
         var slug = NormalizeTypeSlug(courseType);
-        return slug is null ? trimmed : $"{trimmed}-{slug}";
+        if (slug is null)
+        {
+            return trimmed;
+        }
+
+        var suffix = $"-{slug}";
+        if (trimmed.Length > suffix.Length
+            && trimmed.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        return $"{trimmed}{suffix}";
     }
 
     /// <summary>

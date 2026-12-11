@@ -173,6 +173,7 @@
 
         // 2. Update DOM data-theme (diagrams repaint via CSS variables).
         document.documentElement.setAttribute('data-theme', targetMode);
+        document.documentElement.setAttribute('data-color-scheme', scheme);
 
         // 3. Persist resolved mode safely ('default' clears storage).
         if (theme === 'default') {
@@ -196,6 +197,7 @@
     window.initThemeSwitcher = bindThemeSelects;
 
     // Migrate legacy stored value if boot script didn't run (e.g. direct script load).
+    const entries = getRegistryEntries();
     const stored = safeGetStorage(STORAGE_KEY);
     if (stored && Object.prototype.hasOwnProperty.call(LEGACY_THEME_MAP, stored)) {
         const migrated = LEGACY_THEME_MAP[stored];
@@ -204,10 +206,12 @@
             document.documentElement.setAttribute('data-theme', migrated);
         }
     } else if (!document.documentElement.getAttribute('data-theme')) {
-        const entries = getRegistryEntries();
         const initial = normalizeThemeName(stored, entries);
         document.documentElement.setAttribute('data-theme', initial);
     }
+    const resolvedInitial = normalizeThemeName(document.documentElement.getAttribute('data-theme'), entries);
+    const initialEntry = entries.find(e => e.site === resolvedInitial) ?? entries[0];
+    document.documentElement.setAttribute('data-color-scheme', resolveScheme(initialEntry, resolvedInitial));
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bindThemeSelects);

@@ -405,4 +405,69 @@ public class CourseFrontMatterTests
         Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], null, bareCourse));
         Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Laboratory", bareCourse));
     }
+
+    [Theory]
+    [InlineData("cmsc-124-lec", "Lecture", "cmsc-124-lec")]
+    [InlineData("CMSC-124-LAB", "Laboratory", "CMSC-124-LAB")]
+    [InlineData("cmsc-124-recitation", "Recitation", "cmsc-124-recitation")]
+    [InlineData("cmsc-124", "Lecture", "cmsc-124-lec")]
+    public void CourseIdentity_BuildCourseKey_AvoidsDoubleSuffixing(
+        string baseTag,
+        string courseType,
+        string expectedKey)
+    {
+        Assert.Equal(expectedKey, CourseIdentity.BuildCourseKey(baseTag, courseType));
+    }
+
+    [Fact]
+    public void NullYamlCollections_DoNotThrowAcrossProvidersAndModels()
+    {
+        var project = new ProjectFrontMatter { Title = "Null Authors", Authors = null! };
+        Assert.Empty(project.GetAuthorObjects());
+
+        var coursePost = new Post<CourseFrontMatter>
+        {
+            Url = "null-tags-course",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Null Tags Course",
+                Published = new DateTime(2026, 3, 1),
+                Tags = null!,
+            },
+            HtmlContent = "<p>body</p>",
+        };
+        var courseProvider = new CourseContentProvider(null!);
+        Assert.Single(courseProvider.GetVisiblePosts([coursePost], showcaseMode: true));
+
+        var bookingPost = new Post<BookingFrontmatter>
+        {
+            Url = "null-tags-booking",
+            FrontMatter = new BookingFrontmatter { Name = "General", Tags = null! },
+            HtmlContent = "<p>body</p>",
+        };
+        var bookingProvider = new BookingContentProvider(null!);
+        Assert.Single(bookingProvider.GetVisiblePosts([bookingPost], showcaseMode: false));
+
+        var faqPost = new Post<FAQFrontmatter>
+        {
+            Url = "null-tags-faq",
+            FrontMatter = new FAQFrontmatter
+            {
+                Question = "Null tags?",
+                Published = new DateTime(2026, 3, 1),
+                Tags = null!,
+            },
+            HtmlContent = "<p>body</p>",
+        };
+        var faqProvider = new FAQContentProvider(null!);
+        Assert.Single(faqProvider.GetVisiblePosts([faqPost], showcaseMode: true));
+
+        var eventPost = new Post<CalendarEventFrontmatter>
+        {
+            Url = "null-tags-event",
+            FrontMatter = new CalendarEventFrontmatter { Title = "Holiday", Tags = null! },
+            HtmlContent = "<p>body</p>",
+        };
+        Assert.Single(CalendarEventProvider.GetVisibleCustomEvents([eventPost], showcaseMode: false));
+    }
 }

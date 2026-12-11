@@ -23,7 +23,7 @@ public class CourseContentProvider
     public IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts(IEnumerable<Post<CourseFrontMatter>> sourcePosts)
         => GetVisiblePosts(sourcePosts, BuildTimeProvider.IsShowcaseMode);
 
-    // Pure filtering function — showcaseMode bypasses term window + future check
+    // Pure filtering function: showcaseMode bypasses term window and future check
     internal IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts(
         IEnumerable<Post<CourseFrontMatter>> sourcePosts, bool showcaseMode)
     {
@@ -34,7 +34,7 @@ public class CourseContentProvider
 
         return sourcePosts.Where(p =>
             !p.FrontMatter.IsDraft
-            && !p.FrontMatter.Tags.Any(t => GlobalHiddenTags.Contains(t))
+            && !(p.FrontMatter.Tags?.Any(t => GlobalHiddenTags.Contains(t)) ?? false)
             && !p.FrontMatter.GetCourseKeys().Any(t => GlobalHiddenTags.Contains(t))
             && (showcaseMode || IsVisibleOutsideShowcase(p.FrontMatter, localTermStart, localTermEnd))
         ).OrderByDescending(p => p.FrontMatter.Published);
@@ -51,7 +51,7 @@ public class CourseContentProvider
         if (fm.Published < localTermStart
             || fm.Published >= localTermEnd)
             return false;
-        return !fm.Tags.Any() || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
+        return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     public List<string> GetAllTags()

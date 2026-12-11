@@ -305,12 +305,17 @@ def generate_feed() -> None:
             if pub_date < start:
                 print(f"Skipping Past Term Post: {title} ({pub_date} < {start})")
                 continue
-            if tags and not (
-                any(k.lower() in active_courses for k in course_keys)
-                or any(t.strip().lower() in active_courses for t in tags)
-            ):
-                print(f"Skipping Inactive Course Post: {title} ({course_keys} not active)")
-                continue
+            if tags:
+                active_tags = [
+                    t for t in tags
+                    if t.strip().lower() in active_courses
+                    or any(k.lower() in active_courses for k in effective_course_keys([t], raw_type))
+                ]
+                if not active_tags:
+                    print(f"Skipping Inactive Course Post: {title} ({course_keys} not active)")
+                    continue
+            else:
+                active_tags = []
 
             # Prepare Data
             slug = article_slug(filepath)
@@ -329,7 +334,7 @@ def generate_feed() -> None:
                 "subtitle": subtitle,
                 "url": url,
                 "date": pub_date,
-                "tags": feed_course_keys(tags, raw_type),
+                "tags": feed_course_keys(active_tags, raw_type),
                 "abstract": abstract
             })
 
@@ -337,7 +342,7 @@ def generate_feed() -> None:
             print(f"[FeedGen] Error parsing {filepath}: {e}")
 
     # Sort Newest First
-    all_posts.sort(key=lambda x: x['date'], reverse=True)
+    all_posts.sort(key=lambda x: (-x['date'].timestamp(), x['url']))
 
     # 2. OUTPUT XML FOR RSS FEED
     # A. Master Feed

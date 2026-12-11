@@ -48,7 +48,7 @@ public class FAQContentProvider
         if (fm.Published < localTermStart
             || fm.Published >= localTermEnd)
             return false;
-        return !fm.Tags.Any() || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
+        return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     public List<string> GetAllTags()

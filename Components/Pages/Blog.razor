@@ -51,7 +51,7 @@
 {
     <div class="text-center py-20">
         <p class="text-text-dim font-mono mb-4">404 - Material not found</p>
-        <a href="/" class="text-accent hover:underline font-mono text-sm">Return to homepage</a>
+        <a href="" class="text-accent hover:underline font-mono text-sm">Return to homepage</a>
     </div>
     return;
 }
@@ -75,11 +75,11 @@
 
             <header class="border-b border-border-muted pb-10 pt-10 text-center">
                 @* 1. Tags *@
-                <div class="mb-6 flex justify-center gap-2">
+                <div class="mb-6 flex flex-wrap justify-center gap-2">
                     @foreach (var tag in post.FrontMatter.GetCourseKeys())
                     {
                         <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl/@tag"
-                            class="rounded border border-accent/50 bg-accent-dim px-2 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-white transition-colors uppercase tracking-wider">
+                            class="inline-flex items-center min-h-[44px] sm:min-h-[32px] rounded border border-accent/50 bg-accent-dim px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-accent-contrast transition-colors uppercase tracking-wider">
                             @tag
                         </a>
                     }
@@ -98,7 +98,7 @@
                 <div class="mt-8 flex flex-col items-center gap-3">
                     <div
                         class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 text-sm text-text-dim font-mono">
-                        @foreach (var author in post.FrontMatter.Authors)
+                        @foreach (var author in post.FrontMatter.Authors ?? [])
                         {
                             @if (!string.IsNullOrWhiteSpace(author.GitHubUserName))
                             {
@@ -170,7 +170,7 @@
                                 <div class="submission-menu mt-1" data-submission-menu>
                                     <button type="button" data-submission-trigger aria-expanded="false"
                                         aria-controls="submission-menu-panel"
-                                        class="group flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
+                                        class="group flex min-h-[44px] sm:min-h-0 cursor-pointer list-none items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
                                         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4"
                                             data-submit-icon>
                                             <path fill-rule="evenodd"
@@ -194,7 +194,7 @@
                                                 {
                                                     <li>
                                                         <a href="@submission.Link" target="_blank" rel="noopener noreferrer"
-                                                            class="group flex min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-main transition-colors hover:bg-accent-dim hover:text-accent focus-visible:bg-accent-dim">
+                                                            class="group flex min-h-[44px] sm:min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-main transition-colors hover:bg-accent-dim hover:text-accent focus-visible:bg-accent-dim">
                                                             <span>@submission.Name</span>
                                                             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"
                                                                 class="h-4 w-4 shrink-0 text-text-dim transition-colors group-hover:text-accent">
@@ -218,7 +218,7 @@
             <div class="xl:hidden mt-8 mb-4">
                 <details class="group bg-surface border border-border-muted rounded-lg overflow-hidden">
                     <summary
-                        class="flex items-center justify-between p-4 cursor-pointer list-none text-text-dim font-mono text-sm font-bold">
+                        class="flex items-center justify-between p-4 cursor-pointer list-none text-text-dim font-mono text-sm font-bold focus-visible:outline-offset-[-2px]">
                         <span><span class="text-accent mr-2">>></span>Table of Contents</span>
                         <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -263,7 +263,7 @@
 
 @* === SCROLL TO TOP BUTTON === *@
 <button id="scroll-btn" type="button" tabindex="-1" aria-hidden="true"
-    class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full bg-accent/90 text-white shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
+    class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full bg-accent/90 text-accent-contrast shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
     aria-label="Scroll to top">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
         <path fill-rule="evenodd"

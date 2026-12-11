@@ -126,9 +126,6 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
-      - name: Check for merge conflict markers
-        run: bash .github/utils/check_conflict_markers.sh
-
       # The course materials live in the private depot. Clone it into Content
       # before any step reads it. A depot push reaches the site on the next
       # hourly fastcron dispatch, not at once.
@@ -141,6 +138,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           clean: true
+
+      - name: Check for merge conflict markers
+        run: |
+          bash .github/utils/check_conflict_markers.sh .
+          bash .github/utils/check_conflict_markers.sh Content
 
       - name: Verify material depot checkout
         run: bash .github/utils/check_content.sh
@@ -197,7 +199,7 @@ jobs:
         with:
           dotnet-version: 9.0.x
           cache: true
-          cache-dependency-path: '**/BlazorStaticMinimalBlog.csproj'
+          cache-dependency-path: '**/*.csproj'
 
       - name: Remove launchSettings.json
         run: rm ${{ env.WEBAPP_PATH }}Properties/launchSettings.json
@@ -221,13 +223,13 @@ jobs:
           pip install -r .github/utils/requirements.txt
 
       - name: Run Python tests
-        run: python -m unittest discover -s .github/utils -p "test_*.py" -v
+        run: python -B -m unittest discover -s .github/utils -p "test_*.py" -v
 
       # =================================================================
       # GENERATE RSS FEEDS
       # =================================================================
       - name: Generate RSS feeds
-        run: python .github/utils/generate_feed.py
+        run: python -B .github/utils/generate_feed.py
         env:
           STATIC_GEN_TIME: ${{ env.STATIC_GEN_TIME }}
           TERM_START: ${{ env.TERM_START }}
@@ -240,7 +242,7 @@ jobs:
       # =================================================================
       - name: Set Base HREF to Root (/)
         run: |
-          sed -i 's|<base href="/[^"]*" />|<base href="/" />|g' ${{ env.WEBAPP_PATH }}/Components/App.razor
+          sed -i 's|<base href="/[^"]*" />|<base href="/" />|g' ${{ env.WEBAPP_PATH }}Components/App.razor
 
       - name: Build for Netlify
         run: |
@@ -298,7 +300,7 @@ jobs:
         run: |
           REPO_NAME=$(echo "${{ github.repository }}" | awk -F '/' '{print $NF}')
           if [[ "$REPO_NAME" != *.github.io ]]; then
-            sed -i 's|<base href="/" />|<base href="/'$REPO_NAME'/" />|g' ${{ env.WEBAPP_PATH }}/Components/App.razor
+            sed -i "s|<base href=\"/\" />|<base href=\"/$REPO_NAME/\" />|g" ${{ env.WEBAPP_PATH }}Components/App.razor
           fi
 
       - name: Build for GitHub Pages

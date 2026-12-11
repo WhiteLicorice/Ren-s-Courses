@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where([data-color-scheme="dark"], [data-color-scheme="dark"] *));
 @plugin "@tailwindcss/typography";
 
 @font-face {
@@ -69,6 +69,15 @@
 
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-pass: var(--pass);
+  --color-pass-bg: var(--pass-bg);
+  --color-fail: var(--fail);
+  --color-fail-bg: var(--fail-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
   --color-offline-ready: var(--offline-ready);
   --color-offline-updating: var(--offline-updating);
   --color-offline-error: var(--offline-error);

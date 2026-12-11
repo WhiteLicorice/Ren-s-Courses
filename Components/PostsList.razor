@@ -17,21 +17,28 @@
             data-course-section="@sectionGroup.Key">
 
             <summary
-                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
-                    <span
-                        class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent shrink-0">
-                        @sectionGroup.Badge
-                    </span>
                     @if (!string.IsNullOrWhiteSpace(sectionGroup.Title))
                     {
+                        <span
+                            class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent shrink-0">
+                            @sectionGroup.Badge
+                        </span>
                         <h2 class="text-sm sm:text-base font-semibold text-text-main truncate">
                             @sectionGroup.Title
+                        </h2>
+                    }
+                    else
+                    {
+                        <h2
+                            class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent truncate">
+                            @sectionGroup.Badge
                         </h2>
                     }
                 </div>
@@ -46,15 +53,15 @@
                      class="px-4 py-3 sm:px-5 border-t border-border-muted bg-bg-base/50 text-left flex flex-col gap-2">
                     @if (!string.IsNullOrWhiteSpace(sectionGroup.Metadata.Description))
                     {
-                        <p class="text-xs sm:text-sm text-text-dim leading-relaxed">
+                        <p class="text-xs sm:text-sm text-text-dim leading-relaxed line-clamp-2">
                             @sectionGroup.Metadata.Description
                         </p>
                     }
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        @if (sectionGroup.Metadata.Prerequisites.Count > 0)
+                        @if (sectionGroup.Metadata.Prerequisites is { Count: > 0 })
                         {
                             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                                <span class="font-mono font-semibold uppercase tracking-wider text-text-dim">Prereqs:</span>
+                                <span class="font-mono font-semibold uppercase tracking-wider text-text-dim">@(sectionGroup.Metadata.Prerequisites.Count == 1 ? "Prerequisite:" : "Prerequisites:")</span>
                                 @foreach (var prereq in sectionGroup.Metadata.Prerequisites)
                                 {
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-border-muted bg-surface text-text-main font-mono text-xs">
@@ -66,7 +73,8 @@
                         @if (!string.IsNullOrWhiteSpace(sectionGroup.CourseHref))
                         {
                             <a href="@sectionGroup.CourseHref"
-                               class="inline-flex items-center gap-1 font-mono text-xs font-semibold text-accent hover:underline underline-offset-4 ml-auto">
+                               aria-label="Course overview for @sectionGroup.Badge"
+                               class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1 font-mono text-xs font-semibold text-accent hover:underline underline-offset-4 ml-auto">
                                 <span>Course overview</span>
                                 <span aria-hidden="true">&rarr;</span>
                             </a>
@@ -145,9 +153,9 @@
                                 {
                                     string badgeClass = status switch
                                     {
-                                        FrontmatterStatus.Expired => "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
-                                        FrontmatterStatus.DueToday => "border-orange-500/30 bg-orange-500/10 text-orange-800 dark:text-orange-400 animate-pulse",
-                                        FrontmatterStatus.Future => "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-400",
+                                        FrontmatterStatus.Expired => "border-fail/40 bg-fail-bg text-fail",
+                                        FrontmatterStatus.DueToday => "border-warn/40 bg-warn-bg text-warn animate-pulse",
+                                        FrontmatterStatus.Future => "border-pass/40 bg-pass-bg text-pass",
                                         _ => ""
                                     };
 
@@ -288,10 +296,14 @@
                         .Select(p => p.FrontMatter.CourseTitle?.Trim())
                         .FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
                         ?? metadata?.Title?.Trim();
-                    var courseHref = string.Equals(courseCode, "General", StringComparison.OrdinalIgnoreCase)
+                    var isGeneral = string.Equals(courseCode, "General", StringComparison.OrdinalIgnoreCase);
+                    var sectionBadge = isGeneral
+                        ? courseCode
+                        : CourseMetadataProvider.FormatChipLabel(courseCode, metadata);
+                    var courseHref = isGeneral
                         ? null
                         : $"{tagPageUrl}/{courseCode}";
-                    return new MaterialSection(courseCode, courseCode, courseTitle, items, metadata, courseHref);
+                    return new MaterialSection(courseCode, sectionBadge, courseTitle, items, metadata, courseHref);
                 })
                 .ToList();
         }
@@ -354,13 +366,13 @@
 
     private static string GetIconClasses(string kind) => kind switch
     {
-        "lecture" => "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-        "lab" => "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20",
-        "mp" => "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20",
-        "exam" => "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20",
-        "slides" => "bg-accent-dim text-accent border-accent/20",
-        "reading" => "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
-        "announcement" => "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+        "lecture" => "bg-info-bg text-info border-info/30",
+        "lab" => "bg-pass-bg text-pass border-pass/30",
+        "mp" => "bg-warn-bg text-warn border-warn/30",
+        "exam" => "bg-fail-bg text-fail border-fail/30",
+        "slides" => "bg-accent-dim text-accent border-accent/30",
+        "reading" => "bg-info-bg text-info border-info/30",
+        "announcement" => "bg-accent-dim text-accent border-accent/30",
         _ => "bg-surface-hover text-text-dim border-border-muted"
     };
 

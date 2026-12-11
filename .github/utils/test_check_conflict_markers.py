@@ -101,5 +101,30 @@ class CheckConflictMarkersTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+    def test_diff3_marker_is_caught(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _init_repo(repo)
+            marker_base = "|" * 7 + " merged common ancestors"
+            (repo / "notes.md").write_text(f"intro\n{marker_base}\nbody\n", encoding="utf-8")
+            _run_git(repo, "add", "notes.md")
+            _run_git(repo, "commit", "-m", "diff3 marker")
+
+            result = _run_checker(repo)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("notes.md:2:", result.stdout)
+
+    def test_long_setext_equals_heading_does_not_false_positive(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _init_repo(repo)
+            (repo / "GUIDE.md").write_text("Long Heading Title\n==================\n\nText.\n", encoding="utf-8")
+            _run_git(repo, "add", "GUIDE.md")
+            _run_git(repo, "commit", "-m", "setext heading")
+
+            result = _run_checker(repo)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

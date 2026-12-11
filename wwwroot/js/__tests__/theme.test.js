@@ -204,4 +204,15 @@ describe('theme.js (17-theme switcher)', () => {
         expect(window.refreshInteractiveDiagrams).not.toHaveBeenCalled();
         expect(window.initInteractiveDiagrams).not.toHaveBeenCalled();
     });
+
+    test('sets data-color-scheme on documentElement for both light and dark themes', () => {
+        window.switchPrismTheme('catppuccin-mocha');
+        expect(document.documentElement.getAttribute('data-color-scheme')).toBe('dark');
+
+        window.switchPrismTheme('catppuccin-latte');
+        expect(document.documentElement.getAttribute('data-color-scheme')).toBe('light');
+
+        window.switchPrismTheme('nord');
+        expect(document.documentElement.getAttribute('data-color-scheme')).toBe('dark');
+    });
 });

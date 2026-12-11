@@ -7,9 +7,9 @@
 var _selectedTags = [];
 var FILTER_KEY = 'course-filter';
 
-var ACTIVE_CHIP_CLASSES = ['bg-accent', 'border-accent', 'text-white', 'font-semibold'];
+var ACTIVE_CHIP_CLASSES = ['bg-accent', 'border-accent', 'text-accent-contrast', 'font-semibold'];
 var INACTIVE_CHIP_CLASSES = ['bg-bg-base', 'border-border-muted', 'text-text-main', 'font-medium'];
-var ACTIVE_COUNT_CLASSES = ['bg-white/20', 'text-white'];
+var ACTIVE_COUNT_CLASSES = ['bg-accent-contrast/20', 'text-accent-contrast'];
 var INACTIVE_COUNT_CLASSES = ['bg-surface-hover', 'text-text-dim'];
 
 function _normalizeTag(tag) {
@@ -180,7 +180,18 @@ function _applyFilter() {
 }
 
 window.initCourseFilter = function () {
-    _selectedTags = _readStoredFilter();
+    var stored = _readStoredFilter();
+    var chips = document.querySelectorAll('.course-filter-chip');
+    if (chips.length > 0) {
+        var available = {};
+        chips.forEach(function (btn) {
+            var tag = _normalizeTag(btn.dataset.tag || btn.getAttribute('data-tag'));
+            if (tag) available[tag] = true;
+        });
+        _selectedTags = stored.filter(function (tag) { return Boolean(available[tag]); });
+    } else {
+        _selectedTags = stored;
+    }
     _bindSectionListeners();
     _updateChips();
     _applyFilter();

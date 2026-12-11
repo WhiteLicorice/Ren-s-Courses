@@ -1017,6 +1017,68 @@ description: Course catalog entry sitting in Courses/.
                 titles = [item.findtext("title") for item in root.findall("./channel/item")]
                 self.assertEqual(["Fixture Material One"], titles, feed_file.name)
 
+    def test_multi_tag_post_does_not_leak_inactive_course_feeds(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "shared-note.md",
+                """---
+title: Shared Note
+published: 2026-05-20
+tags:
+  - fixture-course-a
+  - fixture-course-b
+type: Lecture
+lead: Tagged with one active and one inactive course.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a-lec",
+            )
+
+            self.assertTrue(Path(output_dir, "feed-fixture-course-a-lec.xml").exists())
+            self.assertTrue(Path(output_dir, "feed-fixture-course-a.xml").exists())
+            self.assertFalse(Path(output_dir, "feed-fixture-course-b-lec.xml").exists())
+            self.assertFalse(Path(output_dir, "feed-fixture-course-b.xml").exists())
+
+    def test_same_date_posts_sort_deterministically_by_url(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            for name, title in [("zeta-post.md", "Zeta"), ("alpha-post.md", "Alpha"), ("mid-post.md", "Mid")]:
+                self._write_post(
+                    content_dir,
+                    name,
+                    f"""---
+title: {title}
+published: 2026-05-20
+tags:
+  - fixture-course-a
+lead: Same date tie-breaker test.
+---
+Body
+""",
+                )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a",
+            )
+
+            root = ET.fromstring(Path(output_dir, "feed.xml").read_text(encoding="utf-8"))
+            titles = [item.findtext("title") for item in root.findall("./channel/item")]
+            self.assertEqual(["Alpha", "Mid", "Zeta"], titles)
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")
