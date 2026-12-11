@@ -17,9 +17,9 @@ for repo_root in "${roots[@]}"; do
 
   # -I ignores binary files; git grep scans tracked files only (skipping ignored/untracked paths).
   # Anchor ======= to exactly 7 equals signs to avoid Markdown Setext heading false positives,
-  # and include diff3 ||||||| base-version markers.
+  # include diff3 ||||||| base-version markers, and allow an optional trailing CR for CRLF files.
   set +e
-  matches=$(git -C "$repo_root" grep -n -I -E '^(<{7}( .*)?|\|{7}( .*)?|={7}|>{7}( .*)?)$')
+  matches=$(git -C "$repo_root" grep -n -I -E $'^(<{7}( .*)?|\\|{7}( .*)?|={7}|>{7}( .*)?)\r?$')
   status=$?
   set -e
 

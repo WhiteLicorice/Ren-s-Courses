@@ -2,7 +2,7 @@
 
 This file is the runbook for every gate in this repository. Read it before you run a suite. Each section gives the command to run, the count you should expect, and the false alarms that a full parallel run produces under load.
 
-The project has four gates. Three of them run in GitHub CI. The Playwright suite does not, so you must run it yourself before you ship or present.
+The project has five gates, plus the Windows Edge offline check. Four of them run in GitHub CI (JS, .NET, Python, and conflict markers, along with the task-board validator in the verify workflow). The Playwright suites do not, so you must run them yourself before you ship or present.
 
 ## Prerequisites
 
@@ -20,13 +20,13 @@ The public repository does not track the course materials. The workflow clones t
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
 | JS | `npm test` | 16 suites, 303 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 83 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 399 tests (393 passed, 6 skipped without depot) | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 90 tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate now has 16 suites and 303 tests, and the Python gate now has 83 tests after the B-052 to B-054 audit wave. The .NET gate baseline was 274 tests on 2026-11-16, with additional regression tests added through B-052 and verified in CI. The end-to-end count was measured on 2026-11-11 on `master`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate has 16 suites and 303 tests, the .NET gate has 399 tests (393 passed and 6 skipped without the material depot), and the Python gate has 90 tests in `.github/utils/` plus 11 board-validator tests in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -109,7 +109,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 83 tests across four modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_pdf_generation.py` and `check_conflict_markers.sh` verify PDF build logs and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 90 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v
@@ -121,7 +121,7 @@ Playwright runs against two pre-built fixture sites. A lightweight file server s
 
 No test reads a live material. The site generator builds the fixture content from `tests/fixtures/site/Content`. It writes `output-e2e/` with an absolute ContentPath and `output-e2e-relative/` with a relative one. The suite never reads `output/`, which holds the production site. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
 
-CI does not run this suite. The Playwright run takes too long for a GitHub runner, so CI runs the JS, .NET, and Python gates instead. Treat the end-to-end suite as the release gate you run locally.
+CI does not run this suite. The Playwright run takes too long for a GitHub runner, so CI runs the JS, .NET, Python, and conflict-marker gates instead (plus the task-board validator in `ci-verify.yml`). Treat the end-to-end suite as the release gate you run locally.
 
 ### Building the Fixture Site
 
@@ -186,7 +186,7 @@ npx playwright install --with-deps chromium
 Then run the tests. `playwright.config.js` starts `npx serve output-e2e` on port 8081 for you. It does not use port 8080, where a leftover `serve output` would serve the production site.
 
 ```bash
-npm run test:e2e                                 # Chromium and Firefox
+npm run test:e2e                                 # Chromium, Firefox, and mobile Chromium
 npx playwright test tests/e2e/home.spec.js       # one spec
 npx playwright test --project=chromium           # one browser
 npx playwright show-report                       # the HTML report

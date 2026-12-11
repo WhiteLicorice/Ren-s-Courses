@@ -1177,6 +1177,77 @@ Body
             self.assertIn("lesson", str(ctx.exception).lower())
             self.assertFalse(Path(output_dir, "feed.xml").exists())
 
+    def test_iter_markdown_files_includes_dotfiles_and_skips_md_directories(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            # A directory ending in .md must be skipped, not treated as a material file.
+            Path(content_dir, "notes.md").mkdir()
+
+            # A valid material inside a dot-prefixed folder must be discovered and published.
+            dot_dir = Path(content_dir, ".hidden-dir")
+            dot_dir.mkdir()
+            (dot_dir / "hidden-folder-post.md").write_text(
+                """---
+title: Hidden Folder Post
+published: 2026-05-20
+tags:
+  - fixture-course-a
+lead: Material under a dot-prefixed directory.
+---
+Body
+""",
+                encoding="utf-8",
+            )
+
+            discovered = generate_feed.iter_markdown_files(content_dir)
+            self.assertEqual([str(dot_dir / "hidden-folder-post.md")], discovered)
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a",
+            )
+
+            feed_xml = Path(output_dir, "feed.xml").read_text(encoding="utf-8")
+            self.assertIn("Hidden Folder Post", feed_xml)
+
+            # A dotfile .hidden.md must also be enumerated and rejected by the slug allowlist.
+            Path(content_dir, ".hidden.md").write_text(
+                "---\ntitle: Dotfile\npublished: 2026-05-20\n---\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError) as ctx:
+                generate_feed.validate_unique_slugs(content_dir)
+            self.assertIn("allowed", str(ctx.exception))
+
+    def test_invalid_term_start_raises_value_error(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            with self.assertRaises(ValueError) as ctx:
+                self._run_generate_feed(
+                    content_dir,
+                    output_dir,
+                    static_gen_time="2026-05-25T23:20:01Z",
+                    term_start="not-a-date",
+                    term_end="2026-05-26",
+                )
+            self.assertIn("TERM_START", str(ctx.exception))
+            self.assertFalse(Path(output_dir, "feed.xml").exists())
+
+    def test_invalid_term_end_raises_value_error(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            with self.assertRaises(ValueError) as ctx:
+                self._run_generate_feed(
+                    content_dir,
+                    output_dir,
+                    static_gen_time="2026-05-25T23:20:01Z",
+                    term_start="2026-01-19",
+                    term_end="not-a-date",
+                )
+            self.assertIn("TERM_END", str(ctx.exception))
+            self.assertFalse(Path(output_dir, "feed.xml").exists())
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

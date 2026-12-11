@@ -1,9 +1,9 @@
-"""Check that .claude/tasks/README.md and the task records agree.
+"""Check that tasks/README.md and the task records agree.
 
-Usage: python -B .claude/tasks/validate_board.py [root]
+Usage: python -B tasks/validate_board.py [root]
 
 `root` is the folder that holds `tasks/`. The default is the parent of this
-script's folder, which is `.claude`.
+script's folder, which is the repository root.
 
 Ported from melomae/tasks/validate_board.py. Uses only the standard library.
 Needs Python 3.10 or later.
@@ -86,12 +86,14 @@ def validate(root):
 
         if dependencies and dependencies != NO_DEPENDENCIES:
             for dependency in (value.strip() for value in dependencies.split(",")):
-                if dependency not in known_ids:
+                if dependency == identifier:
+                    errors.append(f"Task {identifier} cannot depend on itself.")
+                elif dependency not in known_ids:
                     errors.append(f"Task {identifier} has unknown dependency {dependency}.")
 
     for directory in sorted(path for path in tasks_directory.iterdir() if path.is_dir()):
         for task_file in sorted(directory.iterdir()):
-            if not TASK_FILENAME.match(task_file.name):
+            if not task_file.is_file() or not TASK_FILENAME.match(task_file.name):
                 continue
             link = f"{directory.name}/{task_file.name}"
             if link not in seen_links:

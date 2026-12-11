@@ -2,7 +2,6 @@ import os
 import datetime
 import html
 import re
-from glob import glob
 from typing import Dict, TypedDict, List, Optional, Union
 
 # pip install python-frontmatter
@@ -188,6 +187,20 @@ def url_slug_problem(slug: str) -> Optional[str]:
     )
 
 
+def iter_markdown_files(root: str) -> List[str]:
+    """Enumerate all *.md files under root (including dotfiles, skipping *.md directories) matching MaterialLayout."""
+    files: List[str] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for filename in sorted(filenames):
+            if not filename.endswith(".md"):
+                continue
+            filepath = os.path.join(dirpath, filename)
+            if os.path.isfile(filepath):
+                files.append(filepath)
+    return sorted(files)
+
+
 def validate_unique_slugs(content_dir: Optional[str] = None) -> None:
     """Mirror MaterialLayout.ValidateUniqueSlugs so standalone feed runs apply the same allowlist and duplicate check."""
     root = CONTENT_DIR if content_dir is None else content_dir
@@ -195,7 +208,7 @@ def validate_unique_slugs(content_dir: Optional[str] = None) -> None:
         return
 
     seen: Dict[str, str] = {}
-    for filepath in sorted(glob(os.path.join(root, "**", "*.md"), recursive=True)):
+    for filepath in iter_markdown_files(root):
         slug = article_slug(filepath, root)
         problem = url_slug_problem(slug)
         if problem is not None:
@@ -277,7 +290,12 @@ def generate_feed() -> None:
 
     # These use parse_date, so they are interpreted as Midnight PHT -> Converted to UTC
     start = parse_date(start_str)
+    if start is None:
+        raise ValueError(f"[FeedGen] Error: Invalid TERM_START date '{start_str}'.")
+
     end = parse_date(end_str)
+    if end is None:
+        raise ValueError(f"[FeedGen] Error: Invalid TERM_END date '{end_str}'.")
     end += datetime.timedelta(days=1)
     
     print(f"[FeedGen] Term Window (UTC): {start} to {end}")
@@ -300,7 +318,7 @@ def generate_feed() -> None:
     validate_unique_slugs(CONTENT_DIR)
 
     # 1. SCAN (Replaced Regex loop with python-frontmatter)
-    for filepath in glob(os.path.join(CONTENT_DIR, "**", "*.md"), recursive=True):
+    for filepath in iter_markdown_files(CONTENT_DIR):
         try:
             # Load file and parse FrontMatter automatically
             with open(filepath, 'r', encoding='utf-8') as f:
