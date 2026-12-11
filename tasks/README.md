@@ -127,7 +127,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-021 | [Remove the favicon placeholders from the content media folders](backlog/B-021-remove-the-favicon-placeholders-from-the-content-media-folders.md) | DONE | — |
 | B-022 | [Add a License page at the end of each generated PDF](backlog/B-022-add-a-license-page-at-the-end-of-each-generated-pdf.md) | TODO | B-018 |
 | B-023 | [Update the RensMarkdownTemplates pin in every consumer](backlog/B-023-update-the-rensmarkdowntemplates-pin-in-every-consumer.md) | TODO | B-022 |
-| B-024 | [Decide whether the offline worker verifies entry bytes](backlog/B-024-decide-whether-the-offline-worker-verifies-entry-bytes.md) | BLOCKED | B-010 |
+| B-024 | [Decide whether the offline worker verifies entry bytes](backlog/B-024-decide-whether-the-offline-worker-verifies-entry-bytes.md) | DONE | B-010 |
 | B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | TODO | — |
 | B-026 | [Let two site builds run at once on one machine](backlog/B-026-let-two-site-builds-run-at-once-on-one-machine.md) | DONE | — |
 | B-027 | [Cache the Tectonic directory that the generator reads](backlog/B-027-cache-the-tectonic-directory-that-the-generator-reads.md) | DONE | — |

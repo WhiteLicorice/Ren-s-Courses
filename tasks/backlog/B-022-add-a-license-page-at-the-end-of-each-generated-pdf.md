@@ -29,12 +29,10 @@ Every PDF from the default template ends with one new page, titled "License". Th
 
 The text is a copy inside RensMarkdownTemplates. The generator must not read a file from the consumer, because RensMaterials has no such file at a known path.
 
-## Points the owner should confirm
+## Points the owner confirmed (2026-12-11)
 
-The executor implements the default and reports these. They are the claims in this ticket most likely to be wrong.
-
-- Default: the full text, all six sections. Sections 3 and 4 name Blazor, Tailwind, and PrismJS. On a laboratory handout they may read as noise. The alternative is sections 1, 2, 5, and 6 only.
-- Default: always on, with no option to disable it. An examination paper or a duplex handout from RensMaterials also gets the page. The alternative is a frontmatter field that removes it.
+- **Sections:** Include only the sections of `LICENSE.md` relevant to course materials (sections 1, 2, 5, and 6; omit website source-code sections 3 and 4).
+- **Toggle:** Default to **always on** (exams and duplex handouts use handrolled LaTeX rather than this renderer), and provide an opt-out frontmatter flag (for example `pdf.variables.omitLicense: true`, which `PdfGeneratorService.cs:506-515` already forwards to Pandoc as `-Mpdf.variables.omitLicense=true`).
 
 ## Acceptance criteria
 

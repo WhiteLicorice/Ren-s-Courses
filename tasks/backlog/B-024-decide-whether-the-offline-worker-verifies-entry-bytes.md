@@ -1,6 +1,6 @@
 # B-024 — Decide whether the offline worker verifies entry bytes
 
-**Status:** BLOCKED
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Codex `gpt-6.1-sol` review of B-010, 2026-11-11, finding F2. File `review-B-010.md` in the orchestrator scratchpad.
 **Depends on:** B-010
@@ -27,9 +27,9 @@ The owner picks one:
 
 ## Acceptance criteria
 
-- [ ] The owner picks an option and this ticket records it.
-- [ ] For option 2 or 3: a failing test first, with fixtures that carry real body hashes.
-- [ ] `PLAYBOOK.md` records the contract.
+- [x] The owner picks an option and this ticket records it.
+- [x] For option 2 or 3: a failing test first, with fixtures that carry real body hashes. (N/A; owner picked option 1.)
+- [x] `PLAYBOOK.md` records the contract.
 
 ## Verify
 
@@ -41,8 +41,10 @@ The status and content-type checks on a copied response. B-010 fixes those (revi
 
 ## Started
 
-Not started.
+Base commit: `ae9d7f9` on `staging`.
 
 ## Outcome
 
-Not started.
+Owner confirmed Option 1 on 2026-12-11 (KISS): keep presence, HTTP status, and content-type checks only, and do not hash cached or fetched response bodies on the device. Recorded the contract and rationale in `PLAYBOOK.md` under `## Service Worker`.
+
+No service-worker code changed. Verified Jest (`16/16` suites, `297/297` tests), `tasks/validate_board.py` (`48` records), and `tasks` unit tests (`9/9`).

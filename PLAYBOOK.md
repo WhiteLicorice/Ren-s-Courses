@@ -311,6 +311,7 @@ Confirmed 2026-11-11, schema 2 manifest and incremental update:
 
 - The manifest contract is `{ schemaVersion: 2, buildId, routes, assets, hashes }`. Routes use clean URLs. Assets use relative URLs within the worker scope. Both arrays are sorted and deduplicated. `hashes` maps each route and each asset to the SHA-256 hash of its bytes.
 - **A new build copies unchanged entries from the previous snapshot and fetches only the entries that changed.** The worker compares the per-entry hash in the new manifest with the hash in the previous snapshot manifest. It copies an entry only when the URL and the hash both match. A URL match alone would keep stale content, because a page keeps its URL when its content changes. The worker checks every required entry before activation. Activation still deletes the old snapshot. A schema-1 snapshot carries no per-entry hashes, so the first update after the schema change fetches the complete snapshot once.
+- **Snapshot validation checks entry presence, HTTP status, and content type, not response body bytes (B-024, confirmed 2026-12-11).** Per-entry SHA-256 hashes in the manifest compare builds to decide what to copy versus fetch; the worker does not re-hash cached or fetched response bodies on the device. Hashing every entry on every phone install adds CPU and battery cost for a threat model (corrupted HTTP 200 bytes on same-origin HTTPS) that does not justify the complexity. Keep presence, status, and content-type checks only.
 
 ## Calendar
 
