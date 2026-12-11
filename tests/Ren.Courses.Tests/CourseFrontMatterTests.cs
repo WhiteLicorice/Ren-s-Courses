@@ -1,5 +1,6 @@
 namespace Ren.Courses.Tests;
 
+[Collection("BuildTimeProvider")]
 public class CourseFrontMatterTests
 {
     // ----------------------------------------------------------------

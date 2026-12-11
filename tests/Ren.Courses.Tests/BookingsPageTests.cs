@@ -21,7 +21,7 @@ public class BookingsPageTests
 
         var cut = ctx.Render<Bookings>();
 
-        Assert.Contains("No booking calendars available yet.", cut.Markup);
+        Assert.Contains("No booking calendars are open right now.", cut.Markup);
     }
 
     // ----------------------------------------------------------------

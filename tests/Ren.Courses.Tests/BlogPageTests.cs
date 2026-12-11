@@ -60,7 +60,7 @@ public class BlogPageTests
 
         var cut = ctx.Render<Blog>();
 
-        Assert.Contains("No Materials available.", cut.Markup);
+        Assert.Contains("No materials available.", cut.Markup);
     }
 
     [Fact]
