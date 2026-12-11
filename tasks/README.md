@@ -165,6 +165,12 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-058 | [CI workflow, feed filename, and content-check script polish nits](backlog/B-058-ci-workflow-feed-filename-and-content-check-polish-nits.md) | TODO | — |
 | B-059 | [Repository documentation layout and banner wording polish nits](backlog/B-059-repository-docs-layout-and-banner-wording-polish-nits.md) | TODO | — |
 | B-060 | [RensMarkdownTemplates docs, comments, and minor resource polish nits](backlog/B-060-rensmarkdowntemplates-docs-comments-and-resource-polish-nits.md) | TODO | — |
+| B-061 | [Wave 6 C# backend project and whitespace-tag polish nits](backlog/B-061-wave-6-csharp-backend-project-and-whitespace-tag-nits.md) | TODO | — |
+| B-062 | [Wave 6 UI aria-label and calendar tabindex polish nits](backlog/B-062-wave-6-ui-aria-label-and-calendar-tabindex-nits.md) | TODO | — |
+| B-063 | [Wave 6 client JS and E2E dead code and unused import nits](backlog/B-063-wave-6-client-js-and-e2e-dead-code-nits.md) | TODO | — |
+| B-064 | [Wave 6 gitignore unreachable vscode negation rules nit](backlog/B-064-wave-6-gitignore-unreachable-vscode-negation-nit.md) | TODO | — |
+| B-065 | [Wave 6 TESTING.md and DESIGN.md minor wording alignment nits](backlog/B-065-wave-6-testing-and-design-docs-minor-alignment-nits.md) | TODO | — |
+| B-066 | [Wave 6 RensMarkdownTemplates csproj, HTTP disposal, and CLI parsing nits](backlog/B-066-wave-6-rensmarkdowntemplates-csproj-http-and-cli-nits.md) | TODO | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
