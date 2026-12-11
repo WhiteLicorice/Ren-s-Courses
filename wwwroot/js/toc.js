@@ -107,12 +107,6 @@ window.generateTOC = () => {
             ? 'flex flex-col gap-2 font-mono text-sm text-text-dim'
             : 'flex flex-col gap-2 font-mono text-xs text-text-dim';
 
-        // 1. Add "On this page" Header (Seems ugly lol)
-        //const tocHeader = document.createElement('li');
-        //tocHeader.className = 'mb-2 font-bold uppercase tracking-wider text-text-dim';
-        //tocHeader.innerText = 'On this page';
-        //ul.appendChild(tocHeader);
-
         headers.forEach((header) => {
 
             const li = document.createElement('li');

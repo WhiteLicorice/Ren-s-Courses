@@ -13,12 +13,12 @@ function loadFaqScript() {
 function buildDOM() {
     document.body.innerHTML = `
         <nav>
-            <a data-faq-target="q-what-is-cmsc">What is CMSC?</a>
+            <a data-faq-target="fixture-what-is-course">What is Fixture Course?</a>
             <a data-faq-target="q-how-to-enroll">How to enroll?</a>
         </nav>
-        <details id="q-what-is-cmsc">
-            <summary>What is CMSC?</summary>
-            <p>Computer Science.</p>
+        <details id="fixture-what-is-course">
+            <summary>What is Fixture Course?</summary>
+            <p>Synthetic course overview.</p>
         </details>
         <details id="q-how-to-enroll">
             <summary>How to enroll?</summary>
@@ -63,12 +63,12 @@ describe('initFaqToc: replaceState vs pushState', () => {
     test('clicking a FAQ TOC link keeps the page path in the URL', () => {
         // A bare '#id' would be resolved against document.baseURI (App.razor sets
         // <base href="/">), rewriting the URL to the site root.
-        document.querySelector('[data-faq-target="q-what-is-cmsc"]').click();
-        expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '/faqs#q-what-is-cmsc');
+        document.querySelector('[data-faq-target="fixture-what-is-course"]').click();
+        expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '/faqs#fixture-what-is-course');
     });
 
     test('clicking a FAQ TOC link does NOT call pushState', () => {
-        document.querySelector('[data-faq-target="q-what-is-cmsc"]').click();
+        document.querySelector('[data-faq-target="fixture-what-is-course"]').click();
         expect(pushStateSpy).not.toHaveBeenCalled();
     });
 
@@ -110,11 +110,11 @@ describe('initFaqToc: initial load with hash', () => {
     });
 
     test('_openDetailsForHash scrolls to target after delay', () => {
-        realPushState('#q-what-is-cmsc');
+        realPushState('#fixture-what-is-course');
         loadFaqScript();
         window.initFaqToc();
         jest.runAllTimers();
-        expect(document.getElementById('q-what-is-cmsc').scrollIntoView)
+        expect(document.getElementById('fixture-what-is-course').scrollIntoView)
             .toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
     });
 
@@ -146,9 +146,9 @@ describe('initFaqToc: hashchange listener', () => {
     });
 
     test('hashchange opens the matching FAQ accordion', () => {
-        realPushState('#q-what-is-cmsc');
+        realPushState('#fixture-what-is-course');
         window.dispatchEvent(new Event('hashchange'));
-        expect(document.getElementById('q-what-is-cmsc').open).toBe(true);
+        expect(document.getElementById('fixture-what-is-course').open).toBe(true);
     });
 
     test('hashchange scrolls to the FAQ item after delay', () => {
@@ -197,13 +197,13 @@ describe('initFaqToc: summary focus', () => {
     });
 
     test('hashchange focuses the opened <details> <summary>', () => {
-        const summary = document.querySelector('#q-what-is-cmsc > summary');
+        const summary = document.querySelector('#fixture-what-is-course > summary');
         const focusSpy = jest.spyOn(summary, 'focus');
 
-        realPushState('/faqs#q-what-is-cmsc');
+        realPushState('/faqs#fixture-what-is-course');
         window.dispatchEvent(new Event('hashchange'));
 
-        expect(document.getElementById('q-what-is-cmsc').open).toBe(true);
+        expect(document.getElementById('fixture-what-is-course').open).toBe(true);
         expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
     });
 });
@@ -212,7 +212,7 @@ describe('site.js: global .prose #anchor rewrite on pages without TOC (e.g. FAQs
     const siteSource = fs.readFileSync(path.join(__dirname, '../site.js'), 'utf8');
 
     beforeEach(() => {
-        realPushState('/faqs?course=cmsc11');
+        realPushState('/faqs?course=fixture-course-a');
         document.documentElement.dataset.environment = 'Development';
         document.body.innerHTML = `
             <details id="q-first">
@@ -238,9 +238,9 @@ describe('site.js: global .prose #anchor rewrite on pages without TOC (e.g. FAQs
         window.rewriteProseAnchors();
 
         expect(document.getElementById('faq-anchor-1').getAttribute('href'))
-            .toBe('/faqs?course=cmsc11#q-second');
+            .toBe('/faqs?course=fixture-course-a#q-second');
         expect(document.getElementById('faq-anchor-2').getAttribute('href'))
-            .toBe('/faqs?course=cmsc11#q-first');
+            .toBe('/faqs?course=fixture-course-a#q-first');
         expect(document.getElementById('faq-bare').getAttribute('href')).toBe('#');
         expect(document.getElementById('faq-ext').getAttribute('href'))
             .toBe('https://example.com/#frag');
@@ -251,6 +251,6 @@ describe('site.js: global .prose #anchor rewrite on pages without TOC (e.g. FAQs
         window.rewriteProseAnchors();
 
         expect(document.getElementById('faq-anchor-1').getAttribute('href'))
-            .toBe('/faqs?course=cmsc11#q-second');
+            .toBe('/faqs?course=fixture-course-a#q-second');
     });
 });

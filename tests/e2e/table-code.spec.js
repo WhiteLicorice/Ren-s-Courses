@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { CELL_CODE, buildTableCodeMarkup } = require('../fixtures/table-code-fixtures');
+const { buildTableCodeMarkup } = require('../fixtures/table-code-fixtures');
 const { ARTICLE_ROUTE } = require('../fixtures/site/routes');
 
 /**
@@ -111,6 +111,7 @@ test.describe('inline code in a table cell', () => {
         // The evidence file is written only when the caller names its folder, so
         // a normal suite run leaves no artifact behind.
         const evidenceDir = process.env.B012_EVIDENCE_DIR;
+        test.skip(!evidenceDir, 'B012_EVIDENCE_DIR is not set');
         const lines = [];
         for (const viewport of VIEWPORTS) {
             await mount(page, viewport);

@@ -1478,6 +1478,25 @@ Body
             feed_xml = Path(output_dir, "feed.xml").read_text(encoding="utf-8")
             self.assertNotIn("Draft With Bad Published", feed_xml)
 
+    def test_unsafe_tag_with_path_separator_or_dotdot_raises_value_error(self):
+        for unsafe_tag in ("fixture/escape", "fixture\\escape", "fixture..escape"):
+            with self.subTest(tag=unsafe_tag),                  tempfile.TemporaryDirectory() as content_dir,                  tempfile.TemporaryDirectory() as output_dir:
+                self._write_post(
+                    content_dir,
+                    "unsafe-tag-post.md",
+                    f"---\ntitle: Unsafe Tag Post\npublished: 2026-05-20\ntags:\n  - {unsafe_tag}\n---\nBody\n",
+                )
+                with self.assertRaises(ValueError) as ctx:
+                    self._run_generate_feed(
+                        content_dir,
+                        output_dir,
+                        static_gen_time="2026-05-25T23:20:01Z",
+                        term_start="2026-01-19",
+                        term_end="2026-05-26",
+                        active_courses=unsafe_tag,
+                    )
+                self.assertIn("Unsafe tag", str(ctx.exception))
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

@@ -28,7 +28,7 @@ Ren's Courses uses a dark-first, developer-inspired academic workspace aesthetic
 
 ## Typography
 
-- **Body / UI:** `Inter` (`@fontsource/inter`, fallback `system-ui, -apple-system, sans-serif`).
+- **Body / UI:** `Inter` (`@fontsource/inter`, fallback `system-ui, sans-serif`).
 - **Code, headings, metadata, and tabular figures:** `JetBrains Mono` (`@fontsource/jetbrains-mono`, `font-variant-numeric: tabular-nums` for dates/counters).
 - **Floor:** Keep readable labels at `>= 12px` (`text-xs`), avoiding `text-[10px]` micro-labels.
 

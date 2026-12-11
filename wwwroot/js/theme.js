@@ -167,8 +167,7 @@
         if (link) {
             const newHref = link.getAttribute(`data-${targetMode}-href`)
                 || link.getAttribute(`data-${scheme}-href`)
-                || `css/prism-${scheme}.css`
-                || link.getAttribute('href');
+                || `css/prism-${scheme}.css`;
             if (newHref) link.href = newHref;
         }
 

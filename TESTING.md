@@ -19,15 +19,15 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 18 suites, 396 tests | Yes |
+| JS | `npm test` | 18 suites, 399 tests | Yes |
 | .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 487 tests (6 skipped without depot) | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 107 tests | Yes |
-| Task board | `python tasks/validate_board.py && python -m unittest tasks/test_validate_board.py` | 16 tests (76 records) | Yes (`ci-verify.yml`) |
+| Python | `python -B -m unittest discover -s .github/utils -p "test_*.py"` | 109 tests | Yes |
+| Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (76 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 359 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (396 tests), the .NET gate runs 487 tests (481 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 76 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (399 tests), the .NET gate runs 487 tests (481 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 76 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -112,10 +112,10 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 107 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 109 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
-python -m unittest discover -s .github/utils -p "test_*.py" -v
+python -B -m unittest discover -s .github/utils -p "test_*.py" -v
 ```
 
 ## End-to-End (Playwright)
@@ -236,7 +236,7 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 2. Stop when the check prints `build=false`. The heavy job does not start.
 3. Check out the repository with recursive submodules.
 4. Check out the private material depot into `Content`.
-5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh . Content`).
+5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh .` and `bash .github/utils/check_conflict_markers.sh Content`).
 6. Verify that `Content/Materials` holds a Markdown file.
 7. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
 8. Restore the PDF toolchain cache and the generated PDF cache.
@@ -281,7 +281,7 @@ ASPNETCORE_ENVIRONMENT=Production \
 dotnet run --no-launch-profile --configuration Release
 ```
 
-`TERM_START` and `TERM_END` are not optional. Without them the static constructor of `BuildTimeProvider` calls `DateTime.Parse(null)`, throws `TypeInitializationException`, and the build exits 82.
+`TERM_START` and `TERM_END` are not optional. Without them the static constructor of `BuildTimeProvider` calls `ParseTermDate`, which throws `InvalidOperationException` (wrapped in `TypeInitializationException`), and the build exits 82.
 
 ## After a Change to `output/`
 

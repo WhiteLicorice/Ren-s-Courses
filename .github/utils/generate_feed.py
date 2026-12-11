@@ -444,6 +444,10 @@ def generate_feed() -> None:
             tag_groups.setdefault(normalized_tag, []).append(post)
 
     for tag in sorted(tag_groups):
+        if not tag or "/" in tag or "\\" in tag or ".." in tag:
+            raise ValueError(
+                f"Unsafe tag {tag!r} cannot be used in a feed filename"
+            )
         tag_posts = tag_groups[tag]
         filename = f"feed-{tag}.xml"
         with open(os.path.join(OUTPUT_DIR, filename), 'w', encoding='utf-8') as f:
