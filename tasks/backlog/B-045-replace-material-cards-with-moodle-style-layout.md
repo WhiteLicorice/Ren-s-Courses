@@ -3,7 +3,7 @@
 **Status:** TODO
 **Severity:** Should fix
 **Source:** Owner UI/UX request on 2026-12-11 (mockup approved with multi-course toggle)
-**Depends on:** —
+**Depends on:** B-048
 
 ## Impact
 
@@ -17,6 +17,12 @@ The current 2–3 column material card grid truncates descriptions (`line-clamp-
 ## Expected behavior
 
 Materials render in collapsible Moodle-style course/topic sections with crisp horizontal activity rows, activity-type icons, clear titles/subtitles, inline status badges, published dates, and full mobile-desktop parity.
+
+## Copy & Metadata Decisions (2026-12-11)
+
+- Page lead copy: `Materials for A.Y. <school-year>.` (replacing `Lectures, lab exercises, and machine problems for ...`).
+- Multi-select course filter chips (toggle two or more courses on simultaneously).
+- Consume formal `CourseFrontMatter` metadata from `B-048`.
 
 ## Acceptance criteria
 

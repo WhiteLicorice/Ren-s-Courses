@@ -13,6 +13,10 @@ Every online page load executes unpinned remote JavaScript from `keepandroidopen
 
 - `wwwroot/js/site.js:405-413`: `loadAndroidBanner()` injects `<script async src="https://keepandroidopen.org/banner.js?id=header&hidebutton=off">` without `integrity` or `crossOrigin`.
 
+## Owner decision (2026-12-11)
+
+Self-host the `keepandroidopen.org/banner.js` script locally under `wwwroot/js/` (no unpinned remote third-party script execution at runtime), with tests verifying no remote script URL is injected.
+
 ## Expected behavior
 
 The site executes no unpinned third-party JavaScript; the banner is either self-hosted statically, vendored locally, or removed per owner preference.

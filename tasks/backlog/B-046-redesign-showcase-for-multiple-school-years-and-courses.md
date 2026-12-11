@@ -1,8 +1,8 @@
 # B-046 — Redesign Showcase for multiple School Years with overlapping courses
 
-**Status:** BLOCKED
+**Status:** TODO
 **Severity:** Should fix
-**Source:** Owner UI/UX request on 2026-12-11 (awaiting mockup confirmation)
+**Source:** Owner UI/UX request on 2026-12-11 (mockup approved)
 **Depends on:** —
 
 ## Impact

@@ -1,8 +1,8 @@
 # B-047 — Port multi-theme palette and switcher from cmsc-127-harness
 
-**Status:** BLOCKED
+**Status:** TODO
 **Severity:** Should fix
-**Source:** Owner UI/UX request on 2026-12-11 (awaiting mockup confirmation)
+**Source:** Owner UI/UX request on 2026-12-11 (mockup approved; default light/dark fallback: upv-light / upv-dark)
 **Depends on:** —
 
 ## Impact

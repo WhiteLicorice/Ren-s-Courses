@@ -148,9 +148,10 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-042 | [Fix remaining WCAG AA contrast and typography defects](backlog/B-042-fix-wcag-contrast-and-typography-defects.md) | TODO | — |
 | B-043 | [Harden client JS guards, deterministic footer year, and dead code cleanup](backlog/B-043-harden-client-js-guards-deterministic-year-and-cleanup.md) | TODO | — |
 | B-044 | [Polish UI and README copy per Humanizer audit](backlog/B-044-polish-ui-and-readme-copy-per-humanizer-audit.md) | TODO | — |
-| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | TODO | — |
-| B-046 | [Redesign Showcase for multiple School Years with overlapping courses](backlog/B-046-redesign-showcase-for-multiple-school-years-and-courses.md) | BLOCKED | — |
-| B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | BLOCKED | — |
+| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | TODO | B-048 |
+| B-046 | [Redesign Showcase for multiple School Years with overlapping courses](backlog/B-046-redesign-showcase-for-multiple-school-years-and-courses.md) | TODO | — |
+| B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | TODO | — |
+| B-048 | [Define formal CourseFrontMatter metadata schema](backlog/B-048-define-formal-course-frontmatter-metadata-schema.md) | TODO | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
