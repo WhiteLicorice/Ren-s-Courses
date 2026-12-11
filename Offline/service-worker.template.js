@@ -557,6 +557,7 @@ function offlineErrorResponse(url) {
 
 async function findCachedNavigation(cache, request) {
     const url = new URL(request.url);
+    url.search = '';
     const aliases = routeAliases(url);
     for (const alias of aliases) {
         const response = await cache.match(requestFor(alias, 'default'));
@@ -570,6 +571,8 @@ async function handleNavigation(request) {
     const timeout = setTimeout(() => controller.abort(), NAVIGATION_FALLBACK_TIMEOUT);
     const networkRequest = fetch(request, { signal: controller.signal })
         .finally(() => clearTimeout(timeout));
+    networkRequest.catch(() => null);
+
     let cached = null;
     try {
         const snapshot = await activeSnapshot();
@@ -581,15 +584,18 @@ async function handleNavigation(request) {
     }
 
     if (cached) {
+        let fallbackTimer;
+        const fallbackPromise = new Promise(resolve => {
+            fallbackTimer = setTimeout(() => resolve(cached), NAVIGATION_FALLBACK_TIMEOUT);
+        });
         try {
             const response = await Promise.race([
-                networkRequest,
-                wait(NAVIGATION_FALLBACK_TIMEOUT).then(() => cached)
+                networkRequest.then(res => (res && res.ok ? res : cached)).catch(() => cached),
+                fallbackPromise
             ]);
-            if (!response.ok) return cached;
             return response;
-        } catch {
-            return cached;
+        } finally {
+            clearTimeout(fallbackTimer);
         }
     }
 

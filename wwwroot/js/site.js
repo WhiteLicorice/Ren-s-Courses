@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.initFaqToc) window.initFaqToc();
     if (window.initInteractiveDiagrams) window.initInteractiveDiagrams();
     if (window.initSubmissionMenus) window.initSubmissionMenus();
+    initSkipToMain();
     initOfflineBadge();
     void registerOfflineWorker();
     window.addEventListener('load', () => setTimeout(loadAndroidBanner, 0), { once: true });
@@ -27,6 +28,26 @@ function normalizeCleanPageUrl() {
 }
 
 normalizeCleanPageUrl();
+
+function initSkipToMain() {
+    document.querySelectorAll('a[href="#main"]').forEach(link => {
+        if (link.dataset.skipMainBound === 'true') return;
+        link.dataset.skipMainBound = 'true';
+        link.addEventListener('click', event => {
+            const main = document.getElementById('main');
+            if (!main) return;
+            event.preventDefault();
+            if (!main.hasAttribute('tabindex')) {
+                main.setAttribute('tabindex', '-1');
+            }
+            if (typeof main.focus === 'function') {
+                main.focus();
+            }
+        });
+    });
+}
+
+window.initSkipToMain = initSkipToMain;
 
 const OFFLINE_STATUS_TIMEOUT = 10000;
 const OFFLINE_REPAIR_TIMEOUT = 120000;

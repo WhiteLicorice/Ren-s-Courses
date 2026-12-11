@@ -69,16 +69,48 @@ function hexToRgb(hex) {
     ];
 }
 
-function relativeLuminance(hex) {
-    const [r, g, b] = hexToRgb(hex).map(c =>
+function parseRgba(color) {
+    const trimmed = color.trim();
+    if (trimmed.startsWith('#')) {
+        const [r, g, b] = hexToRgb(trimmed);
+        return [r, g, b, 1];
+    }
+    const match = trimmed.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+    if (!match) {
+        throw new Error(`Expected hex or rgb(a) color, got "${color}"`);
+    }
+    return [
+        parseFloat(match[1]) / 255,
+        parseFloat(match[2]) / 255,
+        parseFloat(match[3]) / 255,
+        match[4] !== undefined ? parseFloat(match[4]) : 1,
+    ];
+}
+
+function compositeOver(fgColor, bgHex) {
+    const [fr, fg, fb, a] = parseRgba(fgColor);
+    const [br, bg, bb] = hexToRgb(bgHex);
+    return [
+        fr * a + br * (1 - a),
+        fg * a + bg * (1 - a),
+        fb * a + bb * (1 - a),
+    ];
+}
+
+function relativeLuminanceFromRgb(rgb) {
+    const [r, g, b] = rgb.map(c =>
         c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
     );
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+function relativeLuminance(hex) {
+    return relativeLuminanceFromRgb(hexToRgb(hex));
+}
+
 function contrastRatio(fg, bg) {
-    const l1 = relativeLuminance(fg);
-    const l2 = relativeLuminance(bg);
+    const l1 = Array.isArray(fg) ? relativeLuminanceFromRgb(fg) : relativeLuminance(fg);
+    const l2 = Array.isArray(bg) ? relativeLuminanceFromRgb(bg) : relativeLuminance(bg);
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
@@ -134,5 +166,15 @@ describe('site.css WCAG AA contrast audit (all 17 themes)', () => {
         // UI borders >= 3.0:1 on both --bg-base and --bg-surface
         expect(contrastRatio(tokens['--border-muted'], tokens['--bg-base'])).toBeGreaterThanOrEqual(3.0);
         expect(contrastRatio(tokens['--border-muted'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(3.0);
+    });
+
+    test.each(EXPECTED_THEMES)('theme "%s" --accent over composited --accent-dim meets WCAG AA (>= 4.5:1)', (themeName) => {
+        const tokens = themeMap[themeName];
+        const accentRgb = hexToRgb(tokens['--accent']);
+        const dimOnBase = compositeOver(tokens['--accent-dim'], tokens['--bg-base']);
+        const dimOnSurface = compositeOver(tokens['--accent-dim'], tokens['--bg-surface']);
+
+        expect(contrastRatio(accentRgb, dimOnBase)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(accentRgb, dimOnSurface)).toBeGreaterThanOrEqual(4.5);
     });
 });

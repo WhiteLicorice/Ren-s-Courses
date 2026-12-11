@@ -129,6 +129,7 @@ window.openEventPopoverFromData = (buttonEl) => {
             el = document.createElement('a');
             el.href = evt.url;
             el.target = '_blank';
+            el.rel = 'noopener noreferrer';
             el.className = `calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer opacity-90 hover:opacity-100 hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
         } else {
             el = document.createElement('div');
@@ -162,6 +163,11 @@ window.openEventPopoverFromData = (buttonEl) => {
     popover.classList.remove('hidden');
     popover.dataset.activeCell = buttonEl.dataset.cell || '';
     buttonEl.setAttribute('aria-expanded', 'true');
+
+    const closeBtn = popover.querySelector('button[aria-label="Close popover"]') || popover.querySelector('button');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+        closeBtn.focus();
+    }
 };
 
 /**
@@ -171,15 +177,20 @@ window.closeEventPopover = () => {
     const popover = document.getElementById('calendar-popover');
     if (!popover) return;
 
-    // Reset the trigger button's ARIA state
+    // Reset the trigger button's ARIA state and return focus
+    let triggerBtn = null;
     const cellId = popover.dataset.activeCell;
     if (cellId) {
-        const btn = document.querySelector(`button[data-cell="${cellId}"]`);
-        if (btn) btn.setAttribute('aria-expanded', 'false');
+        triggerBtn = document.querySelector(`button[data-cell="${cellId}"]`);
+        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
     }
 
     popover.classList.add('hidden');
     popover.dataset.activeCell = '';
+
+    if (triggerBtn && typeof triggerBtn.focus === 'function') {
+        triggerBtn.focus();
+    }
 };
 
 /**

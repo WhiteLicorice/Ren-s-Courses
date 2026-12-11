@@ -286,6 +286,7 @@ describe('openEventPopoverFromData', () => {
         document.body.innerHTML = `
             <div id="calendar-popover" class="hidden" style="position:fixed">
                 <div id="calendar-popover-title"></div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
                 <div id="calendar-popover-events"></div>
             </div>
             <button class="show-more-btn"
@@ -324,16 +325,20 @@ describe('openEventPopoverFromData', () => {
         expect(document.getElementById('calendar-popover-events').children.length).toBe(2);
     });
 
-    test('renders linked events as <a> elements', () => {
+    test('renders linked events as <a> elements with rel="noopener noreferrer"', () => {
         window.openEventPopoverFromData(document.querySelector('.show-more-btn'));
         const links = document.querySelectorAll('#calendar-popover-events a');
         expect(links.length).toBe(1);
+        expect(links[0].target).toBe('_blank');
+        expect(links[0].rel).toBe('noopener noreferrer');
     });
 
-    test('sets aria-expanded="true" on trigger button', () => {
+    test('sets aria-expanded="true" on trigger button and moves focus to close button', () => {
         const btn = document.querySelector('.show-more-btn');
+        const closeBtn = document.getElementById('popover-close-btn');
         window.openEventPopoverFromData(btn);
         expect(btn.getAttribute('aria-expanded')).toBe('true');
+        expect(document.activeElement).toBe(closeBtn);
     });
 
     test('no-op when buttonEl is null', () => {
@@ -362,9 +367,11 @@ describe('closeEventPopover', () => {
         expect(document.getElementById('calendar-popover').classList.contains('hidden')).toBe(true);
     });
 
-    test('sets aria-expanded="false" on the active trigger button', () => {
+    test('sets aria-expanded="false" and returns focus to the active trigger button', () => {
+        const trigger = document.querySelector('[data-cell="2026-01-05"]');
         window.closeEventPopover();
-        expect(document.querySelector('[data-cell="2026-01-05"]').getAttribute('aria-expanded')).toBe('false');
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(trigger);
     });
 
     test('clears data-active-cell', () => {
