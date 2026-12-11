@@ -1,0 +1,131 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const cssPath = path.join(__dirname, '../../css/site.css');
+const cssSource = fs.readFileSync(cssPath, 'utf8');
+
+const EXPECTED_THEMES = [
+    'rens-courses-dark',
+    'rens-courses-light',
+    'upv-light',
+    'upv-dark',
+    'github-light',
+    'github-dark',
+    'one-dark',
+    'nord',
+    'solarized-light',
+    'solarized-dark',
+    'catppuccin-latte',
+    'catppuccin-mocha',
+    'tokyo-night',
+    'gruvbox-light',
+    'gruvbox-dark',
+    'sofia-light',
+    'sofia-dark',
+];
+
+function stripComments(css) {
+    return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function parseThemeBlocks(css) {
+    const clean = stripComments(css);
+    const themes = {};
+    // Match top-level selector blocks (excluding nested @media blocks by parsing top-level rules).
+    const ruleRegex = /([^{}@]+)\{([^{}]*)\}/g;
+    let match;
+    while ((match = ruleRegex.exec(clean)) !== null) {
+        const selectorText = match[1].trim();
+        const body = match[2];
+        const attrMatches = [...selectorText.matchAll(/\[data-theme="([^"]+)"\]/g)];
+        if (attrMatches.length === 0) continue;
+
+        const vars = {};
+        const varRegex = /(--[a-zA-Z0-9-]+)\s*:\s*([^;]+);/g;
+        let vm;
+        while ((vm = varRegex.exec(body)) !== null) {
+            vars[vm[1].trim()] = vm[2].trim();
+        }
+
+        for (const am of attrMatches) {
+            const themeName = am[1];
+            themes[themeName] = { ...(themes[themeName] || {}), ...vars };
+        }
+    }
+    return themes;
+}
+
+function hexToRgb(hex) {
+    const clean = hex.trim().replace(/^#/, '');
+    if (clean.length !== 6) {
+        throw new Error(`Expected 6-digit hex color, got "${hex}"`);
+    }
+    return [
+        parseInt(clean.slice(0, 2), 16) / 255,
+        parseInt(clean.slice(2, 4), 16) / 255,
+        parseInt(clean.slice(4, 6), 16) / 255,
+    ];
+}
+
+function relativeLuminance(hex) {
+    const [r, g, b] = hexToRgb(hex).map(c =>
+        c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(fg, bg) {
+    const l1 = relativeLuminance(fg);
+    const l2 = relativeLuminance(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+describe('site.css WCAG AA contrast audit (all 17 themes)', () => {
+    const themeMap = parseThemeBlocks(cssSource);
+
+    test('defines all 17 expected [data-theme] blocks', () => {
+        for (const name of EXPECTED_THEMES) {
+            expect(themeMap[name]).toBeDefined();
+        }
+        expect(EXPECTED_THEMES).toHaveLength(17);
+    });
+
+    test('includes @media print light mode override', () => {
+        expect(cssSource).toMatch(/@media\s+print[\s\S]*color-scheme:\s*light/);
+    });
+
+    test.each(EXPECTED_THEMES)('theme "%s" meets WCAG AA contrast thresholds', (themeName) => {
+        const tokens = themeMap[themeName];
+        expect(tokens).toBeDefined();
+
+        const required = [
+            '--bg-base',
+            '--bg-surface',
+            '--surface-hover',
+            '--border-muted',
+            '--text-main',
+            '--text-dim',
+            '--accent',
+            '--accent-dim',
+        ];
+        for (const key of required) {
+            expect(tokens[key]).toBeDefined();
+        }
+
+        // Normal text >= 4.5:1 on both --bg-base and --bg-surface
+        expect(contrastRatio(tokens['--text-main'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--text-main'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--text-dim'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--text-dim'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+
+        // Accent links/code >= 4.5:1 on both --bg-base and --bg-surface
+        expect(contrastRatio(tokens['--accent'], tokens['--bg-base'])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokens['--accent'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(4.5);
+
+        // UI borders >= 3.0:1 on both --bg-base and --bg-surface
+        expect(contrastRatio(tokens['--border-muted'], tokens['--bg-base'])).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(tokens['--border-muted'], tokens['--bg-surface'])).toBeGreaterThanOrEqual(3.0);
+    });
+});

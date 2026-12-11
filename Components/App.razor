@@ -33,6 +33,9 @@
             SiteThemeRegistry.All.Select(t => new
             {
                 site = t.Name,
+                label = t.DisplayName,
+                group = t.Group,
+                scheme = t.ColorScheme,
                 mermaid = t.MermaidTheme,
                 color = t.ThemeColor,
                 shadowFlood = t.ShadowFlood
@@ -47,18 +50,42 @@
             return map;
         }, {});
         (function () {
-            var registry = window.siteThemeRegistry.map(function (e) { return e.site; });
-            var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var savedTheme = localStorage.getItem('user-theme');
-            var mode = registry.indexOf(savedTheme) >= 0 ? savedTheme
-                : systemDark
-                    ? (registry.indexOf('dark') >= 0 ? 'dark' : registry[0])
-                    : (registry.indexOf('light') >= 0 ? 'light' : registry[0]);
+            var legacyMap = {
+                dark: 'rens-courses-dark',
+                light: 'rens-courses-light'
+            };
+            var bySite = {};
+            for (var i = 0; i < window.siteThemeRegistry.length; i++) {
+                var item = window.siteThemeRegistry[i];
+                if (item && item.site) bySite[item.site] = item;
+            }
+            var defaultTheme = window.siteThemeRootDefault || 'rens-courses-dark';
+            var savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem('user-theme');
+            } catch (_) {
+                savedTheme = null;
+            }
+
+            if (savedTheme && Object.prototype.hasOwnProperty.call(legacyMap, savedTheme)) {
+                savedTheme = legacyMap[savedTheme];
+                try {
+                    localStorage.setItem('user-theme', savedTheme);
+                } catch (_) {
+                    // Storage restricted; continue with migrated in-memory value.
+                }
+            }
+
+            var mode = (savedTheme && bySite[savedTheme]) ? savedTheme : defaultTheme;
+            var entry = bySite[mode] || window.siteThemeRegistry[0];
+            var scheme = (entry && entry.scheme) ? entry.scheme : 'dark';
 
             document.documentElement.setAttribute('data-theme', mode);
+
             var prismTheme = document.getElementById('prism-theme-link');
             if (prismTheme) {
-                var prismHref = prismTheme.getAttribute('data-' + mode + '-href');
+                var prismHref = prismTheme.getAttribute('data-' + mode + '-href')
+                    || prismTheme.getAttribute('data-' + scheme + '-href');
                 if (prismHref) prismTheme.href = prismHref;
             }
 
@@ -68,7 +95,7 @@
                 meta.name = 'theme-color';
                 document.head.appendChild(meta);
             }
-            meta.content = window.siteThemeColors[mode];
+            meta.content = window.siteThemeColors[mode] || '#0d1117';
         })();
     </script>
 
