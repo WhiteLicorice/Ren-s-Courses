@@ -83,7 +83,7 @@ artifacts/      Toolchain and PDF caches. Not tracked.
 * [x] PWA: installs as a native app on desktop and mobile
 * [x] Calendar: upcoming events, deadlines, and holidays in one view
 * [x] Calendar holidays: Philippine holidays from the [Nager.Date API](https://date.nager.at/), with a calculated fallback if the API is down
-* [x] Calendar custom events: instructors define arbitrary events through markdown frontmatter
+* [x] Calendar custom events: instructors define arbitrary events through Markdown frontmatter
 * [x] Theming: 17-theme switcher that persists across sessions, synced with Prism.js code blocks and interactive diagrams
 * [x] FAQs: per-course FAQ pages with accordion layout, hash deep-linking, and a course-tag filter
 * [x] Project showcase: student projects organized by school year and course, with tag filtering
@@ -234,12 +234,12 @@ Do not copy generator classes, templates, filters, or assets into this repositor
 
 One template ships, at `Dependencies/RensMarkdownTemplates/templates/default/template.latex`. It follows the official UPV DPSM OBE visual system and adapts to formal syllabi, laboratory manuals, activities, and notes alike. It gives you:
 
-- **Code blocks** framed with line numbers and a light gray background, through `fancyvrb` and `fvextra`. A Pandoc Lua filter, `code-block.lua`, routes every fenced block through the `Highlighting` environment, including an unlabeled block that Pandoc would otherwise send to bare `verbatim`.
+- **Code blocks.** Framed with line numbers and a light gray background, through `fancyvrb` and `fvextra`. A Pandoc Lua filter, `code-block.lua`, routes every fenced block through the `Highlighting` environment, including an unlabeled block that Pandoc would otherwise send to bare `verbatim`.
 - **Explicit page breaks.** Put `<!-- newpage -->` on its own line, with blank lines around it, to force the following content onto a new page. The marker affects PDF generation only.
 - **Institutional branding.** UPV and DPSM logos, the division masthead, a maroon title, compact sans-serif typography, a running header, and UPV-colored footer bars.
 - **A general-material fallback.** Without syllabus variables, the title block shows the title, subtitle, full author name, publication date, and deadline.
 - **Formal syllabus mode.** `documentType`, `courseCode`, `academicTerm`, `meetingSchedule`, and `venue` activate the compact OBE title and institutional typography.
-- **Wide tables and rubrics.** In an ordinary material, a table with six or more columns switches to the ruled landscape renderer. Any section whose heading contains `rubric` renders in landscape in full, heading and notes included, whatever the table width. A formal-syllabus table needs an explicit `.landscape` fenced Div, which keeps portrait CO and grading matrices while study schedules stay landscape.
+- **Wide tables and landscape sections.** `wide-table.lua` switches a section to landscape only when requested explicitly with `<!-- landscape-start -->` / `<!-- landscape-end -->` markers or a `::: {.study-schedule}` fenced Div, keeping portrait tables and matrices upright by default.
 
 The two logo assets live beside `template.latex`. The generator copies template image assets into an isolated work directory before Tectonic runs. Every file in the template directory is part of the PDF fingerprint, so changing either logo invalidates the affected PDFs.
 

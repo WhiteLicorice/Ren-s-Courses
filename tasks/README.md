@@ -19,10 +19,11 @@ The audits of 2026-11-10 ran at commit `c13f018`. Two Synthetic DeepSeek V4.1 Fl
 
 ## Skills in `.claude/skills`
 
-| Skill | Version | Installed with |
+| Skill | Source | Synced with |
 | --- | --- | --- |
-| `impeccable` | 4.8.2, engine 0.1.21 | `npx impeccable install --project --providers=claude --no-hooks -y`. It also wrote four agent files to `.claude/agents`. Update with `npx impeccable update`. |
-| `ponytail` and five `ponytail-*` skills | v5.3.3, commit `7801d06` | A copy of the `skills/` folder from `github.com/DietrichGebert/ponytail`. No plugin, no hooks, no band. |
+| `impeccable` | Vendored submodule at `.vendored/impeccable` | `.vendored/impeccable-sync.sh` / `.vendored/impeccable-sync.ps1` into `.agents/skills/` and `.claude/skills/` |
+| `ponytail` | Vendored submodule at `.vendored/ponytail` | `.vendored/ponytail-sync.sh` / `.vendored/ponytail-sync.ps1` into `.agents/skills/` and `.claude/skills/` |
+| `humanizer` | Vendored submodule at `.vendored/humanizer` | `.vendored/humanizer-sync.sh` / `.vendored/humanizer-sync.ps1` into `.agents/skills/` and `.claude/skills/` |
 
 `PRODUCT.md` and `DESIGN.md` live at the repository root. Third-party skills (`impeccable`, `ponytail`, `humanizer`) are pinned as shallow submodules under `.vendored/` and synced to `.agents/skills/` and `.claude/skills/`.
 

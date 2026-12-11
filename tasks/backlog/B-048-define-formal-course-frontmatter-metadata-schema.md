@@ -28,7 +28,7 @@
 ## Acceptance criteria
 
 - Extend `Models/CourseFrontMatter.cs` with formal, well-documented properties and normalized helper methods while keeping 100% backward compatibility with existing frontmatter that omits the new fields.
-- Update fixture builders (`tests/Ren.Courses.Tests/EphemeralPost.cs` and fixture content under `tests/fixtures/site/Content`) — never real course materials — to exercise both minimal legacy frontmatter and full formal `CourseFrontMatter`.
+- Update fixture builders (`tests/Ren.Courses.Tests/EphemeralPost.cs` and fixture content under `tests/fixtures/site/Content`), never real course materials, to exercise both minimal legacy frontmatter and full formal `CourseFrontMatter`.
 - Add comprehensive bUnit/xUnit tests in `tests/Ren.Courses.Tests/CourseFrontMatterTests.cs` covering defaults, case-insensitive normalization, ordering, and section/type helpers.
 - Document the formal frontmatter fields concisely in `README.md` or `PRODUCT.md`.
 
@@ -42,7 +42,7 @@ Migrating private real course materials in `RensMaterialDepot`.
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 

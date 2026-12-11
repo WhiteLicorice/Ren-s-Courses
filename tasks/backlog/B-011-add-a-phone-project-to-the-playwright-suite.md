@@ -41,4 +41,4 @@ Fixing the defects that the new project finds. File a ticket for each one.
 
 ## Outcome
 
-Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

@@ -34,8 +34,8 @@ Touch interaction reveal behavior (tracked by `B-009`).
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 
-Merged `task/B-040-009` onto `staging` (`75dfdfd`): added `data-offline-tooltip` to `NavMenu.razor` so `site.js` updates visible tooltip text across all states; 14/14 Jest tests passing.
+Merged `task/B-040-009` onto `staging` (`75dfdfd`): added `data-offline-tooltip` to `NavMenu.razor` so `site.js` updates visible tooltip text across all states. 14/14 Jest tests passing.

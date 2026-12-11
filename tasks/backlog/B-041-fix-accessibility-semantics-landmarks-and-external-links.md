@@ -20,7 +20,7 @@ Multiple WCAG AA / ARIA failures affect keyboard and screen-reader users: unlabe
 
 ## Expected behavior
 
-Every interactive control has an accessible name, `type="button"`, and valid ARIA state; landmarks and heading hierarchy are clean; Showcase cards have no nested `<a>` in `<summary>`; FAQ links avoid `javascript:void(0)`; decorative marks carry `aria-hidden="true"`; and all `target="_blank"` links set `rel="noopener noreferrer"`.
+Every interactive control has an accessible name, `type="button"`, and valid ARIA state. Landmarks and heading hierarchy are clean, Showcase cards have no nested `<a>` in `<summary>`, FAQ links avoid `javascript:void(0)`, decorative marks carry `aria-hidden="true"`, and all `target="_blank"` links set `rel="noopener noreferrer"`.
 
 ## Acceptance criteria
 
@@ -43,4 +43,4 @@ Phone tap target sizing (tracked by `B-003`).
 
 ## Outcome
 
-Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).
