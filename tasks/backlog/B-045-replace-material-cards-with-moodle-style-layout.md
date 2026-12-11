@@ -1,8 +1,8 @@
 # B-045 — Replace material cards with Moodle-inspired traditional material layout
 
-**Status:** BLOCKED
+**Status:** TODO
 **Severity:** Should fix
-**Source:** Owner UI/UX request on 2026-12-11 (awaiting mockup confirmation)
+**Source:** Owner UI/UX request on 2026-12-11 (mockup approved with multi-course toggle)
 **Depends on:** —
 
 ## Impact
@@ -22,7 +22,7 @@ Materials render in collapsible Moodle-style course/topic sections with crisp ho
 
 - Owner approves the interactive Moodle-style layout mockup.
 - Refactor `PostsList.razor` (and `Blog.razor` / `Materials.razor` as needed) to render the approved Moodle-inspired layout.
-- Preserve course filtering (`course-filter.js`), status badges (`FrontmatterStatusService`), WCAG AA contrast, `>= 44px` touch targets, and keyboard accessibility.
+- Support mobile-first multi-select course filtering (`course-filter.js`: allow toggling two or more courses on simultaneously, with `All Courses` reset), preserve status badges (`FrontmatterStatusService`), WCAG AA contrast, `>= 44px` touch targets, and keyboard accessibility.
 - Update bUnit, Jest, and Playwright tests.
 
 ## Verify

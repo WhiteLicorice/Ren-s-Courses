@@ -148,10 +148,12 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-042 | [Fix remaining WCAG AA contrast and typography defects](backlog/B-042-fix-wcag-contrast-and-typography-defects.md) | TODO | — |
 | B-043 | [Harden client JS guards, deterministic footer year, and dead code cleanup](backlog/B-043-harden-client-js-guards-deterministic-year-and-cleanup.md) | TODO | — |
 | B-044 | [Polish UI and README copy per Humanizer audit](backlog/B-044-polish-ui-and-readme-copy-per-humanizer-audit.md) | TODO | — |
-| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | BLOCKED | — |
+| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | TODO | — |
+| B-046 | [Redesign Showcase for multiple School Years with overlapping courses](backlog/B-046-redesign-showcase-for-multiple-school-years-and-courses.md) | BLOCKED | — |
+| B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | BLOCKED | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
 Tickets B-024 to B-027 came from the orchestration run of 2026-11-11. B-024 is finding F2 of the Codex review of B-010. B-025 and B-026 record two build faults that the executors met in separate worktrees. B-027 is finding F4 of the Codex review of B-019. B-028 and B-029 are findings 1 and 3 of the Codex review of B-001. B-030 is finding 3 of the Codex review of B-018.
 
-Tickets B-036 to B-044 came from the 2026-12-11 Ponytail, Impeccable, and Humanizer audits at commit `04e2d00` (see `audits/ponytail-audit-2026-12-11.md` and `audits/impeccable-humanizer-audit-2026-12-11.md`). B-045 records the owner's 2026-12-11 Moodle-inspired material layout proposal (`BLOCKED` pending mockup confirmation).
+Tickets B-036 to B-044 came from the 2026-12-11 Ponytail, Impeccable, and Humanizer audits at commit `04e2d00` (see `audits/ponytail-audit-2026-12-11.md` and `audits/impeccable-humanizer-audit-2026-12-11.md`). B-045 (approved with multi-course toggle) and B-046 to B-047 (`BLOCKED` pending mockup confirmation) record the owner's 2026-12-11 mobile-first UI/UX updates: Moodle-inspired materials layout, multi-School-Year Showcase, and the 15-theme switcher from `cmsc-127-harness`.
