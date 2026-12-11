@@ -25,14 +25,14 @@ Most entries below end with the same check. It is written once here.
 
 ## Gate Baselines
 
-Updated 2026-12-11 on `staging` after the Wave 4 fixes. The Playwright row reflects `npm run test:e2e` across `chromium`, `firefox`, and `mobile-chromium`. The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build.
+Updated 2026-12-11 on `staging` after the Wave 5 fixes. The Playwright row reflects `npm run test:e2e` across `chromium`, `firefox`, and `mobile-chromium`. The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build.
 
 | Gate | Result |
 |---|---|
-| .NET, Release | 418 tests (412 passed, 6 skipped without depot, 0 failed) |
-| Jest | 17 suites, 378 passed, 0 failed |
-| Python (`.github/utils`) | 97 passed, 0 failed |
-| Task board (`tasks/test_validate_board.py`) | 11 passed, 0 failed |
+| .NET, Release | 472 tests (466 passed, 6 skipped without depot, 0 failed) |
+| Jest | 18 suites, 393 passed, 0 failed |
+| Python (`.github/utils`) | 107 passed, 0 failed |
+| Task board (`tasks/test_validate_board.py`) | 16 passed, 0 failed |
 | Conflict markers | 0 markers |
 | Playwright (`chromium`, `firefox`, `mobile-chromium`) | 359 passed, 0 failed |
 | Edge offline, `edge-cases.spec.js` | 26 passed, 0 failed |
