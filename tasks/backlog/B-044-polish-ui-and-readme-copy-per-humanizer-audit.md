@@ -25,7 +25,7 @@ Student-facing copy is concise, consistent in terminology and pluralization, and
 - Remove `All rights reserved.` from `BlogLead`.
 - Fix `404 - Material not found`, lowercase `No materials available.`, and singular/plural counts.
 - Shorten `OFFLINE_STATE_COPY` to lead with actionable status.
-- Clean `README.md` fragments, filler word `actually`, and spelling consistency; pass `humanifier` lint/eval.
+- Clean `README.md` fragments, filler word `actually`, and spelling consistency, and pass `humanifier` lint/eval.
 
 ## Verify
 
@@ -43,4 +43,4 @@ Rewriting `PLAYBOOK.md` or `TESTING.md`.
 
 ## Outcome
 
-Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

@@ -36,7 +36,7 @@ Calendar UI redesign or holiday dataset changes.
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 

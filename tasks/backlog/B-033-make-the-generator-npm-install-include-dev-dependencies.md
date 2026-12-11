@@ -44,4 +44,4 @@ Base commit: `e31d16f` on `staging` (`Ren-s-Courses`), `73177c3` on `Dependencie
 - Landed in `WhiteLicorice/RensMarkdownTemplates` `staging` at `55b3b92` (`55b3b92857d0104f441baa1abf3cb7a0c8e833eb`), passing `--include=dev` to `npm ci` in `RensMarkdownTemplates.csproj`.
 - Verified red/green under `npm_config_omit=dev`: bare `npm ci` omitted dev dependencies while `npm ci --include=dev` installed them cleanly.
 - Advanced `Dependencies/RensMarkdownTemplates` submodule pin in `Ren-s-Courses` (`staging`) from `73177c3` to `55b3b92857d0104f441baa1abf3cb7a0c8e833eb`.
-- Note: `.NET 9` SDK is not installed in this build container; confirm the clean `.NET 9` build and `npm run build:e2e-site` fixture build locally with `npm_config_omit=dev` set.
+- Note: `.NET 9` SDK is not installed in this build container. Confirm the clean `.NET 9` build and `npm run build:e2e-site` fixture build locally with `npm_config_omit=dev` set.

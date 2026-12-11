@@ -37,7 +37,7 @@ Not started.
 
 DONE 2026-11-11. The branch `b-008-calendar-select` was squash merged as `433c98c fix: let readers select calendar text`, pushed to `origin/master` in `11d2738..e5d6325`.
 
-The class came from `a61800f feat: calendar!`. Its message states no reason. No gesture handler needs it: `wwwroot/js/calendar.js` has no drag or horizontal swipe, and `scrollbars.js` does not depend on selection. The class only blocked copying a title or a date. It was removed from the page root in `Components/Pages/Calendar.razor:10`; no child sets it.
+The class came from `a61800f feat: calendar!`. Its message states no reason. No gesture handler needs it: `wwwroot/js/calendar.js` has no drag or horizontal swipe, and `scrollbars.js` does not depend on selection. The class only blocked copying a title or a date. It was removed from the page root in `Components/Pages/Calendar.razor:10`, and no child sets it.
 
 Merge review:
 

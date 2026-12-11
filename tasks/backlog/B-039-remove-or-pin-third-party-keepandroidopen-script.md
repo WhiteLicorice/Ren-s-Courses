@@ -19,7 +19,7 @@ Self-host the `keepandroidopen.org/banner.js` script locally under `wwwroot/js/`
 
 ## Expected behavior
 
-The site executes no unpinned third-party JavaScript; the banner is either self-hosted statically, vendored locally, or removed per owner preference.
+The site executes no unpinned third-party JavaScript. The banner is either self-hosted statically, vendored locally, or removed per owner preference.
 
 ## Acceptance criteria
 
@@ -36,8 +36,8 @@ Full Netlify CSP header rollout.
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 
-Merged `task/B-039` onto `staging` (`1c8e5b0`): self-hosted `wwwroot/js/keepandroidopen-banner.js` and updated `site.js` to load locally with base-URI resolution; 7 new Jest tests passing.
+Merged `task/B-039` onto `staging` (`1c8e5b0`): self-hosted `wwwroot/js/keepandroidopen-banner.js` and updated `site.js` to load locally with base-URI resolution. 7 new Jest tests passing.

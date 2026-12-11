@@ -7,7 +7,7 @@
 
 ## Impact
 
-The current 2–3 column material card grid truncates descriptions (`line-clamp-2`), scatters chronological/course scanning across uneven rows, and feels less scannable than a traditional LMS course list.
+The current 2 to 3 column material card grid truncates descriptions (`line-clamp-2`), scatters chronological/course scanning across uneven rows, and feels less scannable than a traditional LMS course list.
 
 ## Evidence
 
@@ -47,4 +47,4 @@ Replacing `ProjectsList.razor` (Showcase) or `Bookings.razor` unless requested b
 
 ## Outcome
 
-Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

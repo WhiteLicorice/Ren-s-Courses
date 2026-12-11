@@ -2,7 +2,7 @@
 
 **Status:** DONE
 **Severity:** Should fix
-**Source:** Owner UI/UX request on 2026-12-11 (mockup approved; default theme: Ren's Courses Dark)
+**Source:** Owner UI/UX request on 2026-12-11 (mockup approved, default theme: Ren's Courses Dark)
 **Depends on:** —
 
 ## Impact
@@ -13,7 +13,7 @@ The site currently exposes only a binary light/dark toggle (`NavMenu.razor`), ev
 
 - `Models/SiteThemeRegistry.cs:23-30`: currently seeded with only `light` and `dark`.
 - `Components/NavMenu.razor` & `Components/ThemeSwitcher.razor` & `wwwroot/js/theme.js`: binary toggle and unguarded `localStorage` access.
-- Reference implementation: `https://github.com/WhiteLicorice/cmsc-127-harness` (`public/style.css`, `public/index.html`, `scripts/contrast-audit.mjs`) provides 15 self-contained themes in 3 groups (`UP`: `upv-light`, `upv-dark`; `GitHub`: `github-light`, `github-dark`; `Community`: `one-dark`, `nord`, `solarized-light`, `solarized-dark`, `catppuccin-latte`, `catppuccin-mocha`, `tokyo-night`, `gruvbox-light`, `gruvbox-dark`, `sofia-light`, `sofia-dark`).
+- Reference implementation: `https://github.com/WhiteLicorice/cmsc-127-harness` (`public/style.css`, `public/index.html`, `scripts/contrast-audit.mjs`) provides 15 self-contained themes in 3 groups: `UP` (`upv-light`, `upv-dark`), `GitHub` (`github-light`, `github-dark`), and `Community` (`one-dark`, `nord`, `solarized-light`, `solarized-dark`, `catppuccin-latte`, `catppuccin-mocha`, `tokyo-night`, `gruvbox-light`, `gruvbox-dark`, `sofia-light`, `sofia-dark`).
 
 ## Expected behavior
 
@@ -49,4 +49,4 @@ Removing `SiteThemeRegistry.cs` or adding a Blazor WebAssembly runtime.
 
 ## Outcome
 
-Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

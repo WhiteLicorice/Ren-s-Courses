@@ -28,7 +28,7 @@ The owner picks one:
 ## Acceptance criteria
 
 - [x] The owner picks an option and this ticket records it.
-- [x] For option 2 or 3: a failing test first, with fixtures that carry real body hashes. (N/A; owner picked option 1.)
+- [x] For option 2 or 3: a failing test first, with fixtures that carry real body hashes. (N/A, owner picked option 1.)
 - [x] `PLAYBOOK.md` records the contract.
 
 ## Verify
