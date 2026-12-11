@@ -3,120 +3,361 @@
 @using BlazorStatic.Services
 @using BlazorStaticMinimalBlog.Models
 @using BlazorStaticMinimalBlog.Services
+@using Microsoft.Extensions.DependencyInjection
 @inject BlazorStaticContentService<CourseFrontMatter> blazorStaticContentService
 @inject CourseContentProvider ContentProvider
 @inject FrontmatterStatusService StatusService
+@inject IServiceProvider ServiceProvider
 
-<PostGrid Items="@posts" Layout="PostGrid.PostGridLayout.Grid">
-    <CardTemplate Context="ctx">
-        @{
-            var post = (Post<CourseFrontMatter>)ctx;
-        }
-        <article data-course-tags="@string.Join(" ", post.FrontMatter.Tags)"
-            class="group relative flex flex-col justify-between rounded-lg border border-border-muted bg-surface p-6 shadow-md transition-all hover:border-accent/50 hover:shadow-lg hover:shadow-accent/15 hover:-translate-y-1">
+<div class="flex flex-col gap-4" data-materials-sections>
+    @foreach (var sectionGroup in _sections)
+    {
+        <details open
+            class="group bg-surface border border-border-muted rounded-xl overflow-hidden"
+            data-course-section="@sectionGroup.Key">
 
-            @* --- TOP META: Date & Tags --- *@
-            <div class="flex items-center justify-between text-xs">
-                <time datetime="@post.FrontMatter.Published.ToString("yyyy-MM-dd")" class="text-text-dim">
-                    @post.FrontMatter.Published.ToString("MMM d, yyyy", new CultureInfo("en-US"))
-                </time>
-
-                @if (post.FrontMatter.Tags.Any())
-                {
-                    <span class="font-mono text-accent bg-accent-dim px-2 py-1 rounded border border-accent/20">
-                        @post.FrontMatter.Tags.First()
+            <summary
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    <span
+                        class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent shrink-0">
+                        @sectionGroup.Badge
                     </span>
-                }
-            </div>
-
-            <div class="mt-4 mb-4 flex-grow">
-                @* --- TITLE --- *@
-                <h3 class="text-lg font-bold text-text-main group-hover:text-accent transition-colors">
-                    <a href="@blazorStaticContentService.Options.PageUrl/@(post.Url)">
-                        <span class="absolute inset-0"></span>
-                        @post.FrontMatter.Title
-                    </a>
-                </h3>
-
-                @* --- SUBTITLE --- *@
-                @if (!string.IsNullOrWhiteSpace(post.FrontMatter.Subtitle))
-                {
-                    <div class="text-xs font-mono text-text-dim mt-1 mb-2">
-                        // @post.FrontMatter.Subtitle
-                    </div>
-                }
-
-                @* --- STATUS BADGE --- *@
-                @{
-                    var status = StatusService.GetStatus(post.FrontMatter);
-                    var date = StatusService.GetEffectiveDate(post.FrontMatter);
-                }
-
-                @if (status != FrontmatterStatus.None)
-                {
-                    string badgeClass = status switch
+                    @if (!string.IsNullOrWhiteSpace(sectionGroup.Title))
                     {
-                        FrontmatterStatus.Expired => "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
-                        FrontmatterStatus.DueToday => "border-orange-500/30 bg-orange-500/10 text-orange-800 dark:text-orange-400 animate-pulse",
-                        FrontmatterStatus.Future => "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-400",
-                        _ => ""
-                    };
-
-                    string label = status == FrontmatterStatus.Expired ? "Exp" : "Due";
-
-                    <div
-                        class="mt-2 mb-2 inline-flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium relative z-10 @badgeClass">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3">
-                            @if (status == FrontmatterStatus.Expired)
-                            {
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
-                                    clip-rule="evenodd" />
-                            }
-                            else if (status == FrontmatterStatus.DueToday)
-                            {
-                                <path fill-rule="evenodd"
-                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z"
-                                    clip-rule="evenodd" />
-                            }
-                            else
-                            {
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z"
-                                    clip-rule="evenodd" />
-                            }
-                        </svg>
-                        <span>@label: @date.ToString("MMM dd")</span>
-                    </div>
-                }
-
-                @* --- LEAD --- *@
-                <div class="mt-2 line-clamp-2 text-sm text-text-dim">
-                    @((MarkupString)post.FrontMatter.Lead)
+                        <h2 class="text-sm sm:text-base font-semibold text-text-main truncate">
+                            @sectionGroup.Title
+                        </h2>
+                    }
                 </div>
-            </div>
-
-            @* --- FOOTER --- *@
-            <div class="mt-auto flex items-center border-t border-border-muted pt-4">
-                <span class="font-mono text-sm text-text-dim group-hover:text-text-main transition-colors">
-                    <span class="text-accent">$</span> ./read.sh
-                    <span class="text-accent opacity-0 group-hover:opacity-100 transition-opacity">_</span>
+                <span class="font-mono text-xs text-text-dim tabular-nums shrink-0" data-course-section-count>
+                    @FormatItemCount(sectionGroup.Items.Count)
                 </span>
+            </summary>
+
+            <div class="divide-y divide-border-muted border-t border-border-muted">
+                @foreach (var post in sectionGroup.Items)
+                {
+                    var fm = post.FrontMatter;
+                    var kind = fm.GetMaterialKind();
+                    var typeLabel = fm.GetMaterialTypeLabel();
+                    var sectionLabel = fm.GetSectionLabel();
+                    var showSectionMeta = !GroupBySection && (!string.IsNullOrWhiteSpace(fm.Module) || !string.IsNullOrWhiteSpace(fm.Week));
+                    var status = StatusService.GetStatus(fm);
+                    var effectiveDate = StatusService.GetEffectiveDate(fm);
+                    var pdfInfo = ResolvePdf(post);
+
+                    <article data-course-tags="@string.Join(" ", fm.Tags)"
+                        data-material-kind="@kind"
+                        class="grid grid-cols-[36px_minmax(0,1fr)] sm:grid-cols-[36px_minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 sm:gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4 bg-surface hover:bg-surface-hover/30 transition-colors text-left">
+
+                        @* --- COLUMN 1: ACTIVITY-TYPE ICON --- *@
+                        <div class="w-9 h-9 rounded-lg border flex items-center justify-center mt-0.5 shrink-0 @GetIconClasses(kind)"
+                            title="@typeLabel" aria-hidden="true">
+                            @RenderActivityIcon(kind)
+                        </div>
+
+                        @* --- COLUMN 2: TITLE, SUBTITLE, LEAD & META --- *@
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                <h3 class="text-sm sm:text-base font-semibold text-text-main leading-snug">
+                                    <a href="@blazorStaticContentService.Options.PageUrl/@(post.Url)"
+                                        class="hover:text-accent hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                                        @fm.Title
+                                    </a>
+                                </h3>
+
+                                @if (!string.IsNullOrWhiteSpace(fm.Subtitle))
+                                {
+                                    <span class="text-xs font-mono text-text-dim">
+                                        // @fm.Subtitle
+                                    </span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(fm.Lead))
+                            {
+                                <div class="mt-1 text-sm text-text-dim leading-relaxed text-left">
+                                    @((MarkupString)fm.Lead)
+                                </div>
+                            }
+
+                            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-dim">
+                                <span class="font-medium" data-material-type-label>@typeLabel</span>
+                                @if (showSectionMeta)
+                                {
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span class="font-mono">@sectionLabel</span>
+                                }
+                                <span aria-hidden="true">&middot;</span>
+                                <time datetime="@fm.Published.ToString("yyyy-MM-dd")"
+                                    class="font-mono tabular-nums text-text-dim">
+                                    @fm.Published.ToString("MMM d, yyyy", new CultureInfo("en-US"))
+                                </time>
+                            </div>
+                        </div>
+
+                        @* --- COLUMN 3: STATUS BADGE & OPTIONAL PDF LINK/BADGE --- *@
+                        @if (status != FrontmatterStatus.None || pdfInfo.Show)
+                        {
+                            <div class="col-start-2 sm:col-start-auto flex flex-wrap sm:flex-col items-center sm:items-end justify-start gap-2">
+                                @if (status != FrontmatterStatus.None)
+                                {
+                                    string badgeClass = status switch
+                                    {
+                                        FrontmatterStatus.Expired => "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
+                                        FrontmatterStatus.DueToday => "border-orange-500/30 bg-orange-500/10 text-orange-800 dark:text-orange-400 animate-pulse",
+                                        FrontmatterStatus.Future => "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-400",
+                                        _ => ""
+                                    };
+
+                                    string label = status == FrontmatterStatus.Expired ? "Exp" : "Due";
+
+                                    <div
+                                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap font-mono tabular-nums @badgeClass">
+                                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3 h-3 shrink-0">
+                                            @if (status == FrontmatterStatus.Expired)
+                                            {
+                                                <path fill-rule="evenodd"
+                                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+                                                    clip-rule="evenodd" />
+                                            }
+                                            else if (status == FrontmatterStatus.DueToday)
+                                            {
+                                                <path fill-rule="evenodd"
+                                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z"
+                                                    clip-rule="evenodd" />
+                                            }
+                                            else
+                                            {
+                                                <path fill-rule="evenodd"
+                                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z"
+                                                    clip-rule="evenodd" />
+                                            }
+                                        </svg>
+                                        <span>@label: @effectiveDate.ToString("MMM dd")</span>
+                                    </div>
+                                }
+
+                                @if (pdfInfo.Show && !string.IsNullOrWhiteSpace(pdfInfo.Href))
+                                {
+                                    <a href="@pdfInfo.Href"
+                                        target="@(pdfInfo.IsExternal ? "_blank" : null)"
+                                        rel="@(pdfInfo.IsExternal ? "noopener noreferrer" : null)"
+                                        download="@(pdfInfo.DownloadName)"
+                                        data-material-pdf
+                                        aria-label="PDF for @fm.Title"
+                                        class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                            <polyline points="7 10 12 15 17 10" />
+                                            <line x1="12" y1="15" x2="12" y2="3" />
+                                        </svg>
+                                        <span>PDF</span>
+                                    </a>
+                                }
+                                else if (pdfInfo.Show)
+                                {
+                                    <span data-material-pdf
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border-muted bg-surface-hover text-text-dim font-mono text-xs font-semibold">
+                                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                            <polyline points="14 2 14 8 20 8" />
+                                        </svg>
+                                        <span>PDF</span>
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
             </div>
-        </article>
-    </CardTemplate>
-</PostGrid>
+        </details>
+    }
+
+    <div class="hidden p-7 text-center border border-dashed border-border-muted rounded-xl bg-surface text-text-dim text-sm"
+        data-materials-empty role="status" hidden>
+        No materials match the selected course filters.
+    </div>
+</div>
 
 @code {
-    private List<Post<CourseFrontMatter>> posts = new();
+    private sealed record MaterialSection(
+        string Key,
+        string Badge,
+        string? Title,
+        List<Post<CourseFrontMatter>> Items);
+
+    private readonly record struct PdfLinkInfo(
+        bool Show,
+        string? Href,
+        bool IsExternal,
+        string? DownloadName);
+
+    private List<MaterialSection> _sections = new();
+    private PdfGenerationManifest? _pdfManifest;
+
     [Parameter]
     public List<Post<CourseFrontMatter>>? Posts { get; set; }
+
+    [Parameter]
+    public bool GroupBySection { get; set; }
+
     protected override void OnInitialized()
     {
+        _pdfManifest = ServiceProvider.GetService<PdfGenerationManifest>();
+
         var sourcePosts = Posts ?? blazorStaticContentService.Posts;
-        posts = ContentProvider.GetVisiblePosts(sourcePosts)
-        .OrderByDescending(p => p.FrontMatter.Published)
-        .ToList();
+        var visiblePosts = ContentProvider.GetVisiblePosts(sourcePosts).ToList();
+
+        if (GroupBySection)
+        {
+            _sections = visiblePosts
+                .GroupBy(p => p.FrontMatter.GetSectionLabel(), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(g => string.Equals(g.Key, "General", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ThenBy(g => g.Min(p => p.FrontMatter.Order ?? int.MaxValue))
+                .ThenByDescending(g => g.Max(p => p.FrontMatter.Published))
+                .Select(g =>
+                {
+                    var items = OrderSectionItems(g);
+                    var label = items[0].FrontMatter.GetSectionLabel();
+                    return new MaterialSection(label, label, null, items);
+                })
+                .ToList();
+        }
+        else
+        {
+            _sections = visiblePosts
+                .GroupBy(p => p.FrontMatter.GetPrimaryCourse(), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(g => string.Equals(g.Key, "General", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    var items = OrderSectionItems(g);
+                    var courseCode = items[0].FrontMatter.GetPrimaryCourse();
+                    var courseTitle = items
+                        .Select(p => p.FrontMatter.CourseTitle?.Trim())
+                        .FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
+                    return new MaterialSection(courseCode, courseCode, courseTitle, items);
+                })
+                .ToList();
+        }
+
         base.OnInitialized();
     }
+
+    private static List<Post<CourseFrontMatter>> OrderSectionItems(IEnumerable<Post<CourseFrontMatter>> items) =>
+        items
+            .OrderBy(p => p.FrontMatter.Order ?? int.MaxValue)
+            .ThenByDescending(p => p.FrontMatter.Published)
+            .ToList();
+
+    private PdfLinkInfo ResolvePdf(Post<CourseFrontMatter> post)
+    {
+        var fm = post.FrontMatter;
+
+        if (fm.HasPdf == false)
+        {
+            return new PdfLinkInfo(false, null, false, null);
+        }
+
+        if (!string.IsNullOrWhiteSpace(fm.PdfUrl))
+        {
+            var url = fm.PdfUrl.Trim();
+            var isExternal = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+            return new PdfLinkInfo(true, url, isExternal, null);
+        }
+
+        if (string.IsNullOrWhiteSpace(fm.DownloadLink) && _pdfManifest is not null)
+        {
+            var pdfResult = _pdfManifest.GetResult(post.Url);
+            if (pdfResult?.Status is PdfGenerationStatus.Generated or PdfGenerationStatus.Cached
+                && !string.IsNullOrWhiteSpace(pdfResult.RelativeUrl))
+            {
+                var leafSlug = post.Url.Split('/').Last();
+                return new PdfLinkInfo(true, pdfResult.RelativeUrl, false, $"{leafSlug}.pdf");
+            }
+        }
+
+        if (fm.HasPdf == true)
+        {
+            if (!string.IsNullOrWhiteSpace(fm.DownloadLink))
+            {
+                var link = fm.DownloadLink.Trim();
+                var isExternal = link.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    || link.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+                return new PdfLinkInfo(true, link, isExternal, null);
+            }
+
+            return new PdfLinkInfo(true, null, false, null);
+        }
+
+        return new PdfLinkInfo(false, null, false, null);
+    }
+
+    private static string FormatItemCount(int count) =>
+        count == 1 ? "1 item" : $"{count} items";
+
+    private static string GetIconClasses(string kind) => kind switch
+    {
+        "lecture" => "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
+        "lab" => "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20",
+        "mp" => "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20",
+        "exam" => "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20",
+        "slides" => "bg-accent-dim text-accent border-accent/20",
+        "reading" => "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
+        "announcement" => "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+        _ => "bg-surface-hover text-text-dim border-border-muted"
+    };
+
+    private static RenderFragment RenderActivityIcon(string kind) => builder =>
+    {
+        builder.OpenElement(0, "svg");
+        builder.AddAttribute(1, "class", "w-4 h-4");
+        builder.AddAttribute(2, "viewBox", "0 0 24 24");
+        builder.AddAttribute(3, "fill", "none");
+        builder.AddAttribute(4, "stroke", "currentColor");
+        builder.AddAttribute(5, "stroke-width", "2");
+        builder.AddAttribute(6, "stroke-linecap", "round");
+        builder.AddAttribute(7, "stroke-linejoin", "round");
+        builder.AddAttribute(8, "aria-hidden", "true");
+
+        switch (kind)
+        {
+            case "lecture":
+                builder.AddMarkupContent(9, "<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20\" />");
+                break;
+            case "lab":
+                builder.AddMarkupContent(9, "<polyline points=\"16 18 22 12 16 6\" /><polyline points=\"8 6 2 12 8 18\" />");
+                break;
+            case "mp":
+                builder.AddMarkupContent(9, "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\" /><polyline points=\"14 2 14 8 20 8\" /><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\" /><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\" />");
+                break;
+            case "exam":
+                builder.AddMarkupContent(9, "<path d=\"M9 11l3 3L22 4\" /><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\" />");
+                break;
+            case "slides":
+                builder.AddMarkupContent(9, "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\" /><line x1=\"8\" y1=\"21\" x2=\"16\" y2=\"21\" /><line x1=\"12\" y1=\"17\" x2=\"12\" y2=\"21\" />");
+                break;
+            case "reading":
+                builder.AddMarkupContent(9, "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\" /><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\" />");
+                break;
+            case "announcement":
+                builder.AddMarkupContent(9, "<path d=\"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9\" /><path d=\"M13.73 21a2 2 0 0 1-3.46 0\" />");
+                break;
+            default:
+                builder.AddMarkupContent(9, "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\" /><polyline points=\"14 2 14 8 20 8\" />");
+                break;
+        }
+
+        builder.CloseElement();
+    };
 }

@@ -639,6 +639,186 @@ public class BlogPageTests
         Assert.Contains("No Interop", cut.Markup);
     }
 
+    [Fact]
+    public void Home_RendersMoodleSectionsAndActivityRowsConsumingCourseFrontMatter()
+    {
+        using var ctx = new BunitContext();
+        var lecture = new Post<CourseFrontMatter>
+        {
+            Url = "fixture-a-lec1",
+            HtmlContent = "<p>Lecture body</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture Lecture One",
+                Subtitle = "syntax-basics",
+                Lead = "Readable introduction to synthetic course syntax.",
+                Published = new DateTime(2026, 3, 1),
+                Tags = ["fixture-course-a"],
+                MaterialType = "Lecture",
+                CourseTitle = "Synthetic Systems",
+                Module = "Module 1",
+                Order = 1,
+                PdfUrl = "https://example.com/fixture-a-lec1.pdf",
+                NoDeadline = true,
+            }
+        };
+        var mp = new Post<CourseFrontMatter>
+        {
+            Url = "fixture-a-mp1",
+            HtmlContent = "<p>MP body</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture MP One",
+                Lead = "Synthetic programming assignment.",
+                Published = new DateTime(2026, 3, 5),
+                Tags = ["fixture-course-a"],
+                MaterialType = "Machine Problem",
+                CourseTitle = "Synthetic Systems",
+                Week = "Week 2",
+                Order = 2,
+                HasPdf = true,
+                Deadline = new DateTime(2026, 3, 20),
+            }
+        };
+        var noPdfExam = new Post<CourseFrontMatter>
+        {
+            Url = "fixture-b-exam1",
+            HtmlContent = "<p>Exam body</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture Midterm Guide",
+                Published = new DateTime(2026, 3, 6),
+                Tags = ["fixture-course-b"],
+                MaterialType = "Exam Review",
+                HasPdf = false,
+                NoDeadline = true,
+            }
+        };
+
+        var manifest = new PdfGenerationManifest();
+        manifest.SetResult("fixture-b-exam1", new PdfGenerationResult
+        {
+            Status = PdfGenerationStatus.Generated,
+            RelativeUrl = "pdfs/fixture-b-exam1.abc123456789.pdf"
+        });
+
+        ctx.Services.AddSingleton(CreateServiceWithPosts([lecture, mp, noPdfExam]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx, manifest);
+
+        var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+        try
+        {
+            BuildTimeProvider.IsShowcaseMode = true;
+            var cut = ctx.Render<Blog>();
+
+            // Exact lead copy: Materials for A.Y. ... (never old copy)
+            Assert.Contains("Materials for A.Y.", cut.Markup);
+            Assert.DoesNotContain("Lectures, lab exercises, and machine problems", cut.Markup);
+
+            // Card grid footer ($ ./read.sh) and line-clamp-2 truncation are gone
+            Assert.DoesNotContain("./read.sh", cut.Markup);
+            Assert.DoesNotContain("line-clamp-2", cut.Markup);
+
+            // Collapsible Moodle-style sections (<details open>)
+            var sections = cut.FindAll("details[data-course-section]");
+            Assert.Equal(2, sections.Count);
+            Assert.All(sections, s => Assert.True(s.HasAttribute("open")));
+            Assert.Contains("Synthetic Systems", sections[0].TextContent);
+            Assert.Contains("2 items", sections[0].QuerySelector("[data-course-section-count]")!.TextContent);
+            Assert.Contains("1 item", sections[1].QuerySelector("[data-course-section-count]")!.TextContent);
+
+            // Activity rows consume CourseFrontMatter.GetMaterialKind() / GetMaterialTypeLabel()
+            var rows = cut.FindAll("article[data-course-tags]");
+            Assert.Equal(3, rows.Count);
+            Assert.Equal("lecture", rows[0].GetAttribute("data-material-kind"));
+            Assert.Contains("Lecture Notes", rows[0].QuerySelector("[data-material-type-label]")!.TextContent);
+            Assert.Contains("// syntax-basics", rows[0].TextContent);
+            Assert.Contains("tabular-nums", rows[0].QuerySelector("time")!.ClassName);
+
+            // PdfUrl renders link; HasPdf=true renders badge; HasPdf=false suppresses manifest PDF
+            var lecturePdf = rows[0].QuerySelector("a[data-material-pdf]");
+            Assert.NotNull(lecturePdf);
+            Assert.Equal("https://example.com/fixture-a-lec1.pdf", lecturePdf.GetAttribute("href"));
+
+            Assert.Equal("mp", rows[1].GetAttribute("data-material-kind"));
+            Assert.Contains("Machine Problem", rows[1].QuerySelector("[data-material-type-label]")!.TextContent);
+            Assert.NotNull(rows[1].QuerySelector("span[data-material-pdf]"));
+
+            Assert.Equal("exam", rows[2].GetAttribute("data-material-kind"));
+            Assert.Null(rows[2].QuerySelector("[data-material-pdf]"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+        }
+    }
+
+    [Fact]
+    public void Home_CourseFilterRendersMultiSelectChipsAndUtilityBarWithSingularPluralCounts()
+    {
+        using var ctx = new BunitContext();
+        var singlePost = new Post<CourseFrontMatter>
+        {
+            Url = "fixture-single",
+            HtmlContent = "<p>Single</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Single Material",
+                Published = new DateTime(2026, 3, 1),
+                Tags = ["fixture-course-a"],
+            }
+        };
+
+        ctx.Services.AddSingleton(CreateServiceWithPosts([singlePost]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+        try
+        {
+            BuildTimeProvider.IsShowcaseMode = true;
+            var cut = ctx.Render<Blog>();
+
+            var allChip = cut.Find("button[data-course-all]");
+            Assert.Equal("true", allChip.GetAttribute("aria-pressed"));
+            Assert.Contains("min-h-[44px]", allChip.ClassName);
+
+            var courseChip = cut.Find("button.course-filter-chip[data-tag='fixture-course-a']");
+            Assert.Equal("false", courseChip.GetAttribute("aria-pressed"));
+            Assert.Contains("min-h-[44px]", courseChip.ClassName);
+
+            var countEl = cut.Find("[data-materials-count]");
+            Assert.Equal("1 material", countEl.TextContent.Trim());
+
+            var toggleAllBtn = cut.Find("[data-materials-toggle-all]");
+            Assert.Equal("Collapse all", toggleAllBtn.TextContent.Trim());
+            Assert.Equal("true", toggleAllBtn.GetAttribute("aria-expanded"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+        }
+    }
+
+    [Fact]
+    public void Article_NotFound_RendersMaterialNotFoundCopy()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(CreateServiceWithPosts([]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var cut = ctx.Render<Blog>(parameters => parameters
+            .Add(p => p.FileName, "missing-fixture-material"));
+
+        Assert.Contains("404 - Material not found", cut.Markup);
+        Assert.DoesNotContain("404 - Post not found", cut.Markup);
+    }
+
     private static void ConfigureArticleScripts(BunitContext ctx, PdfGenerationManifest? manifest = null)
     {
         ctx.Services.AddSingleton(manifest ?? new PdfGenerationManifest());
