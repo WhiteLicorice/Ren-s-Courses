@@ -47,19 +47,19 @@ let offlineStatus = {
 
 const OFFLINE_STATE_COPY = {
     ready: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, and no action is needed.',
+        blurb: 'Offline mode is ready. This site and its course files are saved for use without internet.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>'
     },
     updating: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, so keep this page open while it updates them.',
+        blurb: 'Updating offline files. Keep this page open while course files finish saving.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="m4.93 4.93 2.83 2.83"></path><path d="m16.24 16.24 2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="m4.93 19.07 2.83-2.83"></path><path d="m16.24 7.76 2.83-2.83"></path></svg>'
     },
     error: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, but the latest update failed, so select this icon to retry.',
+        blurb: 'Offline update failed. Select this button to retry saving course files.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     },
     unsupported: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, but this browser cannot use it, so use a current browser.',
+        blurb: 'Offline mode is unavailable in this browser. Use a current browser to save files offline.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     }
 };

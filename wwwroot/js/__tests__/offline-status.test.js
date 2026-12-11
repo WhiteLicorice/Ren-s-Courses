@@ -49,12 +49,12 @@ test.each(['ready', 'updating', 'error'])('renders the %s offline state on the p
     const badge = document.querySelector('#offline-status-badge');
     expect(badge.dataset.offlineState).toBe(state);
     expect(badge.querySelector('[data-offline-icon] svg')).not.toBeNull();
-    expect(badge.querySelector('[data-offline-tooltip]').textContent).toContain('Offline Mode saves');
+    expect(badge.querySelector('[data-offline-tooltip]').textContent.toLowerCase()).toContain('offline');
     expect(badge.getAttribute('title')).toBeNull();
 });
 
 test('uses the exact state blurb for the accessible name and tooltip', () => {
-    const expected = 'Offline Mode saves this site and its course files for use without internet, and no action is needed.';
+    const expected = 'Offline mode is ready. This site and its course files are saved for use without internet.';
 
     window.updateOfflineStatus({ state: 'ready', buildId: 'a'.repeat(64), errorCode: null, detail: null });
 
@@ -75,13 +75,13 @@ test('keeps diagnostics in data attributes and does not add them to the one-sent
     const badge = document.querySelector('#offline-status-badge');
     expect(badge.getAttribute('data-offline-error-code')).toBe('missing-resource');
     expect(badge.querySelector('[data-offline-tooltip]').textContent).toBe(
-        'Offline Mode saves this site and its course files for use without internet, but the latest update failed, so select this icon to retry.'
+        'Offline update failed. Select this button to retry saving course files.'
     );
     expect(badge.getAttribute('aria-label')).not.toContain('Missing required PDF');
 });
 
 test('uses non-actionable copy when service workers are unsupported', () => {
-    const expected = 'Offline Mode saves this site and its course files for use without internet, but this browser cannot use it, so use a current browser.';
+    const expected = 'Offline mode is unavailable in this browser. Use a current browser to save files offline.';
 
     window.updateOfflineStatus({
         state: 'error',
@@ -148,7 +148,7 @@ describe('offline tooltip touch/click disclosure (B-009)', () => {
         expect(badge.getAttribute('aria-expanded')).toBe('true');
         expect(badge.getAttribute('data-tooltip-open')).toBe('true');
         expect(tooltip.textContent).toBe(badge.getAttribute('aria-label'));
-        expect(tooltip.textContent).toContain('no action is needed');
+        expect(tooltip.textContent).toContain('Offline mode is ready');
     });
 
     test('dismisses an open tooltip on Escape key and ignores non-Escape keys', () => {

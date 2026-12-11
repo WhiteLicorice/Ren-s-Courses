@@ -199,13 +199,13 @@ diagrams:
 
 `narrowDirection` changes the web rendering only. A generated PDF always uses the authored `mermaid` source. A scrolling diagram also gains a "Scroll sideways to view the full diagram." instruction, edge cues, and keyboard focus. The widget reserves one height for every step, so Previous and Next never move the page.
 
-The sentinel colour range `#100000` to `#10FFFF` is reserved. Never use it in a `mermaid` source. The content-hygiene gate fails the build if any material does. Author `classDef` colours outside that range survive untouched and stay fixed across themes by design.
+The sentinel color range `#100000` to `#10FFFF` is reserved. Never use it in a `mermaid` source. The content-hygiene gate fails the build if any material does. Author `classDef` colors outside that range survive untouched and stay fixed across themes by design.
 
 ### Adding a Theme
 
-Theme switching costs a diagram nothing. Each step renders once with sentinel colours that become `var(--dg-*)` references, so flipping `data-theme` repaints through CSS with zero Mermaid calls.
+Theme switching costs a diagram nothing. Each step renders once with sentinel colors that become `var(--dg-*)` references, so flipping `data-theme` repaints through CSS with zero Mermaid calls.
 
-To add a theme, do two things. Add one entry to `Models/SiteThemeRegistry.cs` naming the site theme, the Mermaid theme it harvests from, the browser-chrome colour, and the drop-shadow flood colour. Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="light"]`.
+To add a theme, do two things. Add one entry to `Models/SiteThemeRegistry.cs` naming the site theme, the Mermaid theme it harvests from, the browser-chrome color, and the drop-shadow flood color. Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="rens-courses-light"]`.
 
 The renderer generates a `--dg-*` block for every registry entry, so no JavaScript change is needed. Add your own `--dg-*` block in `site.css` only when the harvested palette is not what you want.
 
@@ -314,13 +314,13 @@ Google Apps Script imposes a 6-minute execution limit, a 100 KB per-key cache ce
 
 **Data model.** A static `CourseDirectory` maps academic years to courses to spreadsheet IDs and sub-sheet names. Adding a course is one line in that directory. The year and course cascading dropdown runs client-side from a serialized JSON map, with no server round-trip.
 
-**Caching.** Two layers. Layer 1, the student result cache, holds parsed grades for a student and sheet pair for 10 minutes. Layer 2, the sheet data cache, holds raw sheet contents for 60 minutes. Both keys are SHA-256 hashes that include the sheet's header row as a schema version, so adding, renaming, or reordering a column self-invalidates both layers. A per-section refresh button bypasses all caches for a single sub-sheet.
+**Caching.** Caching uses two layers. Layer 1, the student result cache, holds parsed grades for a student and sheet pair for 10 minutes. Layer 2, the sheet data cache, holds raw sheet contents for 60 minutes. Both keys are SHA-256 hashes that include the sheet's header row as a schema version, so adding, renaming, or reordering a column self-invalidates both layers. A per-section refresh button bypasses all caches for a single sub-sheet.
 
 **Header mapping.** Gradebook columns match by semantic header name, so "Student Number", "Student No.", and "SN" all reach the same field. Any column without an underscore prefix counts as a grade column. An instructor can add assessment columns without touching the code.
 
 **Rendering.** A wide gradebook splits into groups of 4 columns, each with its own repeated header row. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
 
-**Frontend.** Light and dark theme synced with `localStorage` and the system preference. Inline form validation with live error messages. ARIA roles and live regions for screen readers. `prefers-reduced-motion` support. No external dependency beyond Google's `google.script.run` bridge.
+**Frontend.** The interface syncs light and dark themes with `localStorage` and the system preference, provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
 
 ## Material Mailer
 
@@ -328,13 +328,13 @@ The Material Mailer is a private Google Apps Script, deployed as a time-driven t
 
 **How it works.** On each trigger the script fetches the per-course RSS feed that the Python sidecar generated at build time. It parses the feed's `<item>` GUIDs against a persistent log sheet. Any GUID not already logged is new. The script renders a dark-themed HTML email in the course site's visual identity, BCC-sends it to every address in the `Emails` sheet, then appends the GUID to the log. `SpreadsheetApp.flush()` forces a write after each send, so a mid-run timeout never causes a duplicate email.
 
-**Configuration.** A `Config` sheet holds key-value pairs: `RSS_URL`, `COURSE_NAME`, `SENDER_NAME`, `SENDER_EMAIL` (an optional Google Group proxy), and `UNSUBSCRIBE_URL`. A new course is a new workbook with its own config and trigger. No code change needed.
+**Configuration.** A `Config` sheet holds key-value pairs: `RSS_URL`, `COURSE_NAME`, `SENDER_NAME`, `SENDER_EMAIL` (an optional Google Group proxy), and `UNSUBSCRIBE_URL`. A new course is a new workbook with its own config and trigger. No code change is needed.
 
 **Send order and throttling.** An RSS feed lists newest first, so the script reverses the array and materials send in chronological order. "Lab 1" arrives before "Lab 2". A configurable timeout between sends, 5 seconds by default, prevents Gmail spam-filter drops on a large batch.
 
 **Proxy sender.** When `SENDER_EMAIL` holds a Google Group address, email originates from the group instead of the instructor's personal account. `replyTo` points at the same address, so a student reply reaches the shared inbox.
 
-**Email template.** GitHub-dark colors, so `#0d1117` background, `#161b22` card, and `#ef4444` accent. Table-based layout for maximum email-client compatibility. The subtitle renders in monospace with a `//` prefix when present. The footer identifies the course and suppresses replies.
+**Email template.** GitHub-dark colors, so `#0d1117` background, `#161b22` card, and `#ef4444` accent. It uses a table-based layout for email-client compatibility. The subtitle renders in monospace with a `//` prefix when present. The footer identifies the course and suppresses replies.
 
 ## Contributing
 
@@ -349,7 +349,7 @@ Contributions are welcome under the terms of the license. You may clone or fork 
 3. Make your changes, then run the gates in [TESTING.md](./TESTING.md).
 4. Submit a pull request.
 
-For step 3, `dotnet run` starts a development server and does not exit. Use it to look at your change in a browser. Use the commands in [TESTING.md](./TESTING.md) to actually verify it.
+For step 3, `dotnet run` starts a development server and does not exit. Use it to look at your change in a browser. Use the commands in [TESTING.md](./TESTING.md) to verify it.
 
 ### Commit Messages
 

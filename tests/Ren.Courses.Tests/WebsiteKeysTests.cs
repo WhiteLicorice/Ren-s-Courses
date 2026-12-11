@@ -21,6 +21,13 @@ public class WebsiteKeysTests
         Assert.Equal($"css/site.css?v={expectedHash}", result);
     }
 
+    [Fact]
+    public void BlogLead_IsNonEmptyAndOmitsLegalBoilerplate()
+    {
+        Assert.False(string.IsNullOrWhiteSpace(WebsiteKeys.BlogLead));
+        Assert.DoesNotContain("All rights reserved", WebsiteKeys.BlogLead, StringComparison.OrdinalIgnoreCase);
+    }
+
     // ----------------------------------------------------------------
     // 1. RemovePostPages removes pages matching service PageUrl prefix
     // ----------------------------------------------------------------
