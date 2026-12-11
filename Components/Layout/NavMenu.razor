@@ -11,6 +11,7 @@
         <div class="flex min-w-0 items-center gap-3 lg:w-0 lg:flex-1">
             <button id="offline-status-badge" type="button" data-offline-state="updating"
                 class="offline-status-control" aria-describedby="offline-status-tooltip"
+                aria-controls="offline-status-tooltip" aria-expanded="false"
                 aria-live="off"
                 aria-label="Offline Mode saves this site and its course files for use without internet, so keep this page open while it updates them."
                 aria-disabled="true">
@@ -20,7 +21,7 @@
                         <circle cx="12" cy="12" r="8" stroke-dasharray="20 10" />
                     </svg>
                 </span>
-                <span id="offline-status-tooltip" class="offline-status-tooltip" role="tooltip">
+                <span id="offline-status-tooltip" data-offline-tooltip class="offline-status-tooltip" role="tooltip">
                     Offline Mode saves this site and its course files for use without internet, so keep this page open while it updates them.
                 </span>
             </button>
@@ -178,6 +179,45 @@
         </div>
     </div>
 </div>
+
+<style>
+    /* B-009 / B-040: Mobile-first >=44px touch target & touch/click tooltip disclosure */
+    #offline-status-badge.offline-status-control {
+        flex: 0 0 2.75rem;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0.75rem;
+        margin: -0.375rem;
+    }
+
+    #offline-status-badge[data-tooltip-open="true"],
+    #offline-status-badge[aria-expanded="true"] {
+        opacity: 1;
+        background-color: var(--surface-hover);
+    }
+
+    #offline-status-badge[data-tooltip-open="true"] .offline-status-tooltip,
+    #offline-status-badge[aria-expanded="true"] .offline-status-tooltip {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    #offline-status-badge[data-tooltip-dismissed="true"]:hover .offline-status-tooltip,
+    #offline-status-badge[data-tooltip-dismissed="true"]:focus-visible .offline-status-tooltip {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #offline-status-badge .offline-status-tooltip {
+        max-width: min(20rem, calc(100vw - 2rem));
+    }
+</style>
+
+<script src="@(WebsiteKeys.VersionedAsset("js/offline-tooltip.js"))"></script>
 
 <script>
     // Guard: run only once, even if component re-renders

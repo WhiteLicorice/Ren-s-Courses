@@ -1,6 +1,6 @@
 # B-046 — Redesign Showcase for multiple School Years with overlapping courses
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner UI/UX request on 2026-12-11 (mockup approved)
 **Depends on:** —
@@ -42,4 +42,4 @@ Changing `ProjectFrontMatter` YAML schema on existing student project markdown f
 
 ## Outcome
 
-—
+Merged `task/B-046` onto `staging` (`3d7d721`): redesigned Showcase for multiple School Years and overlapping courses with mobile-first two-axis multi-select filtering; 11 new Jest tests + updated bUnit/Playwright fixture tests.

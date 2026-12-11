@@ -294,8 +294,44 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
 
         var release = Assert.Single(results);
-        Assert.Contains("tag-Homework", release.CssClass);
+        Assert.Contains("tag-homework", release.CssClass);
         Assert.Contains("tag-cmsc-131", release.CssClass);
+        Assert.DoesNotContain("tag-Homework", release.CssClass);
+    }
+
+    // ----------------------------------------------------------------
+    // 8b. Mixed-case and spaced tags are normalized to lowercase across all event types
+    // ----------------------------------------------------------------
+    [Fact]
+    public void BuildEvents_PostWithMixedCaseAndSpacedTags_NormalizesTagClassesToLowercase()
+    {
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Synthetic Lab Activity",
+                Published = TestDate1,
+                Deadline = TestDate2,
+                ProgressReportDates = [new DateTime(2026, 3, 5)],
+                DefenseDates = [new DateTime(2026, 3, 20)],
+                Tags = ["SYNTH-101", "Fixture Course B", "MixedCaseTag"]
+            },
+            Url = "synthetic-lab",
+            HtmlContent = "<p>synthetic</p>"
+        };
+
+        var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
+
+        Assert.Equal(4, results.Count);
+        Assert.All(results, evt =>
+        {
+            Assert.Contains("tag-synth-101", evt.CssClass);
+            Assert.Contains("tag-fixture-course-b", evt.CssClass);
+            Assert.Contains("tag-mixedcasetag", evt.CssClass);
+            Assert.DoesNotContain("tag-SYNTH-101", evt.CssClass);
+            Assert.DoesNotContain("tag-Fixture-Course-B", evt.CssClass);
+            Assert.DoesNotContain("tag-MixedCaseTag", evt.CssClass);
+        });
     }
 
     // ----------------------------------------------------------------

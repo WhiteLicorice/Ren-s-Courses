@@ -1,6 +1,6 @@
 # B-048 — Define formal CourseFrontMatter metadata schema
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner architectural decision on 2026-12-11 (mandated by Moodle-style materials layout growth)
 **Depends on:** —
@@ -46,4 +46,4 @@ Migrating private real course materials in `RensMaterialDepot`.
 
 ## Outcome
 
-—
+Merged `task/B-048` onto `staging` (`f7a85e9`): defined formal backward-compatible `CourseFrontMatter` metadata schema and normalized helpers with synthetic xUnit fixture tests.

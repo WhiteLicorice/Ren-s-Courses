@@ -1,6 +1,6 @@
 # B-039 — Remove or pin third-party keepandroidopen.org script
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Finding #5)
 **Depends on:** —
@@ -40,4 +40,4 @@ Full Netlify CSP header rollout.
 
 ## Outcome
 
-—
+Merged `task/B-039` onto `staging` (`1c8e5b0`): self-hosted `wwwroot/js/keepandroidopen-banner.js` and updated `site.js` to load locally with base-URI resolution; 7 new Jest tests passing.

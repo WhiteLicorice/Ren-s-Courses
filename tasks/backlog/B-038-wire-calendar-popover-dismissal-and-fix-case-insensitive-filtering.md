@@ -1,6 +1,6 @@
 # B-038 — Wire calendar popover dismissal and fix case-insensitive course filtering
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Findings #3, #4, #8)
 **Depends on:** —
@@ -41,4 +41,4 @@ Calendar visual redesign.
 
 ## Outcome
 
-—
+Merged `task/B-038` onto `staging` (`41f320e`): auto-wired idempotent `initCalendarExpansion`, normalized `tag-*` classes lowercase, replaced `innerHTML` with safe DOM nodes, removed dead `window.filterCalendar`; 36/36 calendar Jest tests passing.

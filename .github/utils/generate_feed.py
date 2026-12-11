@@ -2,7 +2,7 @@ import os
 import datetime
 import html
 from glob import glob
-from typing import TypedDict, List, Optional, Union
+from typing import Dict, TypedDict, List, Optional, Union
 
 # pip install python-frontmatter
 import frontmatter 
@@ -104,11 +104,15 @@ def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Option
     
     return None
 
+def normalize_metadata(metadata) -> dict:
+    """Normalize frontmatter keys to lowercase to match C#/YamlDotNet case-insensitivity."""
+    return {str(key).lower(): value for key, value in (metadata or {}).items()}
+
 def is_draft(metadata) -> bool:
     """Match the site: it reads the draft key without case sensitivity, Python does not."""
     return any(
         str(key).lower() == "isdraft" and str(value).lower() == "true"
-        for key, value in metadata.items()
+        for key, value in (metadata or {}).items()
     )
 
 def article_slug(filepath: str) -> str:
@@ -134,7 +138,7 @@ def generate_rss_xml(posts: List[PostItem], title_suffix: str = "") -> str:
         safe_desc = html.escape(str(p['abstract']))
         safe_subtitle = html.escape(str(p['subtitle']))
         # Absolute URL is required for RSS readers/Email clients
-        full_url = f"https://renscourses.netlify.app/{p['url']}"
+        full_url = html.escape(f"https://renscourses.netlify.app/{p['url']}")
         
         # Inject <subtitle> tag
         items_xml += f"""
@@ -147,10 +151,12 @@ def generate_rss_xml(posts: List[PostItem], title_suffix: str = "") -> str:
             <description>{safe_desc}</description>
         </item>"""
 
+    safe_title_suffix = html.escape(str(title_suffix))
+
     return f"""<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
 <channel>
-    <title>Ren's Courses {title_suffix}</title>
+    <title>Ren's Courses {safe_title_suffix}</title>
     <link>https://renscourses.netlify.app/</link>
     <description>Latest course materials and announcements.</description>
     <language>en-us</language>
@@ -210,7 +216,7 @@ def generate_feed() -> None:
             with open(filepath, 'r', encoding='utf-8') as f:
                 post: frontmatter.Post = frontmatter.load(f)
             
-            metadata = post.metadata
+            metadata = normalize_metadata(post.metadata)
             
             # Safely access fields (dict.get handles missing keys)
             # We skip if 'published' is missing entirely
@@ -223,27 +229,29 @@ def generate_feed() -> None:
             if not pub_date or is_draft(metadata):
                 continue
 
-            title = metadata.get('title', 'Untitled')
+            title = metadata.get('title')
+            if title is None:
+                title = 'Untitled'
             
             if pub_date > now:
                 print(f"Skipping Future Post: {title} ({pub_date} > {now})")
                 continue
 
             # Handle Tags: YAML parser gives us a List or None. Ensure List.
-            tags = metadata.get('tags', [])
-            if not isinstance(tags, list):
-                # Fallback if someone wrote tags: "tag1, tag2" string
-                tags = [str(tags)]
-            tags = [str(t) for t in tags]
+            raw_tags = metadata.get('tags')
+            if raw_tags is None:
+                tags = []
+            elif isinstance(raw_tags, list):
+                tags = [str(t) for t in raw_tags if t is not None and str(t).strip()]
+            else:
+                # Fallback if someone wrote tags: "tag1" scalar string
+                tags = [str(raw_tags)] if str(raw_tags).strip() else []
 
             # Parity with CourseContentProvider: posts outside the term window
             # are not published at all; tagged posts additionally need an
             # active course.
             if pub_date < start:
                 print(f"Skipping Past Term Post: {title} ({pub_date} < {start})")
-                continue
-            if pub_date > end:
-                print(f"Skipping Future Term Post: {title} ({pub_date} > {end})")
                 continue
             if tags and not any(t.lower() in active_courses for t in tags):
                 print(f"Skipping Inactive Course Post: {title} ({tags} not active)")
@@ -253,13 +261,21 @@ def generate_feed() -> None:
             slug = article_slug(filepath)
             url = f"articles/{slug}"
 
+            subtitle = metadata.get('subtitle')
+            if subtitle is None:
+                subtitle = ''
+
+            abstract = metadata.get('lead')
+            if abstract is None:
+                abstract = 'No description.'
+
             all_posts.append({
                 "title": title,
-                "subtitle": metadata.get('subtitle', ''),
+                "subtitle": subtitle,
                 "url": url,
                 "date": pub_date,
-                "tags": [str(t) for t in tags], # Ensure strings
-                "abstract": metadata.get('lead', 'No description.')
+                "tags": tags,
+                "abstract": abstract
             })
 
         except Exception as e:
@@ -273,19 +289,26 @@ def generate_feed() -> None:
     with open(os.path.join(OUTPUT_DIR, "feed.xml"), 'w', encoding='utf-8') as f:
         f.write(generate_rss_xml(all_posts))
 
-    # B. Tag-Specific Feeds (e.g., cmsc-124.xml)
-    # Find all unique tags
-    unique_tags = set(tag for p in all_posts for tag in p['tags'])
-    for tag in unique_tags:
-        # Filter posts for this tag
-        tag_posts = [p for p in all_posts if tag in p['tags']]
-        if tag_posts:
-            filename = f"feed-{tag}.xml"
-            with open(os.path.join(OUTPUT_DIR, filename), 'w', encoding='utf-8') as f:
-                f.write(generate_rss_xml(tag_posts, title_suffix=f"({tag})"))
-            print(f"[FeedGen] Generated {filename}")
+    # B. Tag-Specific Feeds (e.g., feed-cmsc-124.xml)
+    # Group posts by normalized lowercase tag so mixed-case tags share one feed
+    tag_groups: Dict[str, List[PostItem]] = {}
+    for post in all_posts:
+        seen_tags = set()
+        for tag in post['tags']:
+            normalized_tag = tag.lower()
+            if normalized_tag in seen_tags:
+                continue
+            seen_tags.add(normalized_tag)
+            tag_groups.setdefault(normalized_tag, []).append(post)
 
-    print(f"[FeedGen] Success! Generated feed.xml and {len(unique_tags)} tag feeds.")
+    for tag in sorted(tag_groups):
+        tag_posts = tag_groups[tag]
+        filename = f"feed-{tag}.xml"
+        with open(os.path.join(OUTPUT_DIR, filename), 'w', encoding='utf-8') as f:
+            f.write(generate_rss_xml(tag_posts, title_suffix=f"({tag})"))
+        print(f"[FeedGen] Generated {filename}")
+
+    print(f"[FeedGen] Success! Generated feed.xml and {len(tag_groups)} tag feeds.")
 
 if __name__ == "__main__":
     generate_feed()

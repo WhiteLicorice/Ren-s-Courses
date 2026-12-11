@@ -5,87 +5,147 @@
 @using BlazorStaticMinimalBlog.Models
 @inject BlazorStaticContentService<ProjectFrontMatter> projectService
 
-<div class="mx-auto max-w-6xl py-10 sm:py-16 animate-fade-in">
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12 animate-fade-in">
+    <div class="mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-text-main mb-2 font-mono">
+            <span class="text-accent">./</span>Showcase
+        </h1>
+        <p class="text-sm sm:text-base text-text-dim max-w-2xl">
+            Browse student projects across multiple school years and overlapping courses.
+        </p>
+    </div>
 
-    @if (TagName == null)
+    @if (!allPosts.Any())
     {
-        @* VIEW 1: CATALOG (Tag Cloud) *@
-        <div class="text-center mb-12">
-            <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-                <span class="text-accent">./</span>Showcase
-            </h1>
-            <p class="text-text-dim max-w-2xl mx-auto">
-                Browse projects built by my students.
-            </p>
-            <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="text-center text-text-dim font-mono mt-12 opacity-75">
+            <p class="text-lg">No projects available.</p>
         </div>
-
-
-        @* Use the Generic Component *@
-        @* T="ProjectFrontMatter" is the key difference from Materials.razor *@
-        @if (projectService.Posts.Any())
-        {
-            <CatalogsList T="ProjectFrontMatter" Posts="projectService.Posts" BaseUrl="projects" />
-        }
-        else
-        {
-            <div class="text-center text-text-dim font-mono mt-12 opacity-75">
-                <p class="text-lg">No projects available.</p>
-            </div>
-        }
     }
     else
     {
-        @* VIEW 2: FILTERED LIST *@
-        <div>
-            <div class="text-center mb-12">
-                <div class="flex justify-center mb-6">
-                    <a href="projects"
-                        class="inline-flex items-center gap-2 text-sm text-text-dim hover:text-accent transition-colors group">
-                        <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                        All Projects
-                    </a>
+        <div id="showcase-root"
+            data-showcase-root
+            data-initial-course="@(TagName?.Trim() ?? string.Empty)">
+
+            @* Two-Axis Multi-Select Filter Panel *@
+            <div class="bg-surface border border-border-muted rounded-xl p-3 sm:p-4 mb-4 flex flex-col gap-3.5">
+                @* Row 1: School Year chips *@
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-dim">
+                        <span>School Year</span>
+                        <span class="font-medium normal-case tracking-normal">Toggle 1 or more</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by school year" data-showcase-year-chips>
+                        <button type="button"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            data-showcase-year="all"
+                            aria-pressed="true">
+                            <span>All Years</span>
+                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white" data-chip-count>@allPosts.Count</span>
+                        </button>
+
+                        @foreach (var yearEntry in schoolYears)
+                        {
+                            <button type="button"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                                data-showcase-year="@yearEntry.Label"
+                                aria-pressed="false">
+                                <span>A.Y. @yearEntry.Label</span>
+                                <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@yearEntry.Count</span>
+                            </button>
+                        }
+                    </div>
                 </div>
 
-                <div class="text-center mb-12">
-                    <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-                        <span class="text-accent">#</span>@TagName
-                    </h1>
-                    <p class="text-text-dim max-w-2xl mx-auto">
-                        Displaying <span class="text-text-main font-semibold">@filteredPosts?.Count</span> projects.
-                    </p>
-                    <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent">
+                @* Row 2: Course chips *@
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-dim">
+                        <span>Course</span>
+                        <span class="font-medium normal-case tracking-normal">Overlaps across years</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by course" data-showcase-course-chips>
+                        <button type="button"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            data-showcase-course="all"
+                            aria-pressed="true">
+                            <span>All Courses</span>
+                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white" data-chip-count>@allPosts.Count</span>
+                        </button>
+
+                        @foreach (var courseEntry in courseTags)
+                        {
+                            <button type="button"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                                data-showcase-course="@courseEntry.Tag"
+                                aria-pressed="false">
+                                <span>@courseEntry.Tag</span>
+                                <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@courseEntry.Count</span>
+                            </button>
+                        }
                     </div>
                 </div>
             </div>
 
-            <ProjectsList Posts="filteredPosts" />
-
-            <div class="mt-16 pt-8 border-t border-border-muted flex justify-center">
-                <a href="projects"
-                    class="px-6 py-2 rounded border border-border-muted text-sm font-medium text-text-dim hover:border-accent hover:text-accent transition-all">
-                    View Other Projects
-                </a>
+            @* Utility Bar *@
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm text-text-dim">
+                <span id="showcase-count" class="font-mono" data-showcase-count aria-live="polite">
+                    @FormatProjectCount(allPosts.Count)
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button"
+                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                        data-showcase-reset>
+                        Reset filters
+                    </button>
+                    <button type="button"
+                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                        data-showcase-toggle-all
+                        aria-expanded="true">
+                        Collapse all
+                    </button>
+                </div>
             </div>
+
+            @* School Year Grouped Project Sections *@
+            <ProjectsList Posts="allPosts" />
         </div>
+
+        <script src="@(WebsiteKeys.VersionedAsset("js/showcase-filter.js"))"></script>
     }
 </div>
 
 @code {
     [Parameter] public string? TagName { get; set; }
-    List<Post<ProjectFrontMatter>>? filteredPosts;
+
+    private List<Post<ProjectFrontMatter>> allPosts = new();
+    private List<(string Label, int Count)> schoolYears = new();
+    private List<(string Tag, int Count)> courseTags = new();
 
     protected override void OnInitialized()
     {
-        if (!string.IsNullOrWhiteSpace(TagName))
-        {
-            filteredPosts = projectService.Posts
-                .Where(x => x.FrontMatter.Tags != null && x.FrontMatter.Tags.Contains(TagName))
-                .OrderBy(x => x.FrontMatter.Title)
-                .ToList();
-        }
+        allPosts = (projectService.Posts ?? Enumerable.Empty<Post<ProjectFrontMatter>>())
+            .OrderByDescending(p => p.FrontMatter.SchoolYear)
+            .ThenBy(p => p.FrontMatter.Title, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        schoolYears = allPosts
+            .GroupBy(p => p.FrontMatter.SchoolYear)
+            .OrderByDescending(g => g.Key)
+            .Select(g => (g.First().FrontMatter.GetSchoolYear(), g.Count()))
+            .ToList();
+
+        courseTags = allPosts
+            .SelectMany(p => (p.FrontMatter.Tags ?? Enumerable.Empty<string>())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => t.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(t => (Tag: t, Post: p)))
+            .GroupBy(x => x.Tag, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(g => (g.First().Tag, g.Count()))
+            .ToList();
     }
+
+    private static string FormatProjectCount(int count) =>
+        count == 1 ? "1 project" : $"{count} projects";
 }

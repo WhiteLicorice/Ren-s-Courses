@@ -3,14 +3,17 @@
 /**
  * CALENDAR FILTERING LOGIC
  * * Pivoted to JS to avoid 404s on static host.
- * * Toggles visibility of events based on 'tag-{TagName}' class.
+ * * Toggles visibility of events based on 'tag-{TagName}' class (case-insensitive).
  */
 const CALENDAR_VISIBLE_EVENT_LIMIT = 3;
 
-const calendarTagClass = tag => `tag-${tag.replace(/\s+/g, '-')}`;
+const calendarTagClass = tag => `tag-${String(tag).toLowerCase().replace(/\s+/g, '-')}`;
 
-const calendarEventMatchesTags = (event, tags) =>
-    tags.length === 0 || tags.some(tag => event.classList.contains(calendarTagClass(tag)));
+const calendarEventMatchesTags = (event, tags) => {
+    if (tags.length === 0) return true;
+    const eventClasses = Array.from(event.classList, cls => cls.toLowerCase());
+    return tags.some(tag => eventClasses.includes(calendarTagClass(tag)));
+};
 
 function updateCalendarDesktopOverflow(tags) {
     document.querySelectorAll('.calendar-cell-events').forEach(container => {
@@ -35,9 +38,11 @@ function updateCalendarDesktopOverflow(tags) {
             eventData = [];
         }
 
-        const matchingData = eventData.filter(event =>
-            tags.length === 0 || tags.some(tag => (event.cssClass || '').split(/\s+/).includes(calendarTagClass(tag)))
-        );
+        const matchingData = eventData.filter(event => {
+            if (tags.length === 0) return true;
+            const eventClasses = (event.cssClass || '').toLowerCase().split(/\s+/).filter(Boolean);
+            return tags.some(tag => eventClasses.includes(calendarTagClass(tag)));
+        });
         const overflowData = matchingData.slice(CALENDAR_VISIBLE_EVENT_LIMIT);
 
         moreButton.style.display = overflowData.length > 0 ? '' : 'none';
@@ -57,42 +62,6 @@ function applyCalendarEventFilter(tags) {
     });
     updateCalendarDesktopOverflow(selectedTags);
 }
-
-window.filterCalendar = (tag) => {
-    // 1. Update Buttons State
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (tag && btn.dataset.tag === tag) {
-            btn.classList.add('bg-accent-dim', 'border-accent', 'text-accent', 'scale-105', 'shadow-lg');
-            btn.classList.remove('bg-surface', 'border-border-muted', 'text-text-dim', 'hover:border-accent/50');
-        } else {
-            btn.classList.remove('bg-accent-dim', 'border-accent', 'text-accent', 'scale-105', 'shadow-lg');
-            btn.classList.add('bg-surface', 'border-border-muted', 'text-text-dim', 'hover:border-accent/50');
-        }
-    });
-
-    // 2. Filter Events (Show/Hide)
-    applyCalendarEventFilter(tag ? [tag] : []);
-
-    // 3. Update Header Text
-    const title = document.getElementById('cal-title');
-    const subtitle = document.getElementById('cal-subtitle');
-    const resetBtn = document.getElementById('cal-reset-btn');
-
-    // Guard clause in case elements are missing
-    if (!title || !subtitle) return;
-
-    if (tag) {
-        title.innerHTML = `<span class="text-accent">#</span>${tag}`;
-        subtitle.innerHTML = `Displaying specific events for <span class="text-text-main font-semibold">${tag}</span>.`;
-        if (resetBtn) resetBtn.style.display = 'flex';
-    } else {
-        title.innerHTML = `<span class="text-accent">./</span>Calendar`;
-        // Restore default text from data attribute
-        const defaultText = subtitle.getAttribute('data-default');
-        subtitle.innerText = defaultText || "Displaying schedule...";
-        if (resetBtn) resetBtn.style.display = 'none';
-    }
-};
 
 /**
  * CALENDAR NAVIGATION LOGIC
@@ -153,7 +122,7 @@ window.openEventPopoverFromData = (buttonEl) => {
     titleEl.textContent = buttonEl.dataset.dateLabel || '';
 
     const overflowData = JSON.parse(buttonEl.dataset.overflow || '[]');
-    eventsEl.innerHTML = '';
+    eventsEl.textContent = '';
     overflowData.forEach(evt => {
         let el;
         if (evt.url) {
@@ -227,16 +196,37 @@ window.filterCalendarMulti = function (tags) {
     applyCalendarEventFilter(selectedTags);
 
     if (selectedTags.length === 0) {
-        if (title) title.innerHTML = '<span class="text-accent">./</span>Calendar';
+        if (title) {
+            title.textContent = '';
+            const prefix = document.createElement('span');
+            prefix.className = 'text-accent';
+            prefix.textContent = './';
+            title.appendChild(prefix);
+            title.appendChild(document.createTextNode('Calendar'));
+        }
         if (subtitle) {
             var defaultText = subtitle.getAttribute('data-default');
-            subtitle.innerText = defaultText || 'Displaying schedule...';
+            subtitle.textContent = defaultText || 'Displaying schedule...';
         }
         if (resetBtn) resetBtn.style.display = 'none';
     } else {
-        if (title) title.innerHTML = '<span class="text-accent">#</span>' + selectedTags.join(', ');
+        const tagSummary = selectedTags.join(', ');
+        if (title) {
+            title.textContent = '';
+            const prefix = document.createElement('span');
+            prefix.className = 'text-accent';
+            prefix.textContent = '#';
+            title.appendChild(prefix);
+            title.appendChild(document.createTextNode(tagSummary));
+        }
         if (subtitle) {
-            subtitle.innerHTML = 'Filtering by <span class="text-text-main font-semibold">' + selectedTags.join(', ') + '</span>.';
+            subtitle.textContent = '';
+            subtitle.appendChild(document.createTextNode('Filtering by '));
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'text-text-main font-semibold';
+            tagSpan.textContent = tagSummary;
+            subtitle.appendChild(tagSpan);
+            subtitle.appendChild(document.createTextNode('.'));
         }
         if (resetBtn) resetBtn.style.display = 'flex';
     }
@@ -261,7 +251,8 @@ function _updateCalendarChips() {
 }
 
 window.toggleCalendarTag = function (tag) {
-    var t = tag.toLowerCase();
+    if (!tag) return;
+    var t = String(tag).toLowerCase();
     var idx = _calendarSelectedTags.indexOf(t);
     if (idx >= 0) {
         _calendarSelectedTags.splice(idx, 1);
@@ -281,22 +272,38 @@ window.clearCalendarFilter = function () {
 /**
  * INITIALIZE CALENDAR POPOVER BEHAVIOUR
  * Sets up document-level listeners for closing the popover on outside click or Escape.
+ * Idempotent: safe to call multiple times or via auto-initialization.
  */
 window.initCalendarExpansion = () => {
+    if (document._calendarExpansionBound) return;
+    document._calendarExpansionBound = true;
+
     // Close on click outside the popover (but not on a show-more-btn, which opens it)
     document.addEventListener('click', function (e) {
         const popover = document.getElementById('calendar-popover');
         if (!popover || popover.classList.contains('hidden')) return;
 
         const clickedInsidePopover = popover.contains(e.target);
-        const clickedShowMore = e.target.closest('.show-more-btn');
+        const clickedShowMore = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.show-more-btn')
+            : null;
         if (!clickedInsidePopover && !clickedShowMore) {
-            closeEventPopover();
+            window.closeEventPopover();
         }
     });
 
     // Close on Escape key
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeEventPopover();
+        if (e.key === 'Escape') {
+            const popover = document.getElementById('calendar-popover');
+            if (!popover || popover.classList.contains('hidden')) return;
+            window.closeEventPopover();
+        }
     });
 };
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initCalendarExpansion, { once: true });
+} else {
+    window.initCalendarExpansion();
+}

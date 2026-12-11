@@ -3,22 +3,44 @@
 const fs = require('fs');
 const path = require('path');
 
-const source = fs.readFileSync(path.join(__dirname, '../site.js'), 'utf8');
+const siteSource = fs.readFileSync(path.join(__dirname, '../site.js'), 'utf8');
+const tooltipSource = fs.readFileSync(path.join(__dirname, '../offline-tooltip.js'), 'utf8');
+const navMenuSource = fs.readFileSync(
+    path.join(__dirname, '../../../Components/Layout/NavMenu.razor'),
+    'utf8'
+);
 
-function loadScript() {
+let tooltipController = null;
+
+function loadScripts() {
     // eslint-disable-next-line no-new-func
-    new Function(source)();
+    new Function(siteSource)();
+    // eslint-disable-next-line no-new-func
+    new Function(tooltipSource)();
 }
 
 beforeEach(() => {
     document.body.innerHTML = `
-        <button id="offline-status-badge" type="button" data-offline-state="updating"
-            aria-label="" aria-describedby="offline-status-tooltip">
-            <span data-offline-icon aria-hidden="true"></span>
-            <span id="offline-status-tooltip" data-offline-tooltip role="tooltip"></span>
-        </button>
+        <header id="main-navbar">
+            <button id="offline-status-badge" type="button" data-offline-state="updating"
+                class="offline-status-control"
+                aria-label="" aria-describedby="offline-status-tooltip"
+                aria-controls="offline-status-tooltip" aria-expanded="false"
+                aria-disabled="true">
+                <span data-offline-icon aria-hidden="true"></span>
+                <span id="offline-status-tooltip" data-offline-tooltip class="offline-status-tooltip" role="tooltip"></span>
+            </button>
+            <button id="outside-target" type="button">Outside</button>
+        </header>
         <div data-offline-live-region class="sr-only" aria-live="polite" aria-atomic="true"></div>`;
-    loadScript();
+    loadScripts();
+});
+
+afterEach(() => {
+    if (tooltipController && typeof tooltipController.destroy === 'function') {
+        tooltipController.destroy();
+        tooltipController = null;
+    }
 });
 
 test.each(['ready', 'updating', 'error'])('renders the %s offline state on the persistent badge', state => {
@@ -83,4 +105,102 @@ test('does not duplicate state announcements', () => {
     window.updateOfflineStatus(status);
 
     expect(liveRegion.textContent).toBe(firstAnnouncement);
+});
+
+describe('NavMenu offline tooltip markup (B-040 / B-009)', () => {
+    test('NavMenu.razor emits data-offline-tooltip, disclosure ARIA attributes, >=44px target CSS, and offline-tooltip.js', () => {
+        expect(navMenuSource).toMatch(/id="offline-status-tooltip"[^>]*data-offline-tooltip[^>]*role="tooltip"/);
+        expect(navMenuSource).toMatch(/id="offline-status-badge"[^>]*type="button"/);
+        expect(navMenuSource).toContain('aria-controls="offline-status-tooltip"');
+        expect(navMenuSource).toContain('aria-expanded="false"');
+        expect(navMenuSource).toContain('min-width: 2.75rem');
+        expect(navMenuSource).toContain('min-height: 2.75rem');
+        expect(navMenuSource).toContain('js/offline-tooltip.js');
+    });
+});
+
+describe('offline tooltip touch/click disclosure (B-009)', () => {
+    test('toggles tooltip open and closed on click/tap, even when aria-disabled is true', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        expect(badge.getAttribute('aria-expanded')).toBe('false');
+        expect(badge.hasAttribute('data-tooltip-open')).toBe(false);
+
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+        expect(badge.getAttribute('data-tooltip-open')).toBe('true');
+        expect(badge.hasAttribute('data-tooltip-dismissed')).toBe(false);
+
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('false');
+        expect(badge.hasAttribute('data-tooltip-open')).toBe(false);
+        expect(badge.getAttribute('data-tooltip-dismissed')).toBe('true');
+    });
+
+    test('keeps tooltip open and syncs visible text with aria-label across status updates', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        const tooltip = badge.querySelector('[data-offline-tooltip]');
+
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+
+        window.updateOfflineStatus({ state: 'ready', buildId: 'b'.repeat(64), errorCode: null, detail: null });
+
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+        expect(badge.getAttribute('data-tooltip-open')).toBe('true');
+        expect(tooltip.textContent).toBe(badge.getAttribute('aria-label'));
+        expect(tooltip.textContent).toContain('no action is needed');
+    });
+
+    test('dismisses an open tooltip on Escape key and ignores non-Escape keys', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+        expect(badge.getAttribute('data-tooltip-open')).toBe('true');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(badge.getAttribute('aria-expanded')).toBe('false');
+        expect(badge.hasAttribute('data-tooltip-open')).toBe(false);
+        expect(badge.getAttribute('data-tooltip-dismissed')).toBe('true');
+    });
+
+    test('dismisses an open tooltip when clicking outside the badge', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        const outside = document.querySelector('#outside-target');
+
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+
+        outside.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('false');
+        expect(badge.hasAttribute('data-tooltip-open')).toBe(false);
+    });
+
+    test('clears hover suppression on pointerleave and blur', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        badge.click();
+        badge.click();
+        expect(badge.getAttribute('data-tooltip-dismissed')).toBe('true');
+
+        badge.dispatchEvent(new Event('pointerleave'));
+        expect(badge.hasAttribute('data-tooltip-dismissed')).toBe(false);
+
+        badge.click();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        expect(badge.getAttribute('data-tooltip-dismissed')).toBe('true');
+
+        badge.dispatchEvent(new Event('blur'));
+        expect(badge.hasAttribute('data-tooltip-dismissed')).toBe(false);
+    });
+
+    test('is idempotent if initOfflineTooltip is called more than once', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        expect(window.initOfflineTooltip()).toBeNull();
+
+        badge.click();
+        expect(badge.getAttribute('aria-expanded')).toBe('true');
+        expect(badge.getAttribute('data-tooltip-open')).toBe('true');
+    });
 });

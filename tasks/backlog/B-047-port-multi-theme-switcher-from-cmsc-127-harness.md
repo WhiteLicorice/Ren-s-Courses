@@ -2,7 +2,7 @@
 
 **Status:** TODO
 **Severity:** Should fix
-**Source:** Owner UI/UX request on 2026-12-11 (mockup approved; default light/dark fallback: upv-light / upv-dark)
+**Source:** Owner UI/UX request on 2026-12-11 (mockup approved; default theme: Ren's Courses Dark)
 **Depends on:** —
 
 ## Impact
@@ -18,6 +18,13 @@ The site currently exposes only a binary light/dark toggle (`NavMenu.razor`), ev
 ## Expected behavior
 
 Replace the binary light/dark toggle with a mobile-first grouped theme `<select>` (with `>= 44px` tap target, accessible `<label>`, keyboard support, and zero layout shift). Persist selection safely in `localStorage` (migrating legacy `"light"`/`"dark"` values cleanly), honor `prefers-color-scheme` on first visit, sync `<meta name="theme-color">`, Prism, and Mermaid/interactive diagrams via a custom theme event, and enforce light theme in `@media print`.
+
+
+## Owner theme lineup decision (2026-12-11)
+
+- Retain and polish the site's existing Light and Dark palettes as **Ren's Courses Light** (`rens-courses-light`) and **Ren's Courses Dark** (`rens-courses-dark`) in the top `<optgroup label="Ren's Courses">`, improving and amending their tokens so every surface, border, badge, and CTA meets WCAG AA contrast.
+- **Default theme:** `rens-courses-dark` (**Ren's Courses Dark**), with legacy `"dark"` → `"rens-courses-dark"` and `"light"` → `"rens-courses-light"` migration in `localStorage`.
+- Include all 15 WCAG-audited themes from `WhiteLicorice/cmsc-127-harness` (`UP`, `GitHub`, and `Community` groups), making **17 total themes** in `SiteThemeRegistry.cs` and the grouped `<select>` switcher.
 
 ## Acceptance criteria
 

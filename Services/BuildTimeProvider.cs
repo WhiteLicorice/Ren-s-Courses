@@ -14,6 +14,8 @@ public static class BuildTimeProvider
     public static bool IsShowcaseMode { get; internal set; }
     public static TimeZoneInfo LocalTimeZone { get; private set; }
     public static DateTime LocalNow => TimeZoneInfo.ConvertTimeFromUtc(UtcNow, LocalTimeZone);
+    public static DateTime LocalTermStart => TimeZoneInfo.ConvertTimeFromUtc(TermStart, LocalTimeZone);
+    public static DateTime LocalTermEnd => TimeZoneInfo.ConvertTimeFromUtc(TermEnd, LocalTimeZone);
     public static IReadOnlySet<string> ActiveCourses { get; } = ParseActiveCourses(Environment.GetEnvironmentVariable("ACTIVE_COURSES"));
 
     // Tagged content is course-scoped: it is visible only when at least one of
@@ -85,7 +87,8 @@ public static class BuildTimeProvider
         Console.WriteLine("--------------------------------------------------");
     }
 
-    private static DateTime ParseTermDate(string raw)
+    // Internal for direct unit testing via InternalsVisibleTo.
+    internal static DateTime ParseTermDate(string raw)
     {
         var date = DateTime.Parse(raw, CultureInfo.InvariantCulture);
         if (date.Kind == DateTimeKind.Unspecified)

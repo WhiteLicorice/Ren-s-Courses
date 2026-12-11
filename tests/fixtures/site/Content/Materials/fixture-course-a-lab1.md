@@ -5,6 +5,11 @@ lead: A permanent material for the end-to-end suite.
 published: 2026-09-01
 deadline: 2026-09-20
 tags: [fixture-course-a]
+materialType: Lab
+courseTitle: Fixture Course A
+module: Fixture Module 1
+week: Week 1
+order: 1
 authors:
     - name: "Fixture Author"
       gitHubUserName: "fixture-author"

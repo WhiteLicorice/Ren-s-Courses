@@ -113,6 +113,20 @@ Put an image in a `media` folder beside the Markdown file. Reference it as `medi
 
 Two materials in different folders must not share a slug. The build stops and names both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and names the file, the slug, and the allowed characters.
 
+### Course Frontmatter Metadata
+
+In addition to the base `MarkdownFrontMatter` fields (`title`, `subtitle`, `lead`, `published`, `deadline`, `isDraft`, `tags`, `authors`, `downloadLink`, `submissions`, `diagrams`), `CourseFrontMatter` defines optional typed metadata fields for course organization and rendering. Existing Markdown files that omit them remain fully compatible:
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| `materialType` | `string` | Category label (e.g., `Lecture`, `Lab`, `Machine Problem`, `Exam`, `Slides`, `Reading`, `Announcement`); normalized via `GetMaterialKind()` / `GetMaterialTypeLabel()` with `material` / `Material` fallback |
+| `courseTitle` | `string` | Human-readable course name (e.g., `"Design and Implementation of Programming Languages"`) |
+| `module` | `string` | Module or topic heading; takes precedence over `week` in `GetSectionLabel()` |
+| `week` | `string` | Week or date-window label (e.g., `Week 9`); fallback section label when `module` is unset |
+| `order` | `int` | Optional integer sort tie-breaker within a section |
+| `pdfUrl` | `string` | Optional explicit PDF URL or path |
+| `hasPdf` | `bool` | Optional explicit PDF availability flag (falls back to convention when omitted) |
+
 ### Submission Links
 
 A material that requires a deliverable can declare one or more submission forms. The list is optional. Each entry renders as a named action on that material's article page.

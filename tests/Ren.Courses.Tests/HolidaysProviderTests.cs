@@ -120,4 +120,118 @@ public class HolidaysProviderTests
             Assert.Contains(holidays, h => h.Date == date && h.Name == name);
         }
     }
+
+    // ---- GetHolidaysForRange boundary behavior ----
+
+    [Fact]
+    public void GetHolidaysForRange_EndDateIsExclusive_DoesNotLeakNextDayHoliday()
+    {
+        var provider = new HolidaysProvider(new[]
+        {
+            new Holiday { Date = new DateTime(2026, 12, 30), Name = "Synthetic Rizal Day" },
+            new Holiday { Date = new DateTime(2026, 12, 31), Name = "Synthetic Year End" },
+            new Holiday { Date = new DateTime(2027, 1, 1), Name = "Synthetic New Year" }
+        });
+
+        var result = provider
+            .GetHolidaysForRange(new DateTime(2026, 8, 1), new DateTime(2027, 1, 1))
+            .ToList();
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(new DateTime(2026, 12, 30), result[0].Date);
+        Assert.Equal(new DateTime(2026, 12, 31), result[1].Date);
+        Assert.DoesNotContain(result, h => h.Date == new DateTime(2027, 1, 1));
+    }
+
+    [Fact]
+    public void GetHolidaysForRange_StartDateIsInclusive_ExcludesPriorDay()
+    {
+        var provider = new HolidaysProvider(new[]
+        {
+            new Holiday { Date = new DateTime(2026, 7, 31), Name = "Synthetic Prior Day" },
+            new Holiday { Date = new DateTime(2026, 8, 1), Name = "Synthetic Start Day" },
+            new Holiday { Date = new DateTime(2026, 8, 21), Name = "Synthetic Mid Month" }
+        });
+
+        var result = provider
+            .GetHolidaysForRange(new DateTime(2026, 8, 1), new DateTime(2026, 9, 1))
+            .ToList();
+
+        Assert.Equal(2, result.Count);
+        Assert.DoesNotContain(result, h => h.Date == new DateTime(2026, 7, 31));
+        Assert.Equal(new DateTime(2026, 8, 1), result[0].Date);
+        Assert.Equal(new DateTime(2026, 8, 21), result[1].Date);
+    }
+
+    [Fact]
+    public void GetHolidaysForRange_SingleDayHalfOpenWindow_ReturnsOnlyMatchingDay()
+    {
+        var provider = new HolidaysProvider(new[]
+        {
+            new Holiday { Date = new DateTime(2026, 8, 20), Name = "Before" },
+            new Holiday { Date = new DateTime(2026, 8, 21), Name = "Target" },
+            new Holiday { Date = new DateTime(2026, 8, 22), Name = "After" }
+        });
+
+        var result = provider
+            .GetHolidaysForRange(new DateTime(2026, 8, 21), new DateTime(2026, 8, 22))
+            .ToList();
+
+        var holiday = Assert.Single(result);
+        Assert.Equal("Target", holiday.Name);
+    }
+
+    [Fact]
+    public void GetHolidaysForRange_EmptyWhenStartEqualsEnd()
+    {
+        var provider = new HolidaysProvider(new[]
+        {
+            new Holiday { Date = new DateTime(2026, 8, 21), Name = "Boundary Holiday" }
+        });
+
+        var result = provider
+            .GetHolidaysForRange(new DateTime(2026, 8, 21), new DateTime(2026, 8, 21))
+            .ToList();
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public void GetHolidaysForRange_OrdersResultsChronologically()
+    {
+        var provider = new HolidaysProvider(new[]
+        {
+            new Holiday { Date = new DateTime(2026, 11, 30), Name = "Third" },
+            new Holiday { Date = new DateTime(2026, 8, 21), Name = "First" },
+            new Holiday { Date = new DateTime(2026, 11, 1), Name = "Second" }
+        });
+
+        var result = provider
+            .GetHolidaysForRange(new DateTime(2026, 8, 1), new DateTime(2026, 12, 1))
+            .Select(h => h.Name)
+            .ToList();
+
+        Assert.Equal(new[] { "First", "Second", "Third" }, result);
+    }
+
+    [Fact]
+    public void GetHolidaysForRange_PhtTermWindow_ExcludesNextYearNewYearsDay()
+    {
+        var fallback = new HolidaysProvider();
+        var seeded = fallback.CalculateFallbackHolidays(2026)
+            .Concat(fallback.CalculateFallbackHolidays(2027));
+        var provider = new HolidaysProvider(seeded);
+
+        DateTime localStart = TimeZoneInfo.ConvertTimeFromUtc(
+            BuildTimeProvider.ParseTermDate("2026-08-01"),
+            BuildTimeProvider.LocalTimeZone);
+        DateTime localEndExclusive = TimeZoneInfo.ConvertTimeFromUtc(
+            BuildTimeProvider.ParseTermDate("2026-12-31").AddDays(1),
+            BuildTimeProvider.LocalTimeZone);
+
+        var result = provider.GetHolidaysForRange(localStart, localEndExclusive).ToList();
+
+        Assert.Contains(result, h => h.Date == new DateTime(2026, 12, 31) && h.Name == "Last Day of the Year");
+        Assert.DoesNotContain(result, h => h.Date == new DateTime(2027, 1, 1));
+    }
 }

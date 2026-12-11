@@ -38,63 +38,16 @@ afterEach(() => {
     document.head.innerHTML = '';
 });
 
-// ─── filterCalendar ───────────────────────────────────────────────────────────
+// ─── dead legacy API removal ──────────────────────────────────────────────────
 
-describe('filterCalendar', () => {
+describe('legacy filterCalendar removal', () => {
     beforeEach(() => {
-        buildCalendarDOM();
+        delete window.filterCalendar;
         loadScript();
     });
 
-    test('hides non-matching events for a given tag', () => {
-        window.filterCalendar('holiday');
-        expect(document.querySelector('.tag-deadline:not(.tag-holiday)').style.display).toBe('none');
-    });
-
-    test('shows matching events for a given tag', () => {
-        window.filterCalendar('holiday');
-        expect(document.querySelector('.tag-holiday:not(.tag-deadline)').style.display).toBe('');
-    });
-
-    test('null tag restores all events', () => {
-        window.filterCalendar('holiday');
-        window.filterCalendar(null);
-        document.querySelectorAll('.calendar-event').forEach(el => {
-            expect(el.style.display).toBe('');
-        });
-    });
-
-    test('activates the matching filter button', () => {
-        window.filterCalendar('holiday');
-        const btn = document.querySelector('[data-tag="holiday"]');
-        expect(btn.classList.contains('bg-accent-dim')).toBe(true);
-    });
-
-    test('deactivates other filter buttons', () => {
-        window.filterCalendar('holiday');
-        const btn = document.querySelector('[data-tag="deadline"]');
-        expect(btn.classList.contains('bg-accent-dim')).toBe(false);
-    });
-
-    test('updates cal-title when tag is set', () => {
-        window.filterCalendar('holiday');
-        expect(document.getElementById('cal-title').innerHTML).toContain('holiday');
-    });
-
-    test('resets cal-title when tag is null', () => {
-        window.filterCalendar('holiday');
-        window.filterCalendar(null);
-        expect(document.getElementById('cal-title').innerHTML).toContain('./');
-    });
-
-    test('shows reset button when tag is set', () => {
-        window.filterCalendar('holiday');
-        expect(document.getElementById('cal-reset-btn').style.display).toBe('flex');
-    });
-
-    test('hides reset button when tag is null', () => {
-        window.filterCalendar(null);
-        expect(document.getElementById('cal-reset-btn').style.display).toBe('none');
+    test('does not expose removed window.filterCalendar', () => {
+        expect(window.filterCalendar).toBeUndefined();
     });
 });
 
@@ -125,37 +78,97 @@ describe('filterCalendarMulti', () => {
         });
     });
 
-    test('updates cal-title with active tags', () => {
+    test('updates cal-title and cal-subtitle with active tags using safe DOM nodes', () => {
         window.filterCalendarMulti(['holiday', 'deadline']);
-        expect(document.getElementById('cal-title').innerHTML).toContain('holiday');
+        const title = document.getElementById('cal-title');
+        const subtitle = document.getElementById('cal-subtitle');
+
+        expect(title.textContent).toBe('#holiday, deadline');
+        expect(title.querySelector('span.text-accent').textContent).toBe('#');
+        expect(subtitle.textContent).toBe('Filtering by holiday, deadline.');
+        expect(subtitle.querySelector('span.text-text-main.font-semibold').textContent).toBe('holiday, deadline');
+        expect(document.getElementById('cal-reset-btn').style.display).toBe('flex');
     });
 
-    test('re-packs desktop events and overflow after filtering', () => {
+    test('resets cal-title and cal-subtitle when tags are cleared', () => {
+        window.filterCalendarMulti(['holiday']);
+        window.filterCalendarMulti([]);
+
+        const title = document.getElementById('cal-title');
+        const subtitle = document.getElementById('cal-subtitle');
+
+        expect(title.textContent).toBe('./Calendar');
+        expect(title.querySelector('span.text-accent').textContent).toBe('./');
+        expect(subtitle.textContent).toBe('Displaying schedule...');
+        expect(document.getElementById('cal-reset-btn').style.display).toBe('none');
+    });
+
+    test('renders tag strings safely without HTML/XSS injection', () => {
+        const xssTag = '<img src=x onerror=alert(1)><script>window.__xss=1</script>';
+        window.filterCalendarMulti([xssTag]);
+
+        const title = document.getElementById('cal-title');
+        const subtitle = document.getElementById('cal-subtitle');
+
+        expect(title.querySelector('img')).toBeNull();
+        expect(title.querySelector('script')).toBeNull();
+        expect(subtitle.querySelector('img')).toBeNull();
+        expect(subtitle.querySelector('script')).toBeNull();
+        expect(title.textContent).toBe(`#${xssTag}`);
+        expect(subtitle.textContent).toBe(`Filtering by ${xssTag}.`);
+        expect(window.__xss).toBeUndefined();
+    });
+
+    test('matches mixed-case and uppercase course tags case-insensitively', () => {
+        document.body.innerHTML = `
+            <div id="cal-title">./Calendar</div>
+            <div id="cal-subtitle" data-default="Displaying schedule...">Displaying schedule...</div>
+            <button id="cal-reset-btn" style="display:none">Reset</button>
+            <button class="filter-btn" data-tag="SYNTH-101">SYNTH-101</button>
+            <button class="filter-btn" data-tag="Lab Work">Lab Work</button>
+            <div class="calendar-event tag-SYNTH-101" data-id="upper">Upper tag event</div>
+            <div class="calendar-event tag-synth-101" data-id="lower">Lower tag event</div>
+            <div class="calendar-event tag-Lab-Work" data-id="spaced">Spaced mixed-case event</div>
+            <div class="calendar-event tag-other-course" data-id="other">Other course event</div>
+        `;
+
+        window.filterCalendarMulti(['synth-101']);
+        expect(document.querySelector('[data-id="upper"]').style.display).toBe('');
+        expect(document.querySelector('[data-id="lower"]').style.display).toBe('');
+        expect(document.querySelector('[data-id="spaced"]').style.display).toBe('none');
+        expect(document.querySelector('[data-id="other"]').style.display).toBe('none');
+
+        window.filterCalendarMulti(['LAB WORK']);
+        expect(document.querySelector('[data-id="spaced"]').style.display).toBe('');
+        expect(document.querySelector('[data-id="upper"]').style.display).toBe('none');
+    });
+
+    test('re-packs desktop events and overflow after filtering (including mixed-case tags)', () => {
         document.body.innerHTML = `
             <div>
                 <button class="show-more-btn"
                     data-date-label="January 5"
-                    data-overflow='[{"title":"Event 5","cssClass":"tag-holiday"}]'
+                    data-overflow='[{"title":"Event 5","cssClass":"tag-SYNTH-101"}]'
                     data-events='[
-                        {"title":"Event 1","cssClass":"tag-holiday"},
-                        {"title":"Event 2","cssClass":"tag-holiday"},
+                        {"title":"Event 1","cssClass":"tag-SYNTH-101"},
+                        {"title":"Event 2","cssClass":"tag-synth-101"},
                         {"title":"Event 3","cssClass":"tag-deadline"},
-                        {"title":"Event 4","cssClass":"tag-holiday"},
-                        {"title":"Event 5","cssClass":"tag-holiday"}
+                        {"title":"Event 4","cssClass":"tag-Synth-101"},
+                        {"title":"Event 5","cssClass":"tag-SYNTH-101"}
                     ]'>
                     +1 more
                 </button>
                 <div class="calendar-cell-events">
-                    <div class="calendar-event tag-holiday">Event 1</div>
-                    <div class="calendar-event tag-holiday">Event 2</div>
+                    <div class="calendar-event tag-SYNTH-101">Event 1</div>
+                    <div class="calendar-event tag-synth-101">Event 2</div>
                     <div class="calendar-event tag-deadline">Event 3</div>
-                    <div class="calendar-event tag-holiday">Event 4</div>
-                    <div class="calendar-event tag-holiday">Event 5</div>
+                    <div class="calendar-event tag-Synth-101">Event 4</div>
+                    <div class="calendar-event tag-SYNTH-101">Event 5</div>
                 </div>
             </div>
         `;
 
-        window.filterCalendarMulti(['holiday']);
+        window.filterCalendarMulti(['synth-101']);
 
         const events = [...document.querySelectorAll('.calendar-cell-events .calendar-event')];
         expect(events.map(event => event.style.display)).toEqual(['', '', 'none', '', 'none']);
@@ -188,6 +201,25 @@ describe('toggleCalendarTag', () => {
     test('active chip gets accent class', () => {
         window.toggleCalendarTag('holiday');
         expect(document.querySelector('[data-tag="holiday"]').classList.contains('bg-accent-dim')).toBe(true);
+    });
+
+    test('toggling mixed-case course tag matches mixed-case events and activates chip', () => {
+        document.body.innerHTML = `
+            <div id="cal-title">./Calendar</div>
+            <div id="cal-subtitle" data-default="Displaying schedule...">Displaying schedule...</div>
+            <button id="cal-reset-btn" style="display:none">Reset</button>
+            <button class="filter-btn" data-tag="SYNTH-202">SYNTH-202</button>
+            <div class="calendar-event tag-SYNTH-202" data-id="match">Matched event</div>
+            <div class="calendar-event tag-other" data-id="other">Other event</div>
+        `;
+
+        window.toggleCalendarTag('SYNTH-202');
+
+        expect(document.querySelector('[data-id="match"]').style.display).toBe('');
+        expect(document.querySelector('[data-id="other"]').style.display).toBe('none');
+        const chip = document.querySelector('[data-tag="SYNTH-202"]');
+        expect(chip.getAttribute('aria-pressed')).toBe('true');
+        expect(chip.classList.contains('bg-accent-dim')).toBe(true);
     });
 });
 
@@ -343,5 +375,105 @@ describe('closeEventPopover', () => {
     test('no-op when popover element is absent', () => {
         document.body.innerHTML = '';
         expect(() => window.closeEventPopover()).not.toThrow();
+    });
+});
+
+// ─── initCalendarExpansion (auto-init & popover dismissal) ────────────────────
+
+describe('initCalendarExpansion', () => {
+    function buildInteractivePopoverDOM() {
+        document.body.innerHTML = `
+            <div id="outside-area">Outside</div>
+            <div id="calendar-popover" data-active-cell="2026-01-05">
+                <div id="calendar-popover-title">January 5</div>
+                <div id="calendar-popover-events">
+                    <div class="calendar-event"><span>Overflow event</span></div>
+                </div>
+            </div>
+            <button class="show-more-btn" data-cell="2026-01-05" aria-expanded="true">
+                <span class="show-more-label">+1 more</span>
+            </button>
+        `;
+    }
+
+    beforeEach(() => {
+        buildInteractivePopoverDOM();
+        loadScript();
+    });
+
+    test('auto-initializes and dismisses open popover on Escape key', () => {
+        const popover = document.getElementById('calendar-popover');
+        const trigger = document.querySelector('.show-more-btn');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(popover.dataset.activeCell).toBe('');
+    });
+
+    test('does not dismiss popover on non-Escape keys', () => {
+        const popover = document.getElementById('calendar-popover');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+        expect(popover.classList.contains('hidden')).toBe(false);
+    });
+
+    test('dismisses open popover on outside click', () => {
+        const popover = document.getElementById('calendar-popover');
+        const trigger = document.querySelector('.show-more-btn');
+
+        document.getElementById('outside-area').click();
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    test('does not dismiss popover when clicking inside popover', () => {
+        const popover = document.getElementById('calendar-popover');
+
+        document.getElementById('calendar-popover-title').click();
+
+        expect(popover.classList.contains('hidden')).toBe(false);
+    });
+
+    test('does not dismiss popover when clicking show-more button or its child', () => {
+        const popover = document.getElementById('calendar-popover');
+
+        document.querySelector('.show-more-label').click();
+
+        expect(popover.classList.contains('hidden')).toBe(false);
+    });
+
+    test('is idempotent and does not register duplicate listeners when called repeatedly', () => {
+        window.initCalendarExpansion();
+        window.initCalendarExpansion();
+        const closeSpy = jest.spyOn(window, 'closeEventPopover');
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(closeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test('defers initialization to DOMContentLoaded when document.readyState is loading', () => {
+        const originalDescriptor = Object.getOwnPropertyDescriptor(document, 'readyState');
+        const addEventSpy = jest.spyOn(document, 'addEventListener');
+        Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
+
+        try {
+            loadScript();
+            expect(addEventSpy).toHaveBeenCalledWith(
+                'DOMContentLoaded',
+                window.initCalendarExpansion,
+                { once: true }
+            );
+        } finally {
+            if (originalDescriptor) {
+                Object.defineProperty(document, 'readyState', originalDescriptor);
+            } else {
+                Object.defineProperty(document, 'readyState', { value: 'complete', configurable: true });
+            }
+        }
     });
 });

@@ -104,7 +104,7 @@ public class CalendarEventProvider
         {
             var fm = post.FrontMatter;
             var postUrl = $"{coursePageUrl}/{post.Url}";
-            var tagClasses = string.Join(" ", fm.Tags.Select(t => $"tag-{t.Replace(" ", "-")}"));
+            var tagClasses = string.Join(" ", fm.Tags.Select(t => $"tag-{t.ToLowerInvariant().Replace(" ", "-")}"));
 
             events.Add(new CalendarEvent
             {

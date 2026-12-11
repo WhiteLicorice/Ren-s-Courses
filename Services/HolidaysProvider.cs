@@ -17,6 +17,12 @@ public class HolidaysProvider
         _httpClient = httpClient;
     }
 
+    // Internal for testing — allows seeding synthetic holidays directly without HTTP I/O
+    internal HolidaysProvider(IEnumerable<Holiday> holidays)
+    {
+        _holidaysCache = holidays.ToList();
+    }
+
     public async Task InitializeAsync()
     {
         var startYear = BuildTimeProvider.UtcNow.Year;
@@ -57,7 +63,7 @@ public class HolidaysProvider
     public IEnumerable<Holiday> GetHolidaysForRange(DateTime start, DateTime end)
     {
         return _holidaysCache
-            .Where(h => h.Date >= start && h.Date <= end)
+            .Where(h => h.Date >= start && h.Date < end)
             .OrderBy(h => h.Date);
     }
 

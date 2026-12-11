@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -413,6 +414,191 @@ Body
 
                 with mock.patch.object(generate_feed, "CONTENT_DIR", content_dir):
                     self.assertEqual(expected, generate_feed.article_slug(str(path)), raw)
+
+
+    def test_capitalized_frontmatter_keys_included_in_master_and_tag_feeds(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "capitalized-keys.md",
+                """---
+Title: Capitalized Post
+Subtitle: Uppercase Subtitle
+Published: 2026-05-20
+Tags:
+  - fixture-course-a
+Lead: Capitalized lead description.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a",
+            )
+
+            for feed_name in ("feed.xml", "feed-fixture-course-a.xml"):
+                feed_xml = Path(output_dir, feed_name).read_text(encoding="utf-8")
+                root = ET.fromstring(feed_xml)
+                items = root.findall("./channel/item")
+                self.assertEqual(1, len(items), feed_name)
+                self.assertEqual("Capitalized Post", items[0].findtext("title"))
+                self.assertEqual("Uppercase Subtitle", items[0].findtext("subtitle"))
+                self.assertEqual("Capitalized lead description.", items[0].findtext("description"))
+
+    def test_capitalized_published_with_capitalized_isdraft_still_excluded(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "capitalized-draft.md",
+                """---
+Title: Capitalized Draft
+Published: 2026-05-20
+Tags:
+  - fixture-course-a
+IsDraft: true
+Lead: Should stay hidden.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a",
+            )
+
+            feed_xml = Path(output_dir, "feed.xml").read_text(encoding="utf-8")
+            root = ET.fromstring(feed_xml)
+            self.assertEqual([], root.findall("./channel/item"))
+
+    def test_generate_rss_xml_escapes_title_suffix_and_url(self):
+        posts = [
+            {
+                "title": "A & B <Intro>",
+                "subtitle": "Sub & <Title>",
+                "url": "articles/a&b",
+                "date": datetime.datetime(2026, 5, 20, 0, 0, tzinfo=datetime.timezone.utc),
+                "tags": ["r&d"],
+                "abstract": "Desc with <tag> & quotes",
+            }
+        ]
+
+        xml_text = generate_feed.generate_rss_xml(posts, title_suffix='(R&D <Alpha> "Beta")')
+        self.assertIn("(R&amp;D &lt;Alpha&gt; &quot;Beta&quot;)", xml_text)
+
+        root = ET.fromstring(xml_text)
+        self.assertEqual("Ren's Courses (R&D <Alpha> \"Beta\")", root.findtext("./channel/title"))
+        item = root.find("./channel/item")
+        self.assertIsNotNone(item)
+        self.assertEqual("A & B <Intro>", item.findtext("title"))
+        self.assertEqual("https://renscourses.netlify.app/articles/a&b", item.findtext("link"))
+
+    def test_tag_with_xml_special_chars_produces_valid_xml_feed(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "special-tag.md",
+                """---
+title: Special Tag Post
+published: 2026-05-20
+tags:
+  - r&d
+lead: Tag contains ampersand.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="r&d",
+            )
+
+            tag_feed = Path(output_dir, "feed-r&d.xml")
+            self.assertTrue(tag_feed.exists())
+            xml_text = tag_feed.read_text(encoding="utf-8")
+            self.assertIn("Ren's Courses (r&amp;d)", xml_text)
+            root = ET.fromstring(xml_text)
+            self.assertEqual("Ren's Courses (r&d)", root.findtext("./channel/title"))
+            self.assertEqual(1, len(root.findall("./channel/item")))
+
+    def test_mixed_case_tags_group_into_single_lowercase_feed_without_duplicates(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "upper-tag.md",
+                """---
+title: Upper Tag Post
+published: 2026-05-20
+tags:
+  - FIXTURE-COURSE-A
+lead: Uppercase tag.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "lower-tag.md",
+                """---
+title: Lower Tag Post
+published: 2026-05-21
+tags:
+  - fixture-course-a
+lead: Lowercase tag.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "both-cases.md",
+                """---
+title: Both Cases Post
+published: 2026-05-22
+tags:
+  - Fixture-Course-A
+  - fixture-course-a
+lead: Duplicate mixed-case tags on one post.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a",
+            )
+
+            tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
+            self.assertEqual(["feed-fixture-course-a.xml"], tag_feeds)
+
+            root = ET.fromstring(
+                Path(output_dir, "feed-fixture-course-a.xml").read_text(encoding="utf-8")
+            )
+            titles = [item.findtext("title") for item in root.findall("./channel/item")]
+            self.assertEqual(
+                ["Both Cases Post", "Lower Tag Post", "Upper Tag Post"],
+                titles,
+            )
 
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:

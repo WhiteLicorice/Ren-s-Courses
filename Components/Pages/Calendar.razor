@@ -16,9 +16,9 @@
         </h1>
 
         <p id="cal-subtitle" class="text-text-dim max-w-2xl mx-auto"
-               data-default="Displaying schedule for semester: @BuildTimeProvider.TermStart.ToString("MMM d, yyyy") to @BuildTimeProvider.TermEnd.ToString("MMM d, yyyy").">
-            Displaying schedule for semester: @BuildTimeProvider.TermStart.ToString("MMM d, yyyy") to
-            @BuildTimeProvider.TermEnd.ToString("MMM d, yyyy").
+               data-default="Displaying schedule for semester: @_localTermStart.ToString("MMM d, yyyy") to @_localTermEndInclusive.ToString("MMM d, yyyy").">
+            Displaying schedule for semester: @_localTermStart.ToString("MMM d, yyyy") to
+            @_localTermEndInclusive.ToString("MMM d, yyyy").
         </p>
 
         <div class="mt-8 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
@@ -259,13 +259,18 @@
 
 @code {
     private CalendarViewModel _viewModel = null!;
+    private DateTime _localTermStart;
+    private DateTime _localTermEndInclusive;
 
     protected override void OnInitialized()
     {
+        _localTermStart = BuildTimeProvider.LocalTermStart;
+        _localTermEndInclusive = BuildTimeProvider.LocalTermEnd.AddDays(-1);
+
         _viewModel = CalendarViewModel.Build(
             EventProvider.GetAllEvents(),
-            BuildTimeProvider.TermStart,
-            BuildTimeProvider.TermEnd,
+            _localTermStart,
+            _localTermEndInclusive,
             BuildTimeProvider.LocalNow
         );
     }

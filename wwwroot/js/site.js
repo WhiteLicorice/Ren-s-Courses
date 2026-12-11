@@ -402,12 +402,14 @@ function initOfflineBadge() {
     updateOfflineStatus(offlineStatus);
 }
 
+const ANDROID_BANNER_SCRIPT_URL = 'js/keepandroidopen-banner.js?id=header&hidebutton=off';
+
 function loadAndroidBanner() {
     if (!navigator.onLine || document.querySelector('script[data-android-banner]')) return;
     const script = document.createElement('script');
     script.async = true;
     script.dataset.androidBanner = 'true';
-    script.src = 'https://keepandroidopen.org/banner.js?id=header&hidebutton=off';
+    script.src = new URL(ANDROID_BANNER_SCRIPT_URL, document.baseURI).href;
     script.addEventListener('error', () => {});
     document.body.appendChild(script);
 }

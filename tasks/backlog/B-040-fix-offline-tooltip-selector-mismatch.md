@@ -1,6 +1,6 @@
 # B-040 — Fix offline tooltip selector mismatch in NavMenu
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Impeccable audit of 2026-12-11 at commit 04e2d00 (Finding N-01)
 **Depends on:** —
@@ -38,4 +38,4 @@ Touch interaction reveal behavior (tracked by `B-009`).
 
 ## Outcome
 
-—
+Merged `task/B-040-009` onto `staging` (`75dfdfd`): added `data-offline-tooltip` to `NavMenu.razor` so `site.js` updates visible tooltip text across all states; 14/14 Jest tests passing.

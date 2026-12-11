@@ -3,12 +3,12 @@
 fastcron calls the workflow hourly. A full build takes about two minutes and
 rewrites both deploy branches, so a run with nothing to publish must exit
 cheaply. A build is needed when either deploy branch was built from a
-different depot commit, a material became visible, or a Philippine midnight
-passed after that branch was built.
+different depot commit, a material or FAQ became visible, or a Philippine
+midnight passed after that branch was built.
 
-Mirrors CourseContentProvider: a non-draft material is visible when its
-`published` instant is no later than the build time. A date-only value is
-midnight Philippine time.
+Mirrors CourseContentProvider and FAQContentProvider: a non-draft item is
+visible when its `published` instant is no later than the build time. A
+date-only value is midnight Philippine time.
 """
 
 import argparse
@@ -17,7 +17,7 @@ import os
 import sys
 from glob import glob
 from pathlib import Path
-from typing import NamedTuple, Optional
+from typing import Iterable, NamedTuple, Optional, Union
 
 import frontmatter
 
@@ -55,31 +55,41 @@ def read_deployed(name: str, path: str) -> Deployed:
 
 
 def release_due(
-    materials_dir: str, after: datetime.datetime, now: datetime.datetime
+    content_dirs: Union[str, os.PathLike, Iterable[Union[str, os.PathLike]]],
+    after: datetime.datetime,
+    now: datetime.datetime,
 ) -> Optional[str]:
-    """Return the first non-draft material that releases in (after, now]."""
-    for filepath in glob(os.path.join(materials_dir, "**", "*.md"), recursive=True):
-        try:
-            with open(filepath, "r", encoding="utf-8") as handle:
-                metadata = frontmatter.load(handle).metadata or {}
-        except Exception as exc:
-            print(f"[gate] Cannot read {filepath}: {exc}", file=sys.stderr)
-            continue
+    """Return the first non-draft material or FAQ that releases in (after, now]."""
+    if isinstance(content_dirs, (str, os.PathLike)):
+        dirs = [content_dirs]
+    else:
+        dirs = list(content_dirs)
 
-        raw_published = next(
-            (value for key, value in metadata.items() if str(key).lower() == "published"),
-            None,
-        )
-        if raw_published is None:
+    for content_dir in dirs:
+        if not content_dir:
             continue
-        if generate_feed.is_draft(metadata):
-            continue
+        for filepath in sorted(glob(os.path.join(content_dir, "**", "*.md"), recursive=True)):
+            try:
+                with open(filepath, "r", encoding="utf-8") as handle:
+                    metadata = frontmatter.load(handle).metadata or {}
+            except Exception as exc:
+                print(f"[gate] Cannot read {filepath}: {exc}", file=sys.stderr)
+                continue
 
-        published = generate_feed.parse_date(raw_published)
-        if published is None:
-            continue
-        if after < published <= now:
-            return f"{filepath} released at {published.isoformat()}"
+            raw_published = next(
+                (value for key, value in metadata.items() if str(key).lower() == "published"),
+                None,
+            )
+            if raw_published is None:
+                continue
+            if generate_feed.is_draft(metadata):
+                continue
+
+            published = generate_feed.parse_date(raw_published)
+            if published is None:
+                continue
+            if after < published <= now:
+                return f"{filepath} released at {published.isoformat()}"
     return None
 
 
@@ -100,10 +110,18 @@ def decide(
     deployed: list,
     materials_dir: str,
     now: datetime.datetime,
+    faqs_dir: Optional[str] = None,
 ):
     """Return (build, reason) for stale targets, releases, or passed PHT midnights."""
     if not deployed:
         return True, "no deployed branch metadata was read"
+
+    resolved_faqs_dir = faqs_dir
+    if resolved_faqs_dir is None and materials_dir:
+        candidate = os.path.join(os.path.dirname(os.path.abspath(materials_dir)), "FAQs")
+        if os.path.isdir(candidate):
+            resolved_faqs_dir = candidate
+    content_dirs = [directory for directory in (materials_dir, resolved_faqs_dir) if directory]
 
     for target in deployed:
         if target.depot_sha is None or target.build_time is None:
@@ -111,7 +129,7 @@ def decide(
         if target.depot_sha != depot_sha:
             return True, f"{target.name} was built from {target.depot_sha}, depot is {depot_sha}"
 
-        due = release_due(materials_dir, target.build_time, now)
+        due = release_due(content_dirs, target.build_time, now)
         if due:
             return True, f"{target.name} was built before {due}"
 
@@ -125,6 +143,7 @@ def decide(
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--materials-dir", required=True)
+    parser.add_argument("--faqs-dir", default=None)
     parser.add_argument("--depot-sha", required=True)
     parser.add_argument("--deployed", action="append", default=[], metavar="NAME=PATH")
     parser.add_argument("--now", required=True)
@@ -141,7 +160,13 @@ def main(argv=None) -> int:
             raise SystemExit(f"--deployed needs NAME=PATH, got: {raw}")
         deployed.append(read_deployed(name, path))
 
-    build, reason = decide(args.depot_sha, deployed, args.materials_dir, now)
+    build, reason = decide(
+        args.depot_sha,
+        deployed,
+        args.materials_dir,
+        now,
+        faqs_dir=args.faqs_dir,
+    )
     print(f"[gate] {reason}", file=sys.stderr)
     print(f"build={'true' if build else 'false'}")
     return 0

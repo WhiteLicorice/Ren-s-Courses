@@ -653,7 +653,8 @@ function reserveStepHeight(state) {
     let tallest = 0;
     withStepsMeasurable(state, () => {
         state.steps.forEach(step => {
-            tallest = Math.max(tallest, step.element.offsetHeight || 0);
+            const rectHeight = Math.ceil(step.element.getBoundingClientRect?.().height || 0);
+            tallest = Math.max(tallest, step.element.offsetHeight || 0, rectHeight);
         });
     });
 
@@ -863,8 +864,10 @@ async function refresh(state, { rerender = false } = {}) {
     state.availableWidth = availableWidth;
     state.widget.dataset.diagramLayout = mode;
     applyLayout(state, plan, availableWidth);
-    reserveStepHeight(state);
+    // Overflow cues toggle [data-diagram-scroll-hint], so they must settle
+    // before step heights are measured and reserved.
     state.steps.forEach(updateOverflowCues);
+    reserveStepHeight(state);
 }
 
 function observeResize(state) {
@@ -981,6 +984,13 @@ async function enhanceDiagram(widget, mermaid) {
     widget.querySelector('[data-diagram-controls]').hidden = false;
     widget.dataset.diagramInitialized = 'true';
     observeResize(state);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+        document.fonts.ready.then(() => {
+            if (state.widget.isConnected && state.committed) reserveStepHeight(state);
+        }).catch(() => {
+            // Never let font readiness break rendering.
+        });
+    }
     diagramStates.push(state);
     showStep(state, 0);
 }

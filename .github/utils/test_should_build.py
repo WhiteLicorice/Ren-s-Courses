@@ -422,6 +422,127 @@ class ShouldBuildTests(unittest.TestCase):
 
             self.assertEqual("build=false\n", stdout.getvalue())
 
+
+    def test_intraday_faq_release_builds(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as faqs:
+            self._write_material(materials, "course-a/act1/act1.md", "2026-10-01")
+            self._write_faq(faqs, "grading-faq.md", "2026-10-05T14:00:00+08:00")
+
+            build, reason = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T05:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T06:12:00Z"),
+                faqs_dir=faqs,
+            )
+
+            self.assertTrue(build)
+            self.assertIn("grading-faq.md", reason)
+
+    def test_future_intraday_faq_release_skips(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as faqs:
+            self._write_material(materials, "course-a/act1/act1.md", "2026-10-01")
+            self._write_faq(faqs, "grading-faq.md", "2026-10-05T14:00:00+08:00")
+
+            build, _ = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T05:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T05:59:59Z"),
+                faqs_dir=faqs,
+            )
+
+            self.assertFalse(build)
+
+    def test_already_released_faq_skips(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as faqs:
+            self._write_material(materials, "course-a/act1/act1.md", "2026-10-01")
+            self._write_faq(faqs, "grading-faq.md", "2026-10-05T14:00:00+08:00")
+
+            build, _ = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T06:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T07:12:00Z"),
+                faqs_dir=faqs,
+            )
+
+            self.assertFalse(build)
+
+    def test_capitalized_published_intraday_faq_builds(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as faqs:
+            path = Path(faqs, "capitalized-faq.md")
+            path.write_text(
+                "---\nQuestion: When is the quiz?\nPublished: 2026-10-05T14:00:00+08:00\n---\nFriday.\n",
+                encoding="utf-8",
+            )
+
+            build, _ = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T05:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T06:12:00Z"),
+                faqs_dir=faqs,
+            )
+
+            self.assertTrue(build)
+
+    def test_draft_intraday_faq_skips(self):
+        with tempfile.TemporaryDirectory() as materials, tempfile.TemporaryDirectory() as faqs:
+            path = Path(faqs, "draft-faq.md")
+            path.write_text(
+                "---\nQuestion: Draft FAQ\nPublished: 2026-10-05T14:00:00+08:00\nIsDraft: true\n---\nWIP.\n",
+                encoding="utf-8",
+            )
+
+            build, _ = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T05:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T06:12:00Z"),
+                faqs_dir=faqs,
+            )
+
+            self.assertFalse(build)
+
+    def test_cli_with_faqs_dir_prints_build_true_on_intraday_release(self):
+        with tempfile.TemporaryDirectory() as materials,              tempfile.TemporaryDirectory() as faqs,              tempfile.TemporaryDirectory() as metadata:
+            self._write_material(materials, "course-a/act1/act1.md", "2026-10-01")
+            self._write_faq(faqs, "grading-faq.md", "2026-10-05T14:00:00+08:00")
+            path = Path(metadata, "netlify-pages.txt")
+            path.write_text(
+                "Build Time: 2026-10-05T05:12:00Z\nDepot Commit: 9e9af1b\n",
+                encoding="utf-8",
+            )
+
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                should_build.main(
+                    [
+                        "--materials-dir", materials,
+                        "--faqs-dir", faqs,
+                        "--depot-sha", "9e9af1b",
+                        "--deployed", f"netlify-pages={path}",
+                        "--now", "2026-10-05T06:12:00Z",
+                    ]
+                )
+
+            self.assertEqual("build=true\n", stdout.getvalue())
+
+    def test_missing_faqs_dir_does_not_fail(self):
+        with tempfile.TemporaryDirectory() as materials:
+            self._write_material(materials, "course-a/act1/act1.md", "2026-10-01")
+
+            build, _ = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-10-05T05:12:00Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-10-05T06:12:00Z"),
+                faqs_dir=str(Path(materials, "nonexistent-faqs")),
+            )
+
+            self.assertFalse(build)
+
     @staticmethod
     def _write_material(
         materials: str,
@@ -438,6 +559,16 @@ class ShouldBuildTests(unittest.TestCase):
         no_deadline_line = "noDeadline: true\n" if no_deadline else ""
         path.write_text(
             f"---\ntitle: Test\npublished: {published}\n{deadline_line}{draft_line}{no_deadline_line}---\nBody\n",
+            encoding="utf-8",
+        )
+
+
+    @staticmethod
+    def _write_faq(faqs: str, relative: str, published: str) -> None:
+        path = Path(faqs, relative)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            f"---\nquestion: Synthetic FAQ?\npublished: {published}\n---\nAnswer body.\n",
             encoding="utf-8",
         )
 
