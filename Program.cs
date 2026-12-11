@@ -297,7 +297,6 @@ public static class WebsiteKeys
     public const string GitHubRepo = "https://github.com/WhiteLicorice/Ren-s-Courses";
     public const string AuthorGitHub = "https://github.com/WhiteLicorice";
     public const string Title = "Ren's Courses";
-    public const string BlogPostStorageAddress = $"{GitHubRepo}/tree/main/Content/Blog";
     public static string BlogLead { get; set; } = "Ren's Courses is a headless Learning Management System designed for CS units I handle under the University of the Philippines Visayas, Division of Physical Sciences and Mathematics. All rights reserved.";
 
     public static string VersionedAsset(string path)

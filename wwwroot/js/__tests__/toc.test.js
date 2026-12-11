@@ -630,3 +630,14 @@ describe('generateTOC — scroll on load', () => {
         expect(document.getElementById('section-two').scrollIntoView).not.toHaveBeenCalled();
     });
 });
+
+describe('malformed URL hash guard (B-043)', () => {
+    test('does not throw when window.location.hash contains malformed percent-encoding', () => {
+        document.body.innerHTML = `
+            <aside id="toc-container"></aside>
+            <nav id="toc-list"></nav>
+            <div class="prose"><h2 id="intro">Intro</h2><p>Body</p></div>`;
+        Object.getPrototypeOf(window.history).replaceState.call(window.history, {}, '', '/articles/synthetic#%E0%A4%A');
+        expect(() => window.generateTOC()).not.toThrow();
+    });
+});

@@ -139,3 +139,26 @@ describe('addCodeFeatures — copy button', () => {
         jest.useRealTimers();
     });
 });
+
+describe('copy-code screen reader live region (B-043)', () => {
+    test('announces copy success to an aria-live polite status region', async () => {
+        buildDOM('language-js');
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: jest.fn().mockResolvedValue(undefined) },
+            configurable: true
+        });
+        loadScript();
+
+        window.addCodeFeatures();
+        const btn = document.querySelector('.copy-button');
+        expect(btn.type).toBe('button');
+        btn.click();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const region = document.getElementById('copy-code-live-region');
+        expect(region).not.toBeNull();
+        expect(region.getAttribute('aria-live')).toBe('polite');
+        expect(region.textContent).toBe('Code copied to clipboard');
+    });
+});

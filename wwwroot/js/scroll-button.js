@@ -2,7 +2,7 @@
 
 /**
  * INITIALIZE SCROLL-TO-TOP BUTTON
- * * Manages the visibility of the FAB (Floating Action Button).
+ * Manages the visibility and keyboard focusability of the FAB.
  * Logic:
  * 1. Hide when near top of page.
  * 2. Show when scrolling UP.
@@ -15,39 +15,46 @@ window.initScrollButton = () => {
     let lastScrollY = window.scrollY;
     let isScrolling;
 
+    const setHidden = (hidden) => {
+        if (hidden) {
+            btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            btn.classList.remove('opacity-100', 'translate-y-0');
+            btn.setAttribute('tabindex', '-1');
+            btn.setAttribute('aria-hidden', 'true');
+        } else {
+            btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            btn.classList.add('opacity-100', 'translate-y-0');
+            btn.removeAttribute('tabindex');
+            btn.removeAttribute('aria-hidden');
+        }
+    };
+
     const updateButton = () => {
         const currentScrollY = window.scrollY;
         const showThreshold = 300; // Pixels from top before button enables
 
         if (currentScrollY < showThreshold) {
-            // Near Top: Always Hide
-            btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-            btn.classList.remove('opacity-100', 'translate-y-0');
-        }
-        else {
-            if (currentScrollY < lastScrollY) {
-                // Scrolling UP: Show
-                btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-                btn.classList.add('opacity-100', 'translate-y-0');
-            }
-            else {
-                // Scrolling DOWN: Hide
-                btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-                btn.classList.remove('opacity-100', 'translate-y-0');
-            }
+            setHidden(true);
+        } else if (currentScrollY < lastScrollY) {
+            setHidden(false);
+        } else {
+            setHidden(true);
         }
         // Prevent negative scroll values (iOS bounce effect)
         lastScrollY = currentScrollY > 0 ? currentScrollY : 0;
     };
 
+    // Ensure initial hidden state is not keyboard-focusable
+    setHidden(true);
+
     // Throttle scroll events via requestAnimationFrame
     window.addEventListener('scroll', () => {
         if (!isScrolling) {
+            isScrolling = true;
             window.requestAnimationFrame(() => {
                 updateButton();
                 isScrolling = false;
             });
-            isScrolling = true;
         }
     });
 

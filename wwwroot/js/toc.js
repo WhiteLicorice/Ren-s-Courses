@@ -193,7 +193,12 @@ window.generateTOC = () => {
     // getElementById, not querySelector: heading ids come from Markdig and can contain
     // dots (e.g. 'build.sh-run'), which querySelector would read as a class selector.
     var scrollToHash = function () {
-        var id = decodeURIComponent(window.location.hash.slice(1));
+        var id = '';
+        try {
+            id = decodeURIComponent(window.location.hash.slice(1));
+        } catch (_) {
+            return;
+        }
         if (!id) return;
         var target = document.getElementById(id);
         if (target) {

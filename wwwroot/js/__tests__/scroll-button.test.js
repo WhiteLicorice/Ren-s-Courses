@@ -50,3 +50,27 @@ describe('initScrollButton — scroll behaviour', () => {
         // requestAnimationFrame doesn't run in jsdom automatically; just verify no throw.
     });
 });
+
+describe('scroll button keyboard focusability (B-043)', () => {
+    test('sets tabindex=-1 and aria-hidden=true when hidden and clears them when visible', () => {
+        buildDOM();
+        Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1; });
+        loadScript();
+
+        window.initScrollButton();
+        const btn = document.getElementById('scroll-btn');
+        expect(btn.getAttribute('tabindex')).toBe('-1');
+        expect(btn.getAttribute('aria-hidden')).toBe('true');
+
+        window.scrollY = 500;
+        window.dispatchEvent(new Event('scroll'));
+        expect(btn.getAttribute('tabindex')).toBe('-1');
+        expect(btn.getAttribute('aria-hidden')).toBe('true');
+
+        window.scrollY = 420;
+        window.dispatchEvent(new Event('scroll'));
+        expect(btn.hasAttribute('tabindex')).toBe(false);
+        expect(btn.hasAttribute('aria-hidden')).toBe(false);
+    });
+});
