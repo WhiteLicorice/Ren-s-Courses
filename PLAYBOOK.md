@@ -25,18 +25,20 @@ Most entries below end with the same check. It is written once here.
 
 ## Gate Baselines
 
-Measured 2026-11-11 on `master` after the B-004, B-005, B-006, B-008, and B-012 merges, with the local generator head `400b90b`. The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build. B-001 changes no route, PDF, or feed input.
+Updated 2026-12-11 on `staging` after the B-022, B-023, B-031, B-032, and B-049 to B-054 waves. The Playwright desktop baseline remains from 2026-11-11 on `master` (`npm run test:e2e` now also runs `mobile-chromium`). The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build.
 
 | Gate | Result |
 |---|---|
-| .NET, Release | 272 passed, 0 failed |
-| Jest | 12 suites, 223 passed, 0 failed |
-| Python | 41 passed, 0 failed |
+| .NET, Release | 399 tests (393 passed, 6 skipped without depot, 0 failed) |
+| Jest | 16 suites, 303 passed, 0 failed |
+| Python (`.github/utils`) | 90 passed, 0 failed |
+| Task board (`tasks/test_validate_board.py`) | 11 passed, 0 failed |
+| Conflict markers | 0 markers |
 | Playwright, Chromium and Firefox | 352 of 352 passed |
 | Edge offline, `edge-cases.spec.js` | 26 passed, 0 failed |
 | Production build | `PDF gen: 62 docs, 0 gen, 61 cached, 1 external, 0 fallback, 0 unavailable`, exit 0. 47 routes, 61 PDF files, 33 feed items. Earlier rows counted PDFs only. This row quotes the generator's own summary line. |
 
-The .NET row is 272 after FAQ term-end coverage landed on 2026-11-16. The Python row is 41 after PHT midnight and case-insensitive release coverage landed on the same date. The other rows keep their original measurement dates.
+The six skipped .NET tests are `MaterialDepotFact` checks that run when `Content/Materials` is checked out. The remaining browser and production rows keep their original measurement dates.
 
 The Playwright row is the full local release gate. When a worker-contention timeout appears, re-run that spec alone before calling it a regression. Test Harness Traps records the pattern.
 
@@ -207,7 +209,7 @@ Confirmed 2026-07-14 through 2026-08-06:
 - **Course metadata frontmatter, umbrella toggle, and Moodle overview UX (B-050).** Optional course catalog files live under `Content/Courses/*.md` (provisioned from `RensMaterialDepot/Courses/`). `Services/CourseMetadataProvider.cs` parses them with `YamlDotNet`, returns empty data safely when `Content/Courses/` is absent, and resolves exact component keys before falling back to the bare base course key. `CourseFilter` renders clean uppercase umbrella chips (`CMSC 124`, `CMSC 131`, with no `(All)` suffix) ahead of component chips (`CMSC 124 · LEC`, `CMSC 124 · LAB`), `PostsList.razor` emits both effective keys and bare base tags on `data-course-tags` plus a compact `data-course-summary` strip, and `Materials.razor` renders a Moodle-style `data-course-overview` card with an inline component switcher on dedicated course routes.
 - **Umbrella RSS feeds and Material Mailer GUID idempotency (B-051).** `.github/utils/generate_feed.py` keeps `<guid>` strictly `https://renscourses.netlify.app/articles/{slug}` (never incorporating `type:`) and emits both umbrella base-course feeds (`feed-cmsc-124.xml`, `feed-cmsc-131.xml`) and component feeds (`feed-cmsc-124-lec.xml`, `feed-cmsc-124-lab.xml`, `feed-cmsc-131-lab.xml`) from active items only. `CONTENT_DIR` stays `Content/Materials`, so `Content/Courses/*.md` never enters RSS output.
 - Tests use dedicated fixture tags, `fixture-course-a` and `fixture-course-b` active and `fixture-course-c` inactive, set in `TestEnvironment`. Never anchor a test to a real course tag.
-- Empty states exist and are tested. `Blog.razor` shows "No materials available." and `Projects.razor` shows "No projects available.", mirroring the Bookings text that already existed.
+- Empty states exist and are tested. `Blog.razor` shows "No materials available.", `Projects.razor` shows "No projects available.", and `Bookings.razor` shows "No booking calendars are open right now."
 - **An absent content `media` folder does not fail the build.** A production build with `Content/Projects/media` deleted and both content favicon copies removed finished with exit 0 on 2026-11-11 at `c13f018`. The log copies `Content/Materials/media` and does not mention `Content/Projects/media`. Do not add a placeholder or `.gitkeep` to keep an empty `media` folder in Git.
 
 ## Interactive Diagrams

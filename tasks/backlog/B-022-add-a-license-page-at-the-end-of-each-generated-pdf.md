@@ -31,7 +31,7 @@ The text is a copy inside RensMarkdownTemplates. The generator must not read a f
 
 ## Points the owner confirmed (2026-12-11)
 
-- **Sections:** Include only the sections of `LICENSE.md` relevant to course materials (sections 1, 2, 5, and 6; omit website source-code sections 3 and 4).
+- **Sections:** Include only the sections of `LICENSE.md` relevant to course materials (sections 1, 2, 5, and 6, omitting website source-code sections 3 and 4).
 - **Toggle:** Default to **always on** (exams and duplex handouts use handrolled LaTeX rather than this renderer), and provide an opt-out frontmatter flag (for example `pdf.variables.omitLicense: true`, which `PdfGeneratorService.cs:506-515` already forwards to Pandoc as `-Mpdf.variables.omitLicense=true`).
 
 ## Acceptance criteria

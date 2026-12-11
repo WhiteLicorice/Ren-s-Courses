@@ -84,7 +84,7 @@ artifacts/      Toolchain and PDF caches. Not tracked.
 * [x] Calendar: upcoming events, deadlines, and holidays in one view
 * [x] Calendar holidays: Philippine holidays from the [Nager.Date API](https://date.nager.at/), with a calculated fallback if the API is down
 * [x] Calendar custom events: instructors define arbitrary events through markdown frontmatter
-* [x] Theming: light and dark toggle that persists across sessions, synced with Prism.js for code blocks
+* [x] Theming: 17-theme switcher that persists across sessions, synced with Prism.js code blocks and interactive diagrams
 * [x] FAQs: per-course FAQ pages with accordion layout, hash deep-linking, and a course-tag filter
 * [x] Project showcase: student projects organized by school year and course, with tag filtering
 * [x] RSS feeds: per-course RSS 2.0 feeds generated at build time by a Python sidecar script
@@ -323,7 +323,7 @@ Google Apps Script imposes a 6-minute execution limit, a 100 KB per-key cache ce
 
 **Rendering.** A wide gradebook splits into groups of 4 columns, each with its own repeated header row. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
 
-**Frontend.** The interface syncs light and dark themes with `localStorage` and the system preference, provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
+**Frontend.** The interface syncs with the 17-theme switcher via `localStorage` and the system preference, provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
 
 ## Material Mailer
 

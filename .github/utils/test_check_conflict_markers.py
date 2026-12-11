@@ -72,6 +72,33 @@ class CheckConflictMarkersTests(unittest.TestCase):
             self.assertIn("TESTING.md:4:", result.stdout)
             self.assertIn("TESTING.md:6:", result.stdout)
 
+    def test_crlf_conflict_markers_are_caught_without_setext_false_positive(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _init_repo(repo)
+            marker_start = "<" * 7 + " HEAD"
+            marker_mid = "=" * 7
+            marker_end = ">" * 7 + " feature"
+            (repo / "SETEXT.md").write_bytes(b"Long Heading Title\r\n==================\r\n\r\nText.\r\n")
+            _run_git(repo, "add", "SETEXT.md")
+            _run_git(repo, "commit", "-m", "crlf setext heading")
+
+            clean_result = _run_checker(repo)
+            self.assertEqual(clean_result.returncode, 0, clean_result.stdout + clean_result.stderr)
+
+            (repo / "CRLF.md").write_bytes(
+                f"line 1\r\n{marker_start}\r\nours\r\n{marker_mid}\r\ntheirs\r\n{marker_end}\r\n".encode("utf-8")
+            )
+            _run_git(repo, "add", "CRLF.md")
+            _run_git(repo, "commit", "-m", "plant crlf markers")
+
+            fail_result = _run_checker(repo)
+            self.assertNotEqual(fail_result.returncode, 0)
+            self.assertIn("CRLF.md:2:", fail_result.stdout)
+            self.assertIn("CRLF.md:4:", fail_result.stdout)
+            self.assertIn("CRLF.md:6:", fail_result.stdout)
+            self.assertNotIn("SETEXT.md", fail_result.stdout)
+
     def test_untracked_and_ignored_files_are_skipped(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

@@ -1,6 +1,6 @@
-"""Tests for .claude/tasks/validate_board.py.
+"""Tests for tasks/validate_board.py.
 
-Run: python -B -m unittest discover -s .claude/tasks -p "test_*.py" -v
+Run: python -B -m unittest discover -s tasks -p "test_*.py" -v
 """
 
 import subprocess
@@ -102,6 +102,23 @@ class ValidateBoardTest(unittest.TestCase):
             result = run_validator(str(root))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unknown dependency B-007", result.stderr)
+
+    def test_a_self_dependency_is_rejected(self):
+        rows = ["| B-001 | [Example](backlog/B-001-example.md) | TODO | B-001 |\n"]
+        files = {"backlog/B-001-example.md": task("B-001", "Example", "TODO", "B-001")}
+        with TemporaryBoard(rows, files) as root:
+            result = run_validator(str(root))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("cannot depend on itself", result.stderr)
+
+    def test_a_directory_matching_task_filename_is_ignored(self):
+        rows = ["| B-001 | [Example](backlog/B-001-example.md) | DONE | — |\n"]
+        files = {"backlog/B-001-example.md": task("B-001", "Example")}
+        with TemporaryBoard(rows, files) as root:
+            (root / "tasks" / "backlog" / "B-002-folder.md").mkdir()
+            result = run_validator(str(root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Task board valid: 1 records.", result.stdout)
 
     def test_a_status_outside_the_legend_is_rejected(self):
         rows = ["| B-001 | [Example](backlog/B-001-example.md) | FINISHED | — |\n"]

@@ -27,7 +27,7 @@ env:
   # TODO: Configure these at the start of every academic year.
   TERM_START: "2026-08-01"
   TERM_END: "2026-12-31"
-  # Set to "true" to bypass term window and active-course filtering — all non-draft content visible.
+  # Set to "true" to bypass term window and active-course filtering so all non-draft content is visible.
   SHOWCASE_MODE: "false"
   # Comma-separated courses offered this term. Course-scoped content (bookings,
   # articles, calendar entries, FAQs) is hidden when no tag matches.
@@ -48,13 +48,14 @@ jobs:
       build: ${{ steps.gate.outputs.build }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout material depot
         if: github.event_name != 'push' && github.event.inputs.mode != 'force'
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: WhiteLicorice/RensMaterialDepot
           ssh-key: ${{ secrets.MATERIAL_DEPOT_DEPLOY_KEY }}
@@ -84,7 +85,7 @@ jobs:
 
       - name: Setup Python
         if: github.event_name != 'push' && github.event.inputs.mode != 'force'
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -121,16 +122,17 @@ jobs:
     steps:
       # OPTIMIZATION: Shallow fetch (fetch-depth: 1) speeds up checkout
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
           submodules: recursive
+          persist-credentials: false
 
       # The course materials live in the private depot. Clone it into Content
       # before any step reads it. A depot push reaches the site on the next
       # hourly fastcron dispatch, not at once.
       - name: Checkout material depot
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: WhiteLicorice/RensMaterialDepot
           ssh-key: ${{ secrets.MATERIAL_DEPOT_DEPLOY_KEY }}
@@ -152,12 +154,12 @@ jobs:
       - name: Freeze Build Time
         run: |
           FROZEN_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          echo "STATIC_GEN_TIME=$FROZEN_TIME" >> $GITHUB_ENV
+          echo "STATIC_GEN_TIME=$FROZEN_TIME" >> "$GITHUB_ENV"
           echo "Time frozen at: $FROZEN_TIME"
 
       # --- SETUP NODE ---
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '26.1.0'
           cache: 'npm'
@@ -166,7 +168,7 @@ jobs:
             Dependencies/RensMarkdownTemplates/package-lock.json
 
       - name: Restore PDF toolchain cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             artifacts/pdf-toolchain
@@ -175,7 +177,7 @@ jobs:
           key: ${{ runner.os }}-pdf-toolchain-${{ hashFiles('Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Models/ToolchainManifest.cs', 'Dependencies/RensMarkdownTemplates/package-lock.json') }}
 
       - name: Restore generated material PDF cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             artifacts/material-pdfs/state
@@ -195,7 +197,7 @@ jobs:
 
       # --- SETUP DOTNET ---
       - name: Setup .NET 9 SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: 9.0.x
           cache: true
@@ -211,7 +213,7 @@ jobs:
       # SIDECAR SETUP: PYTHON
       # =================================================================
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -281,8 +283,9 @@ jobs:
           dotnet run --no-build --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release -- --finalize-offline
 
       - name: Push to 'netlify-pages' branch
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
+          token: ${{ github.token }}
           branch: netlify-pages
           folder: ${{ env.WEBAPP_PATH }}output
           clean: true
@@ -343,8 +346,9 @@ jobs:
           dotnet run --no-build --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release -- --finalize-offline
 
       - name: Push to 'gh-pages' branch
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
+          token: ${{ github.token }}
           branch: gh-pages
           folder: ${{ env.WEBAPP_PATH }}output
           single-commit: true
