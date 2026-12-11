@@ -75,12 +75,12 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_CommaSeparated_TrimsAndSplits()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("  cmsc-124 , cmsc-131 ,cmsc-141  ");
+        var result = BuildTimeProvider.ParseActiveCourses("  fixture-course-a , fixture-course-b ,fixture-course-c  ");
 
         Assert.Equal(3, result.Count);
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("cmsc-131", result);
-        Assert.Contains("cmsc-141", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("fixture-course-b", result);
+        Assert.Contains("fixture-course-c", result);
     }
 
     // ----------------------------------------------------------------
@@ -89,11 +89,11 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_EmptyEntries_Dropped()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("cmsc-124,,cmsc-131,");
+        var result = BuildTimeProvider.ParseActiveCourses("fixture-course-a,,fixture-course-b,");
 
         Assert.Equal(2, result.Count);
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("cmsc-131", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("fixture-course-b", result);
     }
 
     // ----------------------------------------------------------------
@@ -102,9 +102,9 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_Matching_IsCaseInsensitive()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("CMSC-124");
+        var result = BuildTimeProvider.ParseActiveCourses("FIXTURE-COURSE-A");
 
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("CMSC-124", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("FIXTURE-COURSE-A", result);
     }
 }

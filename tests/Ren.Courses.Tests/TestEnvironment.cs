@@ -16,6 +16,7 @@ public class TestEnvironmentFixture : IDisposable
         // Active courses. Dedicated fixture tags — never prod material tags.
         // Inactive-course behavior is covered by tests using "fixture-course-c".
         Environment.SetEnvironmentVariable("ACTIVE_COURSES", "fixture-course-a,fixture-course-b");
+        Environment.SetEnvironmentVariable("SHOWCASE_MODE", "false");
     }
 
     public void Dispose() { }

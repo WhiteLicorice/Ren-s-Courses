@@ -40,7 +40,7 @@ public class WebsiteKeysTests
                 ("_disabled/post-1", "<p>body</p>"),
                 ("_disabled/post-2", "<p>body</p>"),
                 ("projects", "<p>listing</p>"),
-                ("projects/tag-cmsc-131", "<p>tag</p>"),
+                ("projects/tag-fixture-course-b", "<p>tag</p>"),
             ]);
 
         WebsiteKeys.RemovePostPages(svc, contentService);
@@ -49,7 +49,7 @@ public class WebsiteKeysTests
         Assert.DoesNotContain("_disabled/post-1", remaining);
         Assert.DoesNotContain("_disabled/post-2", remaining);
         Assert.Contains("projects", remaining);
-        Assert.Contains("projects/tag-cmsc-131", remaining);
+        Assert.Contains("projects/tag-fixture-course-b", remaining);
     }
 
     // ----------------------------------------------------------------
@@ -131,6 +131,7 @@ public class WebsiteKeysTests
             MakePost("inactive-post", "fixture-course-c"),
         });
 
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
         try
         {
@@ -138,7 +139,7 @@ public class WebsiteKeysTests
         }
         finally
         {
-            BuildTimeProvider.IsShowcaseMode = false;
+            BuildTimeProvider.IsShowcaseMode = previous;
         }
 
         var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
@@ -200,7 +201,7 @@ public class WebsiteKeysTests
             pageUrl: "articles",
             pages: [
                 ("materials", "<p>listing</p>"),
-                ("projects/cmsc-124", "<p>projects</p>"),
+                ("projects/fixture-course-a", "<p>projects</p>"),
                 ("articles/active-post", "<p>active</p>"),
             ]);
         SetPosts(contentService, new List<Post<CourseFrontMatter>>

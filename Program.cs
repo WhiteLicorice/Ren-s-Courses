@@ -312,11 +312,14 @@ internal static class ProductionOutput
             throw new InvalidOperationException($"Refusing unknown output folder: '{folderName}'");
 
         var fullContentRoot = Path.GetFullPath(contentRootPath);
+        var contentRootRoot = Path.GetPathRoot(fullContentRoot);
+        if (!string.Equals(fullContentRoot, contentRootRoot, StringComparison.OrdinalIgnoreCase))
+            fullContentRoot = Path.TrimEndingDirectorySeparator(fullContentRoot);
         var outputPath = Path.GetFullPath(Path.Combine(fullContentRoot, folderName));
         var pathRoot = Path.GetPathRoot(outputPath);
         var parentPath = Directory.GetParent(outputPath)?.FullName;
 
-        if (string.Equals(fullContentRoot, Path.GetPathRoot(fullContentRoot), StringComparison.OrdinalIgnoreCase)
+        if (string.Equals(fullContentRoot, contentRootRoot, StringComparison.OrdinalIgnoreCase)
             || string.Equals(Path.GetFileName(fullContentRoot), folderName, StringComparison.OrdinalIgnoreCase)
             || string.IsNullOrWhiteSpace(parentPath)
             || string.Equals(outputPath, pathRoot, StringComparison.OrdinalIgnoreCase)

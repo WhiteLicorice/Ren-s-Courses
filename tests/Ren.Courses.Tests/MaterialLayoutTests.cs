@@ -9,9 +9,9 @@ namespace Ren.Courses.Tests;
 public class MaterialLayoutTests
 {
     [Theory]
-    [InlineData("cmsc-124-lab0", "cmsc-124-lab0")]
-    [InlineData("cmsc-124/lab0/cmsc-124-lab0", "cmsc-124-lab0")]
-    [InlineData("cmsc-124/lab0", "lab0")]
+    [InlineData("fixture-course-a-lab0", "fixture-course-a-lab0")]
+    [InlineData("fixture-course-a/lab0/fixture-course-a-lab0", "fixture-course-a-lab0")]
+    [InlineData("fixture-course-a/lab0", "lab0")]
     public void ParsedUrlSlug_ReturnsTheLastSegment(string url, string expected)
     {
         Assert.Equal(expected, MaterialLayout.ParsedUrlSlug(url));
@@ -21,18 +21,18 @@ public class MaterialLayoutTests
     public void Normalize_RewritesANestedPostUrlAndItsPage()
     {
         var (service, contentService) = CreateServices();
-        contentService.Posts.Add(MakePost("cmsc-124/lab0/cmsc-124-lab0"));
-        service.Options.PagesToGenerate.Add(Page("articles/cmsc-124/lab0/cmsc-124-lab0"));
+        contentService.Posts.Add(MakePost("fixture-course-a/lab0/fixture-course-a-lab0"));
+        service.Options.PagesToGenerate.Add(Page("articles/fixture-course-a/lab0/fixture-course-a-lab0"));
         service.Options.PagesToGenerate.Add(Page("materials"));
         using var temp = new TempDir();
 
         MaterialLayout.Normalize(service, contentService, temp.Path);
 
-        Assert.Equal("cmsc-124-lab0", Assert.Single(contentService.Posts).Url);
+        Assert.Equal("fixture-course-a-lab0", Assert.Single(contentService.Posts).Url);
         var article = Assert.Single(service.Options.PagesToGenerate,
             page => page.Url.StartsWith("articles/", StringComparison.Ordinal));
-        Assert.Equal("articles/cmsc-124-lab0", article.Url);
-        Assert.Equal(Path.Combine("articles", "cmsc-124-lab0.html"), article.OutputFile);
+        Assert.Equal("articles/fixture-course-a-lab0", article.Url);
+        Assert.Equal(Path.Combine("articles", "fixture-course-a-lab0.html"), article.OutputFile);
         Assert.Contains(service.Options.PagesToGenerate, page => page.Url == "materials");
     }
 
@@ -41,24 +41,24 @@ public class MaterialLayoutTests
     {
         using var temp = new TempDir();
         var materials = Path.Combine(temp.Path, "Materials");
-        var media = Path.Combine(materials, "cmsc-124", "lab0", "media");
+        var media = Path.Combine(materials, "fixture-course-a", "lab0", "media");
         Directory.CreateDirectory(media);
         var image = Path.Combine(media, "figure-1.png");
         File.WriteAllBytes(image, [0x89, 0x50, 0x4E, 0x47]);
 
         var (service, contentService) = CreateServices();
-        var post = MakePost("cmsc-124/lab0/cmsc-124-lab0");
+        var post = MakePost("fixture-course-a/lab0/fixture-course-a-lab0");
         post.HtmlContent = $"<p><img src=\"{image.Replace('\\', '/')}\" alt=\"figure\"></p>";
         contentService.Posts.Add(post);
-        service.Options.PagesToGenerate.Add(Page("articles/cmsc-124/lab0/cmsc-124-lab0"));
+        service.Options.PagesToGenerate.Add(Page("articles/fixture-course-a/lab0/fixture-course-a-lab0"));
         service.Options.ContentToCopyToOutput.Add(new ContentToCopy(media, media));
 
         MaterialLayout.Normalize(service, contentService, materials);
 
         var copy = Assert.Single(service.Options.ContentToCopyToOutput);
-        Assert.Equal("Content/Materials/cmsc-124/lab0/media", copy.TargetPath);
+        Assert.Equal("Content/Materials/fixture-course-a/lab0/media", copy.TargetPath);
         Assert.Contains(
-            "src=\"Content/Materials/cmsc-124/lab0/media/figure-1.png\"",
+            "src=\"Content/Materials/fixture-course-a/lab0/media/figure-1.png\"",
             post.HtmlContent);
     }
 
@@ -66,15 +66,15 @@ public class MaterialLayoutTests
     public void Normalize_LeavesAFlatMaterialAndItsPageAlone()
     {
         var (service, contentService) = CreateServices();
-        var post = MakePost("cmsc-124-lab0");
+        var post = MakePost("fixture-course-a-lab0");
         contentService.Posts.Add(post);
-        var page = Page("articles/cmsc-124-lab0");
+        var page = Page("articles/fixture-course-a-lab0");
         service.Options.PagesToGenerate.Add(page);
         using var temp = new TempDir();
 
         MaterialLayout.Normalize(service, contentService, temp.Path);
 
-        Assert.Equal("cmsc-124-lab0", post.Url);
+        Assert.Equal("fixture-course-a-lab0", post.Url);
         Assert.Same(page, Assert.Single(service.Options.PagesToGenerate));
         Assert.Empty(service.Options.ContentToCopyToOutput);
     }
@@ -83,8 +83,8 @@ public class MaterialLayoutTests
     public void ValidateUniqueSlugs_NamesBothPaths()
     {
         using var temp = new TempDir();
-        var first = Path.Combine(temp.Path, "cmsc-124", "lab0", "lesson.md");
-        var second = Path.Combine(temp.Path, "cmsc-124", "lab1", "lesson.md");
+        var first = Path.Combine(temp.Path, "fixture-course-a", "lab0", "lesson.md");
+        var second = Path.Combine(temp.Path, "fixture-course-a", "lab1", "lesson.md");
         Directory.CreateDirectory(Path.GetDirectoryName(first)!);
         Directory.CreateDirectory(Path.GetDirectoryName(second)!);
         File.WriteAllText(first, "---\ntitle: First\n---\n");

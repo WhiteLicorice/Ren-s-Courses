@@ -15,7 +15,7 @@ public class BookingContentProviderTests
     public void GetVisiblePosts_InactiveCourseTag_Excluded()
     {
         var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
+        var booking = MakeBooking("fixture-course-c", "Fixture Course C Lab");
 
         var result = provider.GetVisiblePosts(new[] { booking });
 
@@ -29,7 +29,7 @@ public class BookingContentProviderTests
     public void GetVisiblePosts_ActiveCourseTag_Included()
     {
         var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-a", "CMSC 124 Lab");
+        var booking = MakeBooking("fixture-course-a", "Fixture Course A Lab");
 
         var result = provider.GetVisiblePosts(new[] { booking });
 
@@ -61,7 +61,7 @@ public class BookingContentProviderTests
         try
         {
             var provider = CreateEmptyProvider();
-            var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
+            var booking = MakeBooking("fixture-course-c", "Fixture Course C Lab");
 
             var result = provider.GetVisiblePosts(new[] { booking });
 

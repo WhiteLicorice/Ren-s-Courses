@@ -25,8 +25,8 @@ public class CalendarEventProvider
 
     public List<CalendarEvent> GetAllEvents()
     {
-        DateTime holidayStart = BuildTimeProvider.TermStart;
-        DateTime holidayEnd = BuildTimeProvider.TermEnd;
+        DateTime holidayStart = BuildTimeProvider.LocalTermStart;
+        DateTime holidayEnd = BuildTimeProvider.LocalTermEnd;
 
         if (BuildTimeProvider.IsShowcaseMode)
         {

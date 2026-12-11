@@ -16,6 +16,17 @@ public class ProgramTests
     }
 
     [Fact]
+    public void ResolveProductionOutputPath_accepts_content_root_with_trailing_separator()
+    {
+        using var fixture = new OutputFixture();
+        var rootWithTrailingSeparator = fixture.Root + Path.DirectorySeparatorChar;
+
+        var outputPath = ResolveProductionOutputPath(rootWithTrailingSeparator);
+
+        Assert.Equal(Path.Combine(fixture.Root, "output"), outputPath);
+    }
+
+    [Fact]
     public void ResolveProductionOutputPath_rejects_drive_and_output_roots()
     {
         var driveRoot = Path.GetPathRoot(Environment.CurrentDirectory)!;

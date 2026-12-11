@@ -284,7 +284,7 @@ public class CalendarEventProviderTests
             {
                 Title = "Tagged Post",
                 Published = TestDate1,
-                Tags = ["Homework", "cmsc-131"],
+                Tags = ["Homework", "fixture-course-b"],
                 Deadline = null
             },
             Url = "tagged-post",
@@ -295,7 +295,7 @@ public class CalendarEventProviderTests
 
         var release = Assert.Single(results);
         Assert.Contains("tag-homework", release.CssClass);
-        Assert.Contains("tag-cmsc-131", release.CssClass);
+        Assert.Contains("tag-fixture-course-b", release.CssClass);
         Assert.DoesNotContain("tag-Homework", release.CssClass);
     }
 
@@ -411,11 +411,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 141 Midterms",
+                    Title = "Fixture Course C Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-c"]
                 },
-                Url = "cmsc-141-midterms",
+                Url = "fixture-course-c-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -437,11 +437,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 131 Midterms",
+                    Title = "Fixture Course A Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-a"]
                 },
-                Url = "cmsc-131-midterms",
+                Url = "fixture-course-a-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -449,7 +449,7 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.GetVisibleCustomEvents(customEvents, showcaseMode: false);
 
         var evt = Assert.Single(results);
-        Assert.Equal("CMSC 131 Midterms", evt.FrontMatter.Title);
+        Assert.Equal("Fixture Course A Midterms", evt.FrontMatter.Title);
     }
 
     // ----------------------------------------------------------------
@@ -491,11 +491,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 141 Midterms",
+                    Title = "Fixture Course C Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-c"]
                 },
-                Url = "cmsc-141-midterms",
+                Url = "fixture-course-c-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -503,7 +503,7 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.GetVisibleCustomEvents(customEvents, showcaseMode: true);
 
         var evt = Assert.Single(results);
-        Assert.Equal("CMSC 141 Midterms", evt.FrontMatter.Title);
+        Assert.Equal("Fixture Course C Midterms", evt.FrontMatter.Title);
     }
 
     // ----------------------------------------------------------------

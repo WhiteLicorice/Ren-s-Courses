@@ -6,16 +6,9 @@ namespace BlazorStaticMinimalBlog.Services;
 public class HolidaysProvider
 {
     private List<Holiday> _holidaysCache = new();
-    private readonly HttpClient? _httpClient;
     private const string TIMEZONE_STR = "PH";
 
     public HolidaysProvider() { }
-
-    // Internal for testing — allows injecting a mock HttpClient
-    internal HolidaysProvider(HttpClient? httpClient)
-    {
-        _httpClient = httpClient;
-    }
 
     // Internal for testing — allows seeding synthetic holidays directly without HTTP I/O
     internal HolidaysProvider(IEnumerable<Holiday> holidays)
@@ -29,7 +22,7 @@ public class HolidaysProvider
         var years = Enumerable.Range(startYear, 2).ToList();
         var fetchedHolidays = new List<Holiday>();
 
-        using var client = _httpClient ?? CreateDefaultClient();
+        using var client = CreateDefaultClient();
 
         foreach (var year in years)
         {
