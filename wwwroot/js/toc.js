@@ -76,6 +76,28 @@ window.generateTOC = () => {
         }
     };
 
+    // Ensure every heading has a unique ID before building desktop/mobile TOC lists.
+    // Collect existing IDs first so generated IDs (e.g. mainTitle) never collide with body headings.
+    const usedIds = new Set();
+    headers.forEach(header => {
+        if (header.id) usedIds.add(header.id);
+    });
+    headers.forEach((header, index) => {
+        if (!header.id) {
+            const baseId = (header.innerText || header.textContent || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '') || `section-${index}`;
+            let candidate = baseId;
+            let suffix = 2;
+            while (usedIds.has(candidate) || document.getElementById(candidate)) {
+                candidate = `${baseId}-${suffix++}`;
+            }
+            header.id = candidate;
+            usedIds.add(candidate);
+        }
+    });
+
     // Helper: Builds the UL/LI structure. The mobile list is touch-first: a phone
     // has no hover, so it shows the full heading and gives each entry a tap target.
     // The desktop sidebar keeps its compact, truncated density.
@@ -91,15 +113,7 @@ window.generateTOC = () => {
         //tocHeader.innerText = 'On this page';
         //ul.appendChild(tocHeader);
 
-        headers.forEach((header, index) => {
-            // Generate ID if missing (required for anchor links)
-            if (!header.id) {
-                header.id = header.innerText
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/(^-|-$)/g, '');
-                if (!header.id) header.id = `section-${index}`;
-            }
+        headers.forEach((header) => {
 
             const li = document.createElement('li');
             const a = document.createElement('a');
@@ -183,11 +197,15 @@ window.generateTOC = () => {
     // <base href="/"> resolves to the site root. Rewriting to a path-absolute href
     // keeps native fragment navigation on this page — and makes copy-link,
     // middle-click and open-in-new-tab point at the right article.
-    prose.querySelectorAll('a[href^="#"]').forEach(link => {
-        const fragment = link.getAttribute('href');
-        if (fragment.length <= 1) return; // bare '#'
-        link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
-    });
+    if (typeof window.rewriteProseAnchors === 'function') {
+        window.rewriteProseAnchors();
+    } else {
+        document.querySelectorAll('.prose a[href^="#"]').forEach(link => {
+            const fragment = link.getAttribute('href');
+            if (!fragment || fragment.length <= 1) return; // bare '#'
+            link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
+        });
+    }
 
     // Scroll to hash on load and on browser-driven hash changes (shared links, refresh, cross-page nav).
     // getElementById, not querySelector: heading ids come from Markdig and can contain

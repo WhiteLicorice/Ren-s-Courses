@@ -72,6 +72,8 @@ window.initCalendarNav = () => {
     let currentIndex = 0;
     const months = document.querySelectorAll('.month-view');
     const label = document.getElementById('month-label');
+    const prevBtn = document.querySelector('button[aria-label="Previous month"], button[onclick="changeMonth(-1)"]');
+    const nextBtn = document.querySelector('button[aria-label="Next month"], button[onclick="changeMonth(1)"]');
 
     // Exit if we are not on the calendar page or elements missing
     if (!label || months.length === 0) return;
@@ -85,6 +87,8 @@ window.initCalendarNav = () => {
                 m.classList.add('hidden');
             }
         });
+        if (prevBtn) prevBtn.disabled = currentIndex <= 0;
+        if (nextBtn) nextBtn.disabled = currentIndex >= months.length - 1;
     }
 
     // Initialize state based on the HTML rendered by Razor (find the visible one)
@@ -94,6 +98,7 @@ window.initCalendarNav = () => {
             label.innerText = m.dataset.label;
         }
     });
+    updateView();
 
     // Expose the change function to the global scope so HTML buttons can call it.
     // We attach it here because it relies on the 'currentIndex' closure above.
@@ -121,7 +126,14 @@ window.openEventPopoverFromData = (buttonEl) => {
 
     titleEl.textContent = buttonEl.dataset.dateLabel || '';
 
-    const overflowData = JSON.parse(buttonEl.dataset.overflow || '[]');
+    let overflowData;
+    try {
+        overflowData = JSON.parse(buttonEl.dataset.overflow || '[]');
+        if (!Array.isArray(overflowData)) overflowData = [];
+    } catch (error) {
+        console.error('Failed to parse calendar overflow data', error);
+        overflowData = [];
+    }
     eventsEl.textContent = '';
     overflowData.forEach(evt => {
         let el;
@@ -303,12 +315,45 @@ window.initCalendarExpansion = () => {
         }
     });
 
-    // Close on Escape key
+    const POPOVER_FOCUSABLE_SELECTOR = [
+        'a[href]',
+        'button:not([disabled])',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])'
+    ].join(', ');
+
+    // Close on Escape key and trap Tab focus inside the open popover
     document.addEventListener('keydown', function (e) {
+        const popover = document.getElementById('calendar-popover');
+        if (!popover || popover.classList.contains('hidden')) return;
+
         if (e.key === 'Escape') {
-            const popover = document.getElementById('calendar-popover');
-            if (!popover || popover.classList.contains('hidden')) return;
             window.closeEventPopover();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focusables = Array.from(popover.querySelectorAll(POPOVER_FOCUSABLE_SELECTOR))
+                .filter(el => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true');
+            if (focusables.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+
+            if (e.shiftKey) {
+                if (active === first || !popover.contains(active)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (active === last || !popover.contains(active)) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     });
 };

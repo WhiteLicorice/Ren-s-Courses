@@ -117,7 +117,18 @@
   // ── Link ────────────────────────────────────────────────────────────
   var linkParam = params.link;
   var defaultLink = "https://keepandroidopen.org" + (locale === "en" ? "" : "/" + locale + "/");
-  var linkUrl = linkParam === "none" ? null : (linkParam || defaultLink);
+  function resolveLinkUrl(rawUrl, fallbackUrl) {
+    if (rawUrl === "none") return null;
+    if (!rawUrl) return fallbackUrl;
+    try {
+      var parsed = new URL(rawUrl);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch (e) {}
+    return fallbackUrl;
+  }
+  var linkUrl = resolveLinkUrl(linkParam, defaultLink);
 
   // ── Close button ────────────────────────────────────────────────────
   var showClose = params.hidebutton !== "off";
@@ -269,6 +280,7 @@
   // Close button
   if (showClose) {
     var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
     closeBtn.className = "kao-banner-close";
     closeBtn.setAttribute("aria-label", "Close");
     closeBtn.textContent = "\u2715";
@@ -312,7 +324,8 @@
 
   function updateBanner() {
     var now = new Date().getTime();
-    var distance = countDownDate - now;
+    var rawDistance = countDownDate - now;
+    var distance = Math.max(0, rawDistance);
 
     var days = Math.floor(distance / (1000 * 60 * 60 * 24));
     var hours = Math.floor(
@@ -341,7 +354,7 @@
 
     countdownSpan.textContent = remaining.join("");
 
-    if (distance < 0) {
+    if (rawDistance <= 0) {
       clearInterval(timer);
     }
   }
