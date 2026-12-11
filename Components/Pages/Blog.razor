@@ -295,7 +295,7 @@
 
         _visiblePosts = CourseContentProvider.GetVisiblePosts(blazorStaticContentService.Posts)
             .ToList();
-        // Chips derive from visible posts only; umbrella base courses precede their component chips.
+        // Chips derive from visible posts only. Umbrella base courses precede their component chips.
         var effectiveTags = _visiblePosts
             .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
             .Distinct(StringComparer.OrdinalIgnoreCase);

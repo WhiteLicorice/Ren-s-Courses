@@ -147,7 +147,7 @@ public class FaqsPageTests
 
         var cut = ctx.Render<MainLayout>();
 
-        // Single <header> landmark (from NavMenu); #header banner mount is a non-landmark <div>
+        // Single <header> landmark (from NavMenu), while #header banner mount is a non-landmark <div>
         Assert.Single(cut.FindAll("header"));
         var bannerMount = cut.Find("#header");
         Assert.Equal("DIV", bannerMount.TagName);
@@ -169,6 +169,36 @@ public class FaqsPageTests
 
         // Deterministic copyright year from BuildTimeProvider.LocalNow.Year (fixture frozen at 2026)
         Assert.Contains($"© {BuildTimeProvider.LocalNow.Year}", footer.TextContent);
+    }
+
+    [Fact]
+    public void NavMenu_EncodesHtmlCharactersInMenuItemNames()
+    {
+        using var ctx = new BunitContext();
+        var menuService = (MenuConfigService)
+            RuntimeHelpers.GetUninitializedObject(typeof(MenuConfigService));
+
+        var itemsField = typeof(MenuConfigService)
+            .GetField("<Items>k__BackingField",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+
+        itemsField!.SetValue(menuService, new List<MenuItem>
+        {
+            new("Home <b>Bold</b>", "", null, "_self"),
+            new("Two", "two", null, "_self"),
+            new("Three", "three", null, "_self"),
+            new("More <img src=x>", "more", null, "_self"),
+        });
+
+        ctx.Services.AddSingleton(menuService);
+
+        var cut = ctx.Render<NavMenu>();
+
+        // Neither desktop bar, desktop dropdown, nor mobile menu renders raw HTML from item names
+        Assert.Empty(cut.FindAll("b"));
+        Assert.Empty(cut.FindAll("img"));
+        Assert.Contains("Home &lt;b&gt;Bold&lt;/b&gt;", cut.Markup);
+        Assert.Contains("More &lt;img src=x&gt;", cut.Markup);
     }
 
     // ----------------------------------------------------------------

@@ -52,7 +52,7 @@ public class BuildTimeProviderTests
     }
 
     // ================================================================
-    // ParseActiveCourses (direct unit tests — no static-ctor re-run)
+    // ParseActiveCourses (direct unit tests, no static-ctor re-run)
     // ================================================================
 
     // ----------------------------------------------------------------

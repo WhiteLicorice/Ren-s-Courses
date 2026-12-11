@@ -614,7 +614,7 @@ public class BlogPageTests
     {
         // The static output ships no Blazor runtime (App.razor loads plain <script src>
         // tags only, and no @rendermode is applied), so JS init belongs to site.js on
-        // DOMContentLoaded. Any interop call from a page component is dead code; bUnit's
+        // DOMContentLoaded. Any interop call from a page component is dead code, and bUnit's
         // strict JSInterop mode is what proves none is issued.
         using var ctx = new BunitContext();
         var post = new Post<CourseFrontMatter>
@@ -737,7 +737,7 @@ public class BlogPageTests
             Assert.Contains("// syntax-basics", rows[0].TextContent);
             Assert.Contains("tabular-nums", rows[0].QuerySelector("time")!.ClassName);
 
-            // PdfUrl renders link; HasPdf=true renders badge; HasPdf=false suppresses manifest PDF
+            // PdfUrl renders a link, HasPdf=true renders a badge, and HasPdf=false suppresses the manifest PDF
             var lecturePdf = rows[0].QuerySelector("a[data-material-pdf]");
             Assert.NotNull(lecturePdf);
             Assert.Equal("https://example.com/fixture-a-lec1.pdf", lecturePdf.GetAttribute("href"));

@@ -474,13 +474,13 @@ public class WebsiteKeysTests
             BindingFlags.Instance | BindingFlags.NonPublic)!;
         pagesField.SetValue(options, list);
 
-        // Link Options to svc — try find the backing field or property
+        // Link Options to svc by finding the backing field or property
         var svcOptionsField = svcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
             .FirstOrDefault(f => f.Name.Contains("Options") && f.FieldType == optionsType)
             ?? (FieldInfo?)svcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
                 .FirstOrDefault(f => f.FieldType == optionsType);
 
-        // Try setting via field; if not found, use the Options property directly
+        // Try setting via field. If not found, use the Options property directly
         // (BlazorStaticService might auto-create Options when accessed)
         if (svcOptionsField != null)
         {

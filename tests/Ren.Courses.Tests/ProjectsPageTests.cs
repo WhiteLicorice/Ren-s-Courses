@@ -53,7 +53,7 @@ public class ProjectsPageTests
         // Live region attribute on count
         Assert.Equal("polite", cut.Find("[data-showcase-count]").GetAttribute("aria-live"));
 
-        // Two-axis filter chips exist (All Years + 2 years; All Courses + 2 courses)
+        // Two-axis filter chips exist (All Years + 2 years, All Courses + 2 courses)
         var yearChips = cut.FindAll("[data-showcase-year]");
         Assert.Equal(3, yearChips.Count);
         Assert.Equal("all", yearChips[0].GetAttribute("data-showcase-year"));

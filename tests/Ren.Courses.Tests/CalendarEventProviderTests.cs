@@ -453,7 +453,7 @@ public class CalendarEventProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 13. Untagged custom event is not course-scoped — always kept
+    // 13. Untagged custom event is not course-scoped (always kept)
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisibleCustomEvents_Untagged_Kept()

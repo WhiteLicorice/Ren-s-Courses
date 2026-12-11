@@ -10,7 +10,7 @@ public class HolidaysProvider
 
     public HolidaysProvider() { }
 
-    // Internal for testing — allows seeding synthetic holidays directly without HTTP I/O
+    // Internal for testing: allows seeding synthetic holidays directly without HTTP I/O
     internal HolidaysProvider(IEnumerable<Holiday> holidays)
     {
         _holidaysCache = holidays.ToList();
@@ -90,7 +90,7 @@ public class HolidaysProvider
             .ThenBy(h => h.Name, StringComparer.Ordinal);
     }
 
-    // Internal for testing — direct access to fallback logic
+    // Internal for testing: direct access to fallback logic
     internal List<Holiday> CalculateFallbackHolidays(int year)
     {
         var holidays = new List<Holiday>();

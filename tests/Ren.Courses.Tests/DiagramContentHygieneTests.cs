@@ -250,7 +250,7 @@ public class DiagramContentHygieneTests
         Assert.Contains("narrowDirection: TB", post.RawMarkdown, StringComparison.Ordinal);
         var parsed = Assert.Single(post.FrontMatter.Diagrams);
         Assert.Equal("TB", parsed.NarrowDirection);
-        // The canonical source survives untouched; PDF generation reads this.
+        // The canonical source survives untouched because PDF generation reads this.
         Assert.Equal(diagram.Steps[0].Mermaid, parsed.Steps[0].Mermaid);
         Assert.StartsWith("flowchart LR", parsed.Steps[0].Mermaid, StringComparison.Ordinal);
     }

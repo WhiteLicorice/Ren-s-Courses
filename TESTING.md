@@ -2,7 +2,7 @@
 
 This file is the runbook for every gate in this repository. Read it before you run a suite. Each section gives the command to run, the count you should expect, and the false alarms that a full parallel run produces under load.
 
-The project has five gates, plus the Windows Edge offline check. Four of them run in GitHub CI (JS, .NET, Python, and conflict markers, along with the task-board validator in the verify workflow). The Playwright suites do not, so you must run them yourself before you ship or present.
+The project has six gates, plus the Windows Edge offline check. Five of them run in GitHub CI (four in `build-and-publish.yml`: JS, .NET, Python, and conflict markers, and all five including the task-board validator in `ci-verify.yml`). The Playwright suites do not, so you must run them yourself before you ship or present.
 
 ## Prerequisites
 
@@ -20,14 +20,14 @@ The public repository does not track the course materials. The workflow clones t
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
 | JS | `npm test` | 18 suites, 393 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 472 tests (6 skipped without depot) | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 473 tests (6 skipped without depot) | Yes |
 | Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 107 tests | Yes |
 | Task board | `python tasks/validate_board.py && python -m unittest tasks/test_validate_board.py` | 16 tests (60 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 359 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (393 tests), the .NET gate runs 472 tests (466 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 60 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (393 tests), the .NET gate runs 473 tests (467 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 60 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 

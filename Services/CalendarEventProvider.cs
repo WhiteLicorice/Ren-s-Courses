@@ -53,7 +53,7 @@ public class CalendarEventProvider
             || !(p.FrontMatter.Tags?.Any() ?? false)
             || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags, p.FrontMatter.Type));
 
-    // Extracted for testability — pure function with no DI dependencies
+    // Extracted for testability: pure function with no DI dependencies
     internal static List<CalendarEvent> BuildEvents(
         IEnumerable<Holiday> holidays,
         IEnumerable<Post<CalendarEventFrontmatter>> customEvents,

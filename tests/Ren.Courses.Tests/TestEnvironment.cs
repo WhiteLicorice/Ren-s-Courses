@@ -13,7 +13,7 @@ public class TestEnvironmentFixture : IDisposable
         // Term window as PH local dates
         Environment.SetEnvironmentVariable("TERM_START", "2026-01-15");
         Environment.SetEnvironmentVariable("TERM_END", "2026-05-31");
-        // Active courses. Dedicated fixture tags — never prod material tags.
+        // Active courses. Dedicated fixture tags, never prod material tags.
         // Inactive-course behavior is covered by tests using "fixture-course-c".
         Environment.SetEnvironmentVariable("ACTIVE_COURSES", "fixture-course-a,fixture-course-b");
         Environment.SetEnvironmentVariable("SHOWCASE_MODE", "false");

@@ -157,7 +157,7 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 8. GetAllTags with multiple tags per post — all tags included
+    // 8. GetAllTags with multiple tags per post (all tags included)
     // ----------------------------------------------------------------
     [Fact]
     public void GetAllTags_MultiTagPost_AllTagsIncluded()
@@ -185,7 +185,7 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 9. Showcase mode — includes post before term start
+    // 9. Showcase mode: includes post before term start
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesPostBeforeTerm()
@@ -208,7 +208,7 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 10. Showcase mode — includes future post
+    // 10. Showcase mode: includes future post
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesFuturePost()

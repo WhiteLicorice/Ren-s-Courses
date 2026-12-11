@@ -36,7 +36,7 @@ public static partial class CourseIdentity
     ///   <item><description><c>null</c> or whitespace returns <c>null</c>.</description></item>
     ///   <item><description><c>lecture</c> or <c>lec</c> (case-insensitive) returns <c>"lec"</c>.</description></item>
     ///   <item><description><c>laboratory</c> or <c>lab</c> (case-insensitive) returns <c>"lab"</c>.</description></item>
-    ///   <item><description>Any other value is lowercased, non-alphanumeric runs collapsed to <c>'-'</c>, and trimmed; empty returns <c>null</c>.</description></item>
+    ///   <item><description>Any other value is lowercased, non-alphanumeric runs collapsed to <c>'-'</c>, and trimmed. Empty input returns <c>null</c>.</description></item>
     /// </list>
     /// </summary>
     public static string? NormalizeTypeSlug(string? courseType)
