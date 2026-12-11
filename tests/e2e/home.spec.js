@@ -128,17 +128,24 @@ test.describe('Home Page (/)', () => {
 
     await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
 
-    // Every visible post must include the active tag.
+    // Every visible post must include the active tag, and non-matching posts must be hidden.
     const allPosts = await posts.all();
+    let visibleCount = 0;
+    let hiddenCount = 0;
     for (const post of allPosts) {
       const tags = await post.getAttribute('data-course-tags');
       const tagList = (tags || '').toLowerCase().split(/\s+/);
       const isVisible = await post.isVisible();
 
       if (isVisible) {
+        visibleCount += 1;
         expect(tagList).toContain(filteredTag.toLowerCase());
+      } else {
+        hiddenCount += 1;
       }
     }
+    expect(visibleCount).toBeGreaterThan(0);
+    expect(hiddenCount).toBeGreaterThan(0);
   });
 
   test('Collapse all / Expand all toggles Moodle-style course sections', async ({ page }) => {

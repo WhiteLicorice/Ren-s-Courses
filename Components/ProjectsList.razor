@@ -26,7 +26,7 @@
             data-showcase-year-section="@schoolYearLabel">
 
             <summary
-                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]">
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-offset-[-2px]">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -119,8 +119,8 @@
                             <div class="flex flex-wrap gap-2.5 pt-1">
                                 @if (hasDocs)
                                 {
-                                    <a href="@project.Docs" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent">
+                                    <a href="@project.Docs" target="_blank" rel="noopener noreferrer" aria-label="Documentation for @project.Title"
+                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0"
                                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -133,8 +133,8 @@
 
                                 @if (hasRepo)
                                 {
-                                    <a href="@project.Repository" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent">
+                                    <a href="@project.Repository" target="_blank" rel="noopener noreferrer" aria-label="Repository for @project.Title"
+                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0"
                                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
                                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

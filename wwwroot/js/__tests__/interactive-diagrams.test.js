@@ -1089,7 +1089,13 @@ test('a widget that fails on the deferred path shows its authored source', async
     mount('alreadyVerticalFlowchart');
     const widget = widgets()[0];
     // Force enhanceDiagram to throw after the source is already hidden.
-    widget.querySelector('[data-diagram-controls]').remove();
+    const originalQuerySelectorAll = widget.querySelectorAll.bind(widget);
+    jest.spyOn(widget, 'querySelectorAll').mockImplementation((selector) => {
+        if (selector === '[data-diagram-step]') {
+            throw new Error('forced deferred failure');
+        }
+        return originalQuerySelectorAll(selector);
+    });
 
     const previousObserver = global.IntersectionObserver;
     global.IntersectionObserver = class {
@@ -1270,5 +1276,77 @@ describe('refresh concurrency serialization (Wave 3)', () => {
         expect(maxInFlightRenders).toBe(1);
         expect(widget.dataset.diagramLayout).toBe('fit');
         expect(px(stepsOf(widget)[0].stage.style.width)).toBe(1700);
+    });
+});
+
+describe('interactive-diagrams.js resilience regressions', () => {
+    test('resets mermaidPromise after a script load failure so a retry can succeed', async () => {
+        delete window.mermaid;
+        mount('alreadyVerticalFlowchart');
+        const firstWidget = widgets()[0];
+        const previousObserver = global.IntersectionObserver;
+        global.IntersectionObserver = undefined;
+
+        const firstRun = window.initInteractiveDiagrams();
+        await Promise.resolve();
+        const firstScript = document.head.querySelector('script[src*="mermaid"]');
+        expect(firstScript).not.toBeNull();
+        firstScript.onerror();
+        await firstRun;
+
+        expect(firstWidget.dataset.diagramInitialized).toBe('error');
+
+        // Retry with a fresh widget after the transient failure.
+        mount('alreadyVerticalFlowchart');
+        const secondWidget = widgets()[0];
+        const secondRun = window.initInteractiveDiagrams();
+        await Promise.resolve();
+        const scripts = document.head.querySelectorAll('script[src*="mermaid"]');
+        expect(scripts.length).toBe(2);
+        window.mermaid = createMermaid();
+        scripts[1].onload();
+        await secondRun;
+
+        global.IntersectionObserver = previousObserver;
+        expect(secondWidget.dataset.diagramInitialized).toBe('true');
+    });
+
+    test('prunes disconnected pending widgets during sweep and disconnects the observer', async () => {
+        mount('alreadyVerticalFlowchart');
+        const widget = widgets()[0];
+        placeWidgets(4000);
+        let disconnected = false;
+        let unobserved = false;
+        const previousObserver = global.IntersectionObserver;
+        global.IntersectionObserver = class {
+            constructor() {}
+            observe() {}
+            unobserve() { unobserved = true; }
+            disconnect() { disconnected = true; }
+        };
+        window.mermaid = createMermaid();
+
+        try {
+            await window.initInteractiveDiagrams();
+            widget.remove();
+            window.dispatchEvent(new Event('scroll'));
+            await new Promise(resolve => setTimeout(resolve, 50));
+        } finally {
+            global.IntersectionObserver = previousObserver;
+        }
+
+        expect(unobserved).toBe(true);
+        expect(disconnected).toBe(true);
+    });
+
+    test('handles partial widget DOM without controls, hint, status, or error elements', async () => {
+        mount('alreadyVerticalFlowchart');
+        const widget = widgets()[0];
+        widget.querySelector('[data-diagram-controls]')?.remove();
+        widget.querySelector('[data-diagram-scroll-hint]')?.remove();
+        widget.querySelector('[data-diagram-error]')?.remove();
+
+        await expect(window.initInteractiveDiagrams(createMermaid())).resolves.toBeUndefined();
+        expect(widget.dataset.diagramInitialized).toBe('true');
     });
 });

@@ -11,7 +11,7 @@
  */
 
 /** Token cell text. Short, so the table fits a phone without extra width. */
-const CELL_CODE = 'cmsc-124';
+const CELL_CODE = 'fixture-124';
 
 function buildTableCodeMarkup() {
     return `<h1>Table Code Harness</h1>

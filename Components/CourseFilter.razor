@@ -22,7 +22,7 @@
                     data-course-all
                     onclick="clearCourseFilter()"
                     aria-pressed="true"
-                    class="course-filter-all inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                    class="course-filter-all inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors">
                 <span>All Courses</span>
                 @if (TotalCount > 0)
                 {
@@ -39,7 +39,7 @@
                         onclick="toggleCourseFilter(this.dataset.tag)"
                         data-tag="@tag"
                         aria-pressed="false"
-                        class="course-filter-chip inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-mono font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                        class="course-filter-chip inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-mono font-medium text-xs sm:text-sm cursor-pointer transition-colors">
                     <span>@label</span>
                     @if (TagCounts is not null && TagCounts.TryGetValue(tag, out var count))
                     {
@@ -52,7 +52,7 @@
                     id="course-filter-clear"
                     onclick="clearCourseFilter()"
                     style="display:none"
-                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-fail/40 bg-fail-bg font-mono text-xs font-bold text-fail cursor-pointer transition-colors hover:border-fail/70 focus-visible:outline-2 focus-visible:outline-accent">
+                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-fail/40 bg-fail-bg font-mono text-xs font-bold text-fail cursor-pointer transition-colors hover:border-fail/70">
                 Show all
             </button>
         </div>
@@ -71,7 +71,7 @@
                     data-materials-toggle-all
                     onclick="toggleAllCourseSections()"
                     aria-expanded="true"
-                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors">
                 Collapse all
             </button>
         </div>

@@ -62,7 +62,7 @@
 
   // ── Parse query parameters from the script's own src URL ──────────────
   function getScriptParams() {
-    var params = {};
+    var params = Object.create(null);
     try {
       var src = document.currentScript && document.currentScript.src;
       if (!src) return params;
@@ -83,7 +83,7 @@
   function resolveLocale(tag) {
     if (!tag) return "en";
     // Exact match
-    if (messages[tag]) return tag;
+    if (Object.prototype.hasOwnProperty.call(messages, tag)) return tag;
     // Case-insensitive exact match (e.g. "pt-br" → "pt-BR")
     var lower = tag.toLowerCase();
     for (var key in messages) {
@@ -254,7 +254,7 @@
   var banner = document.createElement("div");
   banner.className = params.animation === "off" ? "kao-banner no-animation" : "kao-banner";
 
-  var messageText = messages[locale] || messages.en;
+  var messageText = Object.prototype.hasOwnProperty.call(messages, locale) ? messages[locale] : messages.en;
 
   if (linkUrl) {
     var link = document.createElement("a");
@@ -285,6 +285,7 @@
     closeBtn.setAttribute("aria-label", "Close");
     closeBtn.textContent = "\u2715";
     closeBtn.addEventListener("click", function () {
+      clearInterval(timer);
       banner.style.display = "none";
       try { localStorage.setItem(storageKey, String(Date.now())); } catch (e) {}
     });

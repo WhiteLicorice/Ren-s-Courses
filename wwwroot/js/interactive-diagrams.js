@@ -414,6 +414,9 @@ async function getMermaid(providedMermaid) {
                 : reject(new Error('The local Mermaid bundle did not expose a renderer'));
             script.onerror = () => reject(new Error('The local Mermaid bundle could not be loaded'));
             document.head.appendChild(script);
+        }).catch(error => {
+            mermaidPromise = null;
+            throw error;
         });
     }
 
@@ -668,7 +671,7 @@ function updateOverflowCues(step) {
     const overflow = step.overflow ?? 0;
     const scrollable = overflow > 1;
 
-    step.hint.hidden = !scrollable;
+    if (step.hint) step.hint.hidden = !scrollable;
     if (scrollable) step.viewport.setAttribute('tabindex', '0');
     else step.viewport.removeAttribute('tabindex');
 
@@ -810,17 +813,21 @@ async function commitVariant(state, name) {
         const result = variant.results[index];
         if (!result?.node) {
             step.stage.replaceChildren();
-            step.source.hidden = false;
-            step.error.textContent = RENDER_ERROR;
-            step.error.hidden = false;
+            if (step.source) step.source.hidden = false;
+            if (step.error) {
+                step.error.textContent = RENDER_ERROR;
+                step.error.hidden = false;
+            }
             return;
         }
 
         step.stage.replaceChildren(result.node);
         if (result.bind) result.bind(step.stage);
-        step.source.hidden = true;
-        step.error.hidden = true;
-        step.error.textContent = '';
+        if (step.source) step.source.hidden = true;
+        if (step.error) {
+            step.error.hidden = true;
+            step.error.textContent = '';
+        }
     });
 
     variant.nodesAvailable = false;
@@ -951,10 +958,10 @@ function showStep(state, index) {
 
     // Only a real step change may reach the live region.
     const status = `Step ${index + 1} of ${state.steps.length}`;
-    if (state.status.textContent !== status) state.status.textContent = status;
+    if (state.status && state.status.textContent !== status) state.status.textContent = status;
 
-    state.previousButton.disabled = index === 0;
-    state.nextButton.disabled = index === state.steps.length - 1;
+    if (state.previousButton) state.previousButton.disabled = index === 0;
+    if (state.nextButton) state.nextButton.disabled = index === state.steps.length - 1;
 }
 
 function stepTo(state, index) {
@@ -977,7 +984,7 @@ async function enhanceDiagram(widget, mermaid) {
     const steps = collectSteps(widget);
     if (steps.length === 0 || steps.some(step => !step.viewport || !step.stage)) return;
 
-    const canonical = steps.map(step => step.source.textContent.trim());
+    const canonical = steps.map(step => (step.source?.textContent || '').trim());
     const state = {
         widget,
         mermaid,
@@ -997,12 +1004,16 @@ async function enhanceDiagram(widget, mermaid) {
         nextButton: widget.querySelector('[data-diagram-action="next"]')
     };
 
-    state.previousButton.addEventListener('click', () => {
-        if (state.current > 0) stepTo(state, state.current - 1);
-    });
-    state.nextButton.addEventListener('click', () => {
-        if (state.current < state.steps.length - 1) stepTo(state, state.current + 1);
-    });
+    if (state.previousButton) {
+        state.previousButton.addEventListener('click', () => {
+            if (state.current > 0) stepTo(state, state.current - 1);
+        });
+    }
+    if (state.nextButton) {
+        state.nextButton.addEventListener('click', () => {
+            if (state.current < state.steps.length - 1) stepTo(state, state.current + 1);
+        });
+    }
     steps.forEach(step => {
         step.viewport.addEventListener('scroll', () => {
             updateOverflowCues(step);
@@ -1011,7 +1022,8 @@ async function enhanceDiagram(widget, mermaid) {
 
     await refresh(state, { rerender: true });
 
-    widget.querySelector('[data-diagram-controls]').hidden = false;
+    const controls = widget.querySelector('[data-diagram-controls]');
+    if (controls) controls.hidden = false;
     widget.dataset.diagramInitialized = 'true';
     observeResize(state);
     if (document.fonts && typeof document.fonts.ready?.then === 'function') {
@@ -1170,8 +1182,14 @@ window.initInteractiveDiagrams = async (providedMermaid) => {
     // reader did not scroll back. This sweep catches exactly that case.
     const sweep = () => {
         for (const widget of [...pending]) {
+            if (!widget.isConnected) {
+                pending.delete(widget);
+                observer?.unobserve(widget);
+                continue;
+            }
             if (widget.getBoundingClientRect().bottom < 0) start(widget);
         }
+        if (pending.size === 0) stop();
     };
 
     function onScroll() {

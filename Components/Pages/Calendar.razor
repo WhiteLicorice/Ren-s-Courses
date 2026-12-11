@@ -36,7 +36,7 @@
     </div>
 
     @* --- CONTROLS: TAG FILTERS (multi-select, page-local state) --- *@
-    <div class="flex flex-wrap gap-3 mb-8 max-w-5xl mx-auto">
+    <div class="flex flex-wrap gap-3 mb-8 max-w-5xl mx-auto" role="group" aria-label="Filter calendar by course">
         @foreach (var tag in ContentProvider.GetAllTags())
         {
             <button type="button" onclick="toggleCalendarTag(this.dataset.tag)" data-tag="@tag"
@@ -93,7 +93,7 @@
                 @* DESKTOP VIEW: GRID LAYOUT (md:grid) *@
                 @* ========================================= *@
                 <div
-                    class="hidden md:grid grid-cols-7 gap-px bg-border-muted text-center text-[11px] uppercase tracking-widest font-bold text-text-dim">
+                    class="hidden md:grid grid-cols-7 gap-px bg-border-muted text-center text-xs uppercase tracking-widest font-bold text-text-dim">
                     <div class="bg-surface-hover py-4 text-accent">Sun</div>
                     <div class="bg-surface-hover py-4">Mon</div>
                     <div class="bg-surface-hover py-4">Tue</div>
@@ -131,7 +131,7 @@
                                         {
                                             <button type="button"
                                                     onclick="openEventPopoverFromData(this)"
-                                                    class="show-more-btn inline-flex items-center min-h-[24px] px-1.5 py-0.5 text-[10px] text-accent hover:text-text-main hover:underline font-semibold cursor-pointer transition-colors"
+                                                    class="show-more-btn inline-flex items-center min-h-[24px] px-1.5 py-0.5 text-xs text-accent hover:text-text-main hover:underline font-semibold cursor-pointer transition-colors"
                                                     data-cell="@cell.CellId"
                                                     data-overflow="@cell.OverflowJson"
                                                     data-events="@cell.EventsJson"
@@ -153,16 +153,20 @@
                                             @if (!string.IsNullOrEmpty(item.evt.Url))
                                             {
                                                 <a href="@item.evt.Url" target="_blank" rel="noopener noreferrer" style="@overflowStyle"
-                                                   class="calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm @item.evt.CssClass"
+                                                   class="calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm @item.evt.CssClass"
                                                    title="@item.evt.Tooltip">
                                                     <span class="font-medium">@item.evt.Title</span>
                                                 </a>
                                             }
                                             else
                                             {
-                                                <div class="calendar-event text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm @item.evt.CssClass"
-                                                     style="@overflowStyle" title="@item.evt.Tooltip">
+                                                <div class="calendar-event text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm @item.evt.CssClass"
+                                                     style="@overflowStyle" title="@item.evt.Tooltip" tabindex="0">
                                                     <span class="font-medium">@item.evt.Title</span>
+                                                    @if (!string.IsNullOrWhiteSpace(item.evt.Tooltip) && !string.Equals(item.evt.Tooltip, item.evt.Title, StringComparison.Ordinal))
+                                                    {
+                                                        <span class="sr-only"> (@item.evt.Tooltip)</span>
+                                                    }
                                                 </div>
                                             }
                                         }
@@ -187,7 +191,7 @@
                     {
                         @foreach (var entry in month.MobileEntries)
                         {
-                            <div class="flex p-4 gap-4 @(entry.IsToday ? "bg-accent/5" : "")">
+                            <div data-today="@(entry.IsToday ? "true" : null)" class="flex p-4 gap-4 @(entry.IsToday ? "bg-accent/5" : "")">
                                 @* Date Column *@
                                 <div class="flex flex-col items-center min-w-[3.5rem]">
                                     <span class="text-xs uppercase font-bold text-text-dim">@entry.Date.ToString("ddd")</span>
@@ -244,7 +248,7 @@
 
         @* Popover Header *@
         <div class="flex justify-between items-center px-3 py-2 border-b border-border-muted bg-surface-hover">
-            <span id="calendar-popover-title" class="text-[11px] font-bold text-text-main font-mono uppercase tracking-wide"></span>
+            <span id="calendar-popover-title" class="text-xs font-bold text-text-main font-mono uppercase tracking-wide"></span>
             <button type="button"
                     onclick="closeEventPopover()"
                     class="min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1.5 text-text-dim hover:text-text-main transition-colors ml-2 shrink-0"

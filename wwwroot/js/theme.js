@@ -36,7 +36,8 @@
 
     function getRegistryEntries() {
         if (Array.isArray(window.siteThemeRegistry) && window.siteThemeRegistry.length > 0) {
-            return window.siteThemeRegistry.filter(entry => entry && typeof entry.site === 'string' && entry.site.length > 0);
+            const filtered = window.siteThemeRegistry.filter(entry => entry && typeof entry.site === 'string' && entry.site.length > 0);
+            if (filtered.length > 0) return filtered;
         }
         return FALLBACK_REGISTRY;
     }
@@ -104,7 +105,7 @@
             document.head.appendChild(meta);
         }
         const registryColors = window.siteThemeColors ?? {};
-        const color = registryColors[mode]
+        const color = (Object.prototype.hasOwnProperty.call(registryColors, mode) ? registryColors[mode] : undefined)
             ?? (entry && entry.color)
             ?? (resolveScheme(entry, mode) === 'light' ? '#ffffff' : '#0d1117');
         meta.content = color;

@@ -414,15 +414,15 @@ describe('umbrella course filtering', () => {
 
     test('intersects stored filter tags with rendered page chips without clobbering localStorage', () => {
         // Simulate selecting a course on Home that does not exist on /faqs
-        localStorage.setItem('course-filter', JSON.stringify(['cmsc-124-lec']));
+        localStorage.setItem('course-filter', JSON.stringify(['fixture-124-lec']));
         buildMoodleDOM({
-            chips: ['cmsc-131-lab'],
+            chips: ['fixture-131-lab'],
             sections: [
                 {
-                    key: 'cmsc-131-lab',
+                    key: 'fixture-131-lab',
                     items: [
-                        { tags: ['cmsc-131-lab', 'cmsc-131'], label: 'FAQ 1' },
-                        { tags: ['cmsc-131-lab', 'cmsc-131'], label: 'FAQ 2' },
+                        { tags: ['fixture-131-lab', 'fixture-131'], label: 'FAQ 1' },
+                        { tags: ['fixture-131-lab', 'fixture-131'], label: 'FAQ 2' },
                     ],
                 },
             ],
@@ -436,23 +436,42 @@ describe('umbrella course filtering', () => {
         expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('true');
 
         // localStorage retains the other page's stored selection
-        expect(JSON.parse(localStorage.getItem('course-filter'))).toEqual(['cmsc-124-lec']);
+        expect(JSON.parse(localStorage.getItem('course-filter'))).toEqual(['fixture-124-lec']);
     });
 
-    test('active chip and count badge use accent-contrast token classes', () => {
+    test('ignores Object.prototype keys stored in localStorage', () => {
+        localStorage.setItem('course-filter', JSON.stringify(['constructor', '__proto__', 'toString']));
         buildMoodleDOM({
-            chips: ['cmsc-124', 'cmsc-131-lab'],
+            chips: ['fixture-124'],
             sections: [
                 {
-                    key: 'cmsc-124',
-                    items: [{ tags: ['cmsc-124'], label: 'Item 1' }],
+                    key: 'fixture-124',
+                    items: [{ tags: ['fixture-124'], label: 'Item 1' }],
                 },
             ],
         });
         loadScript();
 
-        window.toggleCourseFilter('cmsc-124');
-        const chip = document.querySelector('[data-tag="cmsc-124"]');
+        const visiblePosts = Array.from(document.querySelectorAll('[data-course-tags]'))
+            .filter(el => el.style.display !== 'none' && !el.hidden);
+        expect(visiblePosts).toHaveLength(1);
+        expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    test('active chip and count badge use accent-contrast token classes', () => {
+        buildMoodleDOM({
+            chips: ['fixture-124', 'fixture-131-lab'],
+            sections: [
+                {
+                    key: 'fixture-124',
+                    items: [{ tags: ['fixture-124'], label: 'Item 1' }],
+                },
+            ],
+        });
+        loadScript();
+
+        window.toggleCourseFilter('fixture-124');
+        const chip = document.querySelector('[data-tag="fixture-124"]');
         const count = chip.querySelector('[data-chip-count]');
         expect(chip.classList.contains('bg-accent')).toBe(true);
         expect(chip.classList.contains('text-accent-contrast')).toBe(true);

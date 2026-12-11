@@ -183,12 +183,12 @@ window.initCourseFilter = function () {
     var stored = _readStoredFilter();
     var chips = document.querySelectorAll('.course-filter-chip');
     if (chips.length > 0) {
-        var available = {};
+        var available = new Set();
         chips.forEach(function (btn) {
             var tag = _normalizeTag(btn.dataset.tag || btn.getAttribute('data-tag'));
-            if (tag) available[tag] = true;
+            if (tag) available.add(tag);
         });
-        _selectedTags = stored.filter(function (tag) { return Boolean(available[tag]); });
+        _selectedTags = stored.filter(function (tag) { return available.has(tag); });
     } else {
         _selectedTags = stored;
     }

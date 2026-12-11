@@ -37,7 +37,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by school year" data-showcase-year-chips>
                         <button type="button"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
                             data-showcase-year="all"
                             aria-pressed="true">
                             <span>All Years</span>
@@ -47,7 +47,7 @@
                         @foreach (var yearEntry in schoolYears)
                         {
                             <button type="button"
-                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors"
                                 data-showcase-year="@yearEntry.Label"
                                 aria-pressed="false">
                                 <span>A.Y. @yearEntry.Label</span>
@@ -65,7 +65,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter showcase by course" data-showcase-course-chips>
                         <button type="button"
-                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
                             data-showcase-course="all"
                             aria-pressed="true">
                             <span>All Courses</span>
@@ -75,7 +75,7 @@
                         @foreach (var courseEntry in courseTags)
                         {
                             <button type="button"
-                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                                class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-medium font-mono text-xs sm:text-sm cursor-pointer transition-colors"
                                 data-showcase-course="@courseEntry.Tag"
                                 aria-pressed="false">
                                 <span>@courseEntry.Tag</span>
@@ -93,12 +93,12 @@
                 </span>
                 <div class="flex items-center gap-2">
                     <button type="button"
-                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors"
                         data-showcase-reset>
                         Reset filters
                     </button>
                     <button type="button"
-                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+                        class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors"
                         data-showcase-toggle-all
                         aria-expanded="true">
                         Collapse all

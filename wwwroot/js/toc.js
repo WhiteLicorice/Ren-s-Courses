@@ -129,7 +129,7 @@ window.generateTOC = () => {
             // The desktop sidebar truncates at ~35 chars to prevent blowout, and
             // a 'title' tooltip still shows the full text on hover. The mobile list
             // wraps the full heading instead, because a phone cannot hover.
-            const rawText = header.innerText;
+            const rawText = header.innerText || header.textContent || '';
             if (mobile) {
                 a.innerText = rawText;
                 // 44px clears the 24px WCAG 2.5.8 minimum and the ticket's dense

@@ -54,7 +54,13 @@ test.describe('Mobile phone viewport gates @mobile', () => {
     expect(box && box.height).toBeGreaterThanOrEqual(44);
     expect(box && box.width).toBeGreaterThanOrEqual(44);
 
+    const tooltip = page.locator('#offline-status-tooltip');
     await badge.tap();
     await expect(badge).toHaveAttribute('aria-expanded', 'true');
+    await expect(tooltip).toBeVisible();
+
+    await badge.tap();
+    await expect(badge).toHaveAttribute('aria-expanded', 'false');
+    await expect(tooltip).toBeHidden();
   });
 });

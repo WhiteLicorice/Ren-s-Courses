@@ -45,9 +45,20 @@ describe('initScrollButton — scroll behaviour', () => {
     });
 
     test('near top (<300px): button stays hidden on scroll', () => {
-        Object.defineProperty(window, 'scrollY', { value: 100, configurable: true });
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 1; });
+        Object.defineProperty(window, 'scrollY', { value: 100, writable: true, configurable: true });
         window.dispatchEvent(new Event('scroll'));
-        // requestAnimationFrame doesn't run in jsdom automatically; just verify no throw.
+        const btn = document.getElementById('scroll-btn');
+        expect(btn.classList.contains('opacity-0')).toBe(true);
+        expect(btn.getAttribute('aria-hidden')).toBe('true');
+        expect(btn.getAttribute('tabindex')).toBe('-1');
+    });
+
+    test('calling initScrollButton multiple times does not stack listeners', () => {
+        window.initScrollButton();
+        window.initScrollButton();
+        document.getElementById('scroll-btn').click();
+        expect(window.scrollTo).toHaveBeenCalledTimes(1);
     });
 });
 

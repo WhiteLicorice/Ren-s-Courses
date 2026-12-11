@@ -189,4 +189,24 @@ describe('keepandroidopen-banner.js hardening', () => {
         expect(countdown.textContent).not.toContain('-');
         expect(countdown.textContent).toMatch(/0/);
     });
+
+    test('ignores Object.prototype keys in lang query param and falls back to English', () => {
+        runBannerWithSrc('https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=off&lang=constructor');
+
+        const link = document.querySelector('#header .kao-banner a');
+        expect(link).not.toBeNull();
+        expect(link.textContent).toBe('Android will become a locked-down platform in');
+    });
+
+    test('clears the countdown interval when the close button is clicked', () => {
+        const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+        runBannerWithSrc('https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=on');
+
+        const closeBtn = document.querySelector('#header .kao-banner-close');
+        expect(closeBtn).not.toBeNull();
+        closeBtn.click();
+
+        expect(clearIntervalSpy).toHaveBeenCalled();
+        clearIntervalSpy.mockRestore();
+    });
 });

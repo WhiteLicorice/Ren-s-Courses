@@ -871,21 +871,21 @@ summary:focus-visible {
     background-color: var(--surface-hover);
 }
 
-#offline-status-badge[data-tooltip-open="true"] .offline-status-tooltip,
-#offline-status-badge[aria-expanded="true"] .offline-status-tooltip {
+#offline-status-badge[data-tooltip-open="true"] + .offline-status-tooltip,
+#offline-status-badge[aria-expanded="true"] + .offline-status-tooltip {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
 }
 
-#offline-status-badge[data-tooltip-dismissed="true"]:hover .offline-status-tooltip,
-#offline-status-badge[data-tooltip-dismissed="true"]:focus-visible .offline-status-tooltip {
+#offline-status-badge[data-tooltip-dismissed="true"]:hover + .offline-status-tooltip,
+#offline-status-badge[data-tooltip-dismissed="true"]:focus-visible + .offline-status-tooltip {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
 }
 
-#offline-status-badge .offline-status-tooltip {
+#offline-status-badge + .offline-status-tooltip {
     max-width: min(20rem, calc(100vw - 2rem));
 }
 
@@ -935,8 +935,8 @@ summary:focus-visible {
     transition: opacity 0.2s, visibility 0.2s;
 }
 
-.offline-status-control:hover .offline-status-tooltip,
-.offline-status-control:focus-visible .offline-status-tooltip {
+.offline-status-control:hover + .offline-status-tooltip,
+.offline-status-control:focus-visible + .offline-status-tooltip {
     visibility: visible;
     opacity: 1;
 }
@@ -1114,6 +1114,7 @@ summary:focus-visible {
 .glitch-target::before,
 .glitch-target::after {
     content: attr(data-text);
+    content: attr(data-text) / "";
     position: absolute;
     top: 0;
     left: 0;
@@ -1423,6 +1424,18 @@ summary:focus-visible {
         background-color: transparent;
         color: HighlightText;
         border-color: HighlightText;
+    }
+
+    button[aria-pressed="true"]:focus-visible {
+        outline: 2px solid CanvasText;
+        outline-offset: 2px;
+    }
+
+    a[aria-current="page"] {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
     }
 
     [data-today="true"] {

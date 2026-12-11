@@ -9,6 +9,10 @@
  * 3. Hide when scrolling DOWN (to clear view while reading).
  */
 window.initScrollButton = () => {
+    if (typeof window.__scrollButtonCleanup === 'function') {
+        window.__scrollButtonCleanup();
+    }
+
     const btn = document.getElementById('scroll-btn');
     if (!btn) return;
 
@@ -50,8 +54,7 @@ window.initScrollButton = () => {
     // Ensure initial hidden state is not keyboard-focusable
     setHidden(true);
 
-    // Throttle scroll events via requestAnimationFrame
-    window.addEventListener('scroll', () => {
+    const onScroll = () => {
         if (!isScrolling) {
             isScrolling = true;
             window.requestAnimationFrame(() => {
@@ -59,9 +62,19 @@ window.initScrollButton = () => {
                 isScrolling = false;
             });
         }
-    });
+    };
 
-    btn.addEventListener('click', () => {
+    const onClick = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    };
+
+    // Throttle scroll events via requestAnimationFrame
+    window.addEventListener('scroll', onScroll);
+    btn.addEventListener('click', onClick);
+
+    window.__scrollButtonCleanup = () => {
+        window.removeEventListener('scroll', onScroll);
+        btn.removeEventListener('click', onClick);
+        window.__scrollButtonCleanup = null;
+    };
 };

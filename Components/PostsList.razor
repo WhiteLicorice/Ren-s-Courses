@@ -17,7 +17,7 @@
             data-course-section="@sectionGroup.Key">
 
             <summary
-                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[-2px]">
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-offset-[-2px]">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -110,7 +110,7 @@
                             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                                 <h3 class="text-sm sm:text-base font-semibold text-text-main leading-snug">
                                     <a href="@blazorStaticContentService.Options.PageUrl/@(post.Url)"
-                                        class="hover:text-accent hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                                        class="hover:text-accent hover:underline underline-offset-4 transition-colors">
                                         @fm.Title
                                     </a>
                                 </h3>
@@ -195,7 +195,7 @@
                                         download="@(pdfInfo.DownloadName)"
                                         data-material-pdf
                                         aria-label="PDF for @fm.Title"
-                                        class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent">
+                                        class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 font-mono text-xs font-semibold transition-colors">
                                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

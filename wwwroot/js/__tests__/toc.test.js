@@ -127,6 +127,7 @@ describe('generateTOC — link structure', () => {
 
     test('TOC links have no href attribute (prevents Blazor nav interception)', () => {
         const links = document.querySelectorAll('#toc-content a');
+        expect(links.length).toBeGreaterThan(0);
         links.forEach(link => {
             // getAttribute returns null when attribute absent; empty string when set to ''.
             const href = link.getAttribute('href');
@@ -413,6 +414,7 @@ describe('generateTOC — interactive diagram headings', () => {
         ['#toc-content', '#mobile-toc-content'].forEach(selector => {
             const ids = Array.from(document.querySelectorAll(`${selector} a`))
                 .map(link => link.dataset.target);
+            expect(ids.length).toBeGreaterThan(0);
             expect(ids.some(id => id.startsWith('learning-diagram-'))).toBe(false);
         });
     });

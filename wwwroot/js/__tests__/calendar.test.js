@@ -673,7 +673,8 @@ describe('calendar Wave 3 regression guards', () => {
         expect(items).toHaveLength(2);
         expect(items[0].tagName).toBe('DIV');
         expect(items[0].getAttribute('href')).toBeNull();
-        expect(items[0].textContent).toBe('Malicious');
+        expect(items[0].querySelector('.font-medium').textContent).toBe('Malicious');
+        expect(items[0].querySelector('.sr-only').textContent).toContain('Bad link');
 
         expect(items[1].tagName).toBe('A');
         expect(items[1].getAttribute('href')).toBe('https://example.com/safe');

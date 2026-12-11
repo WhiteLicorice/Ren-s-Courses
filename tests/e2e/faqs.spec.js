@@ -43,14 +43,25 @@ test.describe('FAQs Page (/faqs)', () => {
 
   test('clicking a filter chip activates it and hides non-matching sections', async ({ page }) => {
     const chips = page.locator('.course-filter-chip');
-    await chips.first().click();
+    expect(await chips.count()).toBeGreaterThan(1);
+    const firstChip = chips.first();
+    const activeTag = (await firstChip.getAttribute('data-tag') || '').toLowerCase();
+    await firstChip.click();
 
-    // At least one section with a matching tag remains visible.
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
+
+    // At least one matching section remains visible and non-matching sections are hidden.
     await page.waitForFunction(
-      () => {
-        const sections = document.querySelectorAll('section[data-course-tags]');
-        return Array.from(sections).some((s) => s.style.display !== 'none');
-      }
+      (tag) => {
+        const sections = Array.from(document.querySelectorAll('section[data-course-tags]'));
+        const visible = sections.filter((s) => s.style.display !== 'none' && !s.hidden);
+        const hidden = sections.filter((s) => s.style.display === 'none' || s.hidden);
+        const allVisibleMatch = visible.every((s) =>
+          (s.getAttribute('data-course-tags') || '').toLowerCase().split(/\s+/).includes(tag)
+        );
+        return visible.length > 0 && hidden.length > 0 && allVisibleMatch;
+      },
+      activeTag
     );
 
     await expect(page.locator('#course-filter-clear')).toBeVisible();

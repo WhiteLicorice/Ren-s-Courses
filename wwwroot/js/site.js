@@ -79,25 +79,29 @@ let offlineStatus = {
 
 const OFFLINE_STATE_COPY = {
     ready: {
+        label: 'Offline status: ready',
         blurb: 'Offline mode is ready. This site and its course files are saved for use without internet.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>'
     },
     updating: {
+        label: 'Offline status: updating',
         blurb: 'Updating offline files. Keep this page open while course files finish saving.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="m4.93 4.93 2.83 2.83"></path><path d="m16.24 16.24 2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="m4.93 19.07 2.83-2.83"></path><path d="m16.24 7.76 2.83-2.83"></path></svg>'
     },
     error: {
+        label: 'Offline status: update failed',
         blurb: 'Offline update failed. Select this button to retry saving course files.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     },
     unsupported: {
+        label: 'Offline status: unavailable',
         blurb: 'Offline mode is unavailable in this browser. Use a current browser to save files offline.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     }
 };
 
 function conciseOfflineDetail(status) {
-    return typeof status.detail === 'string' && status.detail.trim()
+    return typeof status?.detail === 'string' && status.detail.trim()
         ? status.detail.trim()
         : 'Offline content is not complete';
 }
@@ -135,10 +139,11 @@ function updateOfflineStatus(status, token = null) {
     const icon = badge.querySelector('[data-offline-icon]');
     if (icon) icon.innerHTML = copy.icon;
 
-    const tooltip = badge.querySelector('[data-offline-tooltip]');
+    const tooltip = badge.parentElement?.querySelector('[data-offline-tooltip]')
+        || document.querySelector('#offline-status-tooltip');
     if (tooltip) tooltip.textContent = copy.blurb;
 
-    badge.setAttribute('aria-label', copy.blurb);
+    badge.setAttribute('aria-label', copy.label);
     badge.setAttribute('aria-describedby', tooltip?.id || 'offline-status-tooltip');
     badge.setAttribute(
         'aria-disabled', state === 'updating' || nextStatus.errorCode === 'unsupported' ? 'true' : 'false');
@@ -294,9 +299,16 @@ async function waitForOfflineInstallation(registration, token, retryStarted = fa
     if (!retryStarted && installationStatus?.state === 'error') return installationStatus;
 
     const terminal = observeOfflineWorker(worker);
-    const timeout = new Promise(resolve => setTimeout(
-        () => resolve('timeout'), OFFLINE_INSTALL_TIMEOUT));
-    const state = await Promise.race([terminal, timeout]);
+    let timeoutId;
+    const timeout = new Promise(resolve => {
+        timeoutId = setTimeout(() => resolve('timeout'), OFFLINE_INSTALL_TIMEOUT);
+    });
+    let state;
+    try {
+        state = await Promise.race([terminal, timeout]);
+    } finally {
+        clearTimeout(timeoutId);
+    }
     if (state === 'activated') {
         return requestOfflineStatus(registration, registration.active || worker, token);
     }

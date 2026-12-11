@@ -232,5 +232,6 @@ test.describe('Mobile Navigation', () => {
     // After navigation, the menu container must be hidden (inline JS in NavMenu closes it on scroll).
     // The menu hides when the page changes because a new page load resets the DOM.
     await page.waitForURL(/\/projects/);
+    await expect(page.locator('#mobile-menu-container')).toBeHidden();
   });
 });
