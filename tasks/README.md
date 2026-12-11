@@ -171,6 +171,10 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-064 | [Wave 6 gitignore unreachable vscode negation rules nit](backlog/B-064-wave-6-gitignore-unreachable-vscode-negation-nit.md) | TODO | — |
 | B-065 | [Wave 6 TESTING.md and DESIGN.md minor wording alignment nits](backlog/B-065-wave-6-testing-and-design-docs-minor-alignment-nits.md) | TODO | — |
 | B-066 | [Wave 6 RensMarkdownTemplates csproj, HTTP disposal, and CLI parsing nits](backlog/B-066-wave-6-rensmarkdowntemplates-csproj-http-and-cli-nits.md) | TODO | — |
+| B-067 | [Wave 7 C# launchSettings nesting and legacy test namespace nits](backlog/B-067-wave-7-csharp-launchsettings-and-test-namespace-nits.md) | TODO | — |
+| B-068 | [Wave 7 Null.razor profanity comment nit](backlog/B-068-wave-7-null-razor-comment-polish-nit.md) | TODO | — |
+| B-069 | [Wave 7 E2E calendar wait, console logging, evidence gating, and showcase empty-state nits](backlog/B-069-wave-7-e2e-and-showcase-empty-state-nits.md) | TODO | — |
+| B-070 | [Wave 7 RensMarkdownTemplates test helper, cache dedup, and pipeline hash nits](backlog/B-070-wave-7-rensmarkdowntemplates-helper-cache-and-hash-nits.md) | TODO | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
