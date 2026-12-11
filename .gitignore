@@ -30,7 +30,6 @@ wwwroot/pdfs/
 # Standard .NET ignores
 bin/
 obj/
-.vscode/
 node_modules/
 
 ## Ignore Visual Studio temporary files, build results, and

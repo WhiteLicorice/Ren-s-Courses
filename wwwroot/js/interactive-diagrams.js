@@ -1017,7 +1017,7 @@ async function enhanceDiagram(widget, mermaid) {
     steps.forEach(step => {
         step.viewport.addEventListener('scroll', () => {
             updateOverflowCues(step);
-        });
+        }, { passive: true });
     });
 
     await refresh(state, { rerender: true });

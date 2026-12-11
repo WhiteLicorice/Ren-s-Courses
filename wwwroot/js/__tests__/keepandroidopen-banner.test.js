@@ -209,4 +209,15 @@ describe('keepandroidopen-banner.js hardening', () => {
         expect(clearIntervalSpy).toHaveBeenCalled();
         clearIntervalSpy.mockRestore();
     });
+
+    test('skips injecting a style tag when previously dismissed in localStorage', () => {
+        localStorage.setItem('kao-banner-dismissed', String(Date.now()));
+        const stylesBefore = document.head.querySelectorAll('style').length;
+
+        runBannerWithSrc('https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=on');
+
+        expect(document.head.querySelectorAll('style').length).toBe(stylesBefore);
+        expect(document.querySelector('#header .kao-banner')).toBeNull();
+        localStorage.removeItem('kao-banner-dismissed');
+    });
 });

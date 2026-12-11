@@ -21,8 +21,13 @@ total_md=0
 
 has_yaml_frontmatter() {
   local file="$1"
-  awk '
+  local bom
+  bom="$(printf '\357\273\277')"
+  awk -v bom="$bom" '
     NR == 1 {
+      if (substr($0, 1, length(bom)) == bom) {
+        $0 = substr($0, length(bom) + 1)
+      }
       sub(/\r$/, "")
       if ($0 != "---") exit 1
       in_fm = 1
@@ -30,7 +35,7 @@ has_yaml_frontmatter() {
     }
     in_fm {
       sub(/\r$/, "")
-      if ($0 == "---") {
+      if ($0 == "---" || $0 == "...") {
         if (has_key) { found = 1; exit 0 }
         exit 1
       }

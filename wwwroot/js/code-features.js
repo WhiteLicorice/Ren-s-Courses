@@ -62,6 +62,7 @@ window.addCodeFeatures = () => {
         btn.setAttribute('aria-label', 'Copy code');
         btn.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${iconCopy}</svg>`;
 
+        let resetTimer = null;
         btn.addEventListener('click', () => {
             const code = pre.querySelector('code');
             if (!code) return;
@@ -76,7 +77,11 @@ window.addCodeFeatures = () => {
                 btn.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${iconCheck}</svg>`;
                 announce('Code copied to clipboard');
 
-                setTimeout(() => {
+                if (resetTimer !== null) {
+                    clearTimeout(resetTimer);
+                }
+                resetTimer = setTimeout(() => {
+                    resetTimer = null;
                     btn.classList.remove('copied');
                     btn.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${iconCopy}</svg>`;
                 }, 2000);

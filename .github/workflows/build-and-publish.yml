@@ -249,6 +249,7 @@ jobs:
       - name: Set Base HREF to Root (/)
         run: |
           sed -i 's|<base href="/[^"]*" />|<base href="/" />|g' "${WEBAPP_PATH}Components/App.razor"
+          grep -qF '<base href="/" />' "${WEBAPP_PATH}Components/App.razor"
 
       - name: Build for Netlify
         run: |
@@ -308,6 +309,7 @@ jobs:
           REPO_NAME=$(echo "$GITHUB_REPOSITORY" | awk -F '/' '{print $NF}')
           if [[ "$REPO_NAME" != *.github.io ]]; then
             sed -i "s|<base href=\"/\" />|<base href=\"/$REPO_NAME/\" />|g" "${WEBAPP_PATH}Components/App.razor"
+            grep -qF "<base href=\"/$REPO_NAME/\" />" "${WEBAPP_PATH}Components/App.razor"
           fi
 
       - name: Build for GitHub Pages

@@ -124,7 +124,7 @@ test.describe('Calendar Page (/calendar)', () => {
 
   test('previous month button changes the month label', async ({ page }) => {
     const label = page.locator('#month-label');
-    const initialMonth = await label.textContent();
+    const initialMonth = await label.innerText();
 
     // Buttons use plain onclick="changeMonth(-1)" and onclick="changeMonth(1)".
     const prevBtn = page.locator('button[onclick*="changeMonth(-1)"]');
@@ -138,7 +138,7 @@ test.describe('Calendar Page (/calendar)', () => {
       initialMonth
     );
 
-    const newMonth = await label.textContent();
+    const newMonth = await label.innerText();
     expect(newMonth).not.toBe(initialMonth);
   });
 
@@ -531,7 +531,9 @@ test.describe('Calendar agenda readability (/calendar, touch)', () => {
       const report = await page.evaluate(scanVisibleText, MIN_VISIBLE_TEXT_PX);
       reports.push({ viewport, ...report });
     }
-    console.log('CALENDAR_TEXT_SIZES ' + JSON.stringify(reports, null, 2));
+    if (process.env.CALENDAR_E2E_DEBUG) {
+      console.log('CALENDAR_TEXT_SIZES ' + JSON.stringify(reports, null, 2));
+    }
 
     for (const report of reports) {
       expect(
@@ -552,7 +554,9 @@ test.describe('Calendar agenda readability (/calendar, touch)', () => {
         reports.push({ viewport, theme, ...report });
       }
     }
-    console.log('CALENDAR_LABEL_CONTRAST ' + JSON.stringify(reports, null, 2));
+    if (process.env.CALENDAR_E2E_DEBUG) {
+      console.log('CALENDAR_LABEL_CONTRAST ' + JSON.stringify(reports, null, 2));
+    }
 
     for (const report of reports) {
       const where = `${report.viewport.width}px ${report.theme}`;
@@ -584,7 +588,9 @@ test.describe('Calendar agenda readability (/calendar, touch)', () => {
         containerScrollWidth: container.scrollWidth
       };
     });
-    console.log('CALENDAR_OVERFLOW ' + JSON.stringify(metrics, null, 2));
+    if (process.env.CALENDAR_E2E_DEBUG) {
+      console.log('CALENDAR_OVERFLOW ' + JSON.stringify(metrics, null, 2));
+    }
 
     expect(metrics.documentScrollWidth).toBeLessThanOrEqual(metrics.documentClientWidth);
     expect(metrics.containerScrollWidth).toBeLessThanOrEqual(metrics.containerClientWidth);

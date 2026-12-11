@@ -65,9 +65,11 @@ Offline/        service-worker.template.js
 Styles/         app.css, the Tailwind entry point
 wwwroot/        Static assets: js/, css/, fonts/, vendor/, pdfs/
 tests/          e2e/ (Playwright), fixtures/ (with the e2e fixture site), Ren.Courses.Tests/ (xUnit)
+tasks/          Backlog tickets, board validator, and task documentation
 .github/        workflows/ (build-and-publish.yml, ci-verify.yml) and utils/ (generate_feed.py, should_build.py, check_content.sh, check_pdf_generation.py, check_conflict_markers.sh)
 output/         Generated site. Not tracked.
 output-e2e/     Generated fixture site for Playwright. Not tracked.
+output-e2e-relative/ Generated relative-path fixture site for Playwright. Not tracked.
 artifacts/      Toolchain and PDF caches. Not tracked.
 ```
 

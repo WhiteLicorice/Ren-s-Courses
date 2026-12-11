@@ -14,7 +14,6 @@ const siteCssSource = fs.readFileSync(
     'utf8'
 );
 
-let tooltipController = null;
 
 function loadScripts() {
     // eslint-disable-next-line no-new-func
@@ -42,12 +41,6 @@ beforeEach(() => {
     loadScripts();
 });
 
-afterEach(() => {
-    if (tooltipController && typeof tooltipController.destroy === 'function') {
-        tooltipController.destroy();
-        tooltipController = null;
-    }
-});
 
 test.each(['ready', 'updating', 'error'])('renders the %s offline state on the persistent badge', state => {
     window.updateOfflineStatus({ state, buildId: 'a'.repeat(64), errorCode: null, detail: null });

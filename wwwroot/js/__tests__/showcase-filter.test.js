@@ -345,4 +345,26 @@ describe('initShowcaseFilter', () => {
         yr2026.click();
         expect(yr2026.getAttribute('aria-pressed')).toBe('true');
     });
+
+    test('clicking toggle-all when active filters match zero projects does not flip state', () => {
+        const root = buildShowcaseDOM();
+        initShowcaseFilter(root);
+
+        // Select a year/course combination with zero matching projects
+        document.querySelector('[data-showcase-year="2024-2025"]').click();
+        document.querySelector('[data-showcase-course="fixture-course-c"]').click();
+        expect(visibleProjectIds()).toHaveLength(0);
+
+        const toggleAll = document.querySelector('[data-showcase-toggle-all]');
+        const beforeExpanded = toggleAll.getAttribute('aria-expanded');
+        const beforeLabel = toggleAll.textContent;
+        const sections = Array.from(document.querySelectorAll('[data-showcase-year-section]'));
+        const beforeStates = sections.map(s => s.open);
+
+        toggleAll.click();
+
+        expect(toggleAll.getAttribute('aria-expanded')).toBe(beforeExpanded);
+        expect(toggleAll.textContent).toBe(beforeLabel);
+        expect(sections.map(s => s.open)).toEqual(beforeStates);
+    });
 });

@@ -79,6 +79,22 @@ class CheckContentGuardTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
             self.assertIn("found 1 material(s) with YAML frontmatter", result.stdout)
 
+    def test_passes_with_utf8_bom_and_dot_frontmatter_closer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            content = make_content_tree(tmp_path)
+            (content / "Materials" / "bom-doc.md").write_text(
+                "\ufeff---\nname: BOM Material\ntags: [fixture-course-a]\n---\nBody\n",
+                encoding="utf-8",
+            )
+            (content / "Materials" / "dot-closer.md").write_text(
+                "---\nname: Dot Closer Material\ntags: [fixture-course-a]\n...\nBody\n",
+                encoding="utf-8",
+            )
+            result = run_guard(tmp_path)
+            self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+            self.assertIn("found 2 material(s) with YAML frontmatter", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
