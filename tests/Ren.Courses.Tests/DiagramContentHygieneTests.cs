@@ -236,6 +236,44 @@ public class DiagramContentHygieneTests
             RoundTrip(DiagramFixtures.WideFlowchartWithoutReflow())));
     }
 
+    [Theory]
+    [InlineData("flowchart LR\r\n  A --> B")]
+    [InlineData("graph TD;\r\n  A --> B")]
+    [InlineData("  flowchart\r\n  A --> B")]
+    [InlineData("flowchart RL ; \r\n  A --> B")]
+    public void CanReflow_MatchesCrLfFlowchartDeclarations(string mermaid)
+    {
+        Assert.True(DiagramNarrowDirection.CanReflow(mermaid));
+    }
+
+    [Fact]
+    public void Validate_CrLfFlowchartSteps_PassesValidation()
+    {
+        var diagram = new LearningDiagram
+        {
+            Key = "fixture-crlf-flow",
+            Title = "CRLF flowchart",
+            NarrowDirection = "TB",
+            Steps =
+            [
+                new()
+                {
+                    Title = "Step 1",
+                    Description = "Flowchart with CRLF endings.",
+                    Mermaid = "flowchart LR\r\n  A[Start] --> B[End]"
+                },
+                new()
+                {
+                    Title = "Step 2",
+                    Description = "Graph with trailing semicolon and CRLF endings.",
+                    Mermaid = "graph LR;\r\n  A[Start] --> B[End]"
+                }
+            ]
+        };
+
+        Assert.Empty(DiagramNarrowDirection.Validate(diagram));
+    }
+
     [Fact]
     public void EphemeralPost_RoundTripsNarrowDirection()
     {

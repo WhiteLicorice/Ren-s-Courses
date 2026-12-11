@@ -14,6 +14,7 @@
 @* --- VIEW 1: HOME PAGE --- *@
 @if (string.IsNullOrWhiteSpace(FileName))
 {
+    <PageTitle>@WebsiteKeys.Title</PageTitle>
     <div class="mx-auto max-w-5xl py-10 sm:py-16 text-center">
         <h1
             class="text-3xl font-extrabold tracking-tight text-text-main sm:text-6xl mb-6 font-mono relative z-10 break-all max-w-full no-select">
@@ -49,12 +50,15 @@
 @* --- VIEW 2: ARTICLE PAGE --- *@
 @if (post == null)
 {
+    <PageTitle>Material Not Found | @WebsiteKeys.Title</PageTitle>
     <div class="text-center py-20">
         <h1 class="text-text-dim font-mono mb-4">404 - Material not found</h1>
         <a href="" class="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-accent hover:underline font-mono text-sm">Return to homepage</a>
     </div>
     return;
 }
+
+<PageTitle>@(string.IsNullOrWhiteSpace(post.FrontMatter.Title) ? WebsiteKeys.Title : $"{post.FrontMatter.Title} | {WebsiteKeys.Title}")</PageTitle>
 
 @* CONTAINER: Full width to allow sidebar to reach edges *@
 <div class="w-full">

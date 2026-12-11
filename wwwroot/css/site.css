@@ -1421,6 +1421,31 @@ summary:focus-visible {
     }
 }
 
+/* ============================== */
+/* 11. ACTIVE NAV & CALENDAR      */
+/* ============================== */
+/* In compiled app.css, .text-text-dim and .text-text-main follow .text-accent
+   at equal specificity. Restore accent text on active NavLink anchors while
+   keeping specificity equal to the forced-colors rule below. */
+:where(#main-navbar, #mobile-menu-container) a[aria-current="page"] {
+    color: var(--accent);
+}
+
+/* In compiled app.css, .bg-surface follows .bg-accent/5 at equal specificity.
+   Blend an opaque 5% accent tint over --bg-surface so desktop and mobile today
+   cells stay distinct without letting the grid border-muted background bleed
+   through. */
+:where(#calendar-container) [data-today="true"] {
+    background-color: var(--bg-surface);
+    background-color: color-mix(in srgb, var(--accent) 5%, var(--bg-surface));
+}
+
+@media (hover: hover) {
+    :where(#calendar-container) [data-today="true"].bg-surface:hover {
+        background-color: var(--surface-hover);
+    }
+}
+
 @media (forced-colors: active) {
     *::-webkit-scrollbar-thumb {
         background: ButtonBorder;

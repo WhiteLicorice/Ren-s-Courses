@@ -28,7 +28,7 @@ public static class DiagramNarrowDirection
     /// of the source.
     /// </summary>
     public static readonly Regex FlowchartDeclaration = new(
-        @"^[ \t]*(?:flowchart|graph)(?:[ \t]+(?:TB|TD|BT|RL|LR))?[ \t]*;?[ \t]*$",
+        @"^[ \t]*(?:flowchart|graph)(?:[ \t]+(?:TB|TD|BT|RL|LR))?[ \t]*;?[ \t]*\r?$",
         RegexOptions.Multiline | RegexOptions.Compiled);
 
     /// <summary>True when the author asked for a direction the renderer supports.</summary>

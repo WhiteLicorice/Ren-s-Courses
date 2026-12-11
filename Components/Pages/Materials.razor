@@ -15,6 +15,7 @@
 
     @if (TagName == null)
     {
+        <PageTitle>Materials | @WebsiteKeys.Title</PageTitle>
         @* VIEW 1: THE TAG CLOUD (Catalog) *@
         <div class="text-center mb-12">
             <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
@@ -31,6 +32,7 @@
     }
     else
     {
+        <PageTitle>@TagName | Materials | @WebsiteKeys.Title</PageTitle>
         @* VIEW 2: SPECIFIC TAG LISTING *@
         var materialCount = filteredPosts?.Count ?? 0;
         var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
