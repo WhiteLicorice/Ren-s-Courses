@@ -25,16 +25,16 @@ Most entries below end with the same check. It is written once here.
 
 ## Gate Baselines
 
-Updated 2026-12-11 on `staging` after the B-022, B-023, B-031, B-032, and B-049 to B-054 waves. The Playwright desktop baseline remains from 2026-11-11 on `master` (`npm run test:e2e` now also runs `mobile-chromium`). The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build.
+Updated 2026-12-11 on `staging` after the Wave 4 fixes. The Playwright row reflects `npm run test:e2e` across `chromium`, `firefox`, and `mobile-chromium`. The Edge offline row remains from 2026-09-12 at `f595f1b`. The production row is from the B-019 head build.
 
 | Gate | Result |
 |---|---|
-| .NET, Release | 404 tests (398 passed, 6 skipped without depot, 0 failed) |
-| Jest | 17 suites, 326 passed, 0 failed |
-| Python (`.github/utils`) | 90 passed, 0 failed |
+| .NET, Release | 418 tests (412 passed, 6 skipped without depot, 0 failed) |
+| Jest | 17 suites, 378 passed, 0 failed |
+| Python (`.github/utils`) | 97 passed, 0 failed |
 | Task board (`tasks/test_validate_board.py`) | 11 passed, 0 failed |
 | Conflict markers | 0 markers |
-| Playwright, Chromium and Firefox | 352 of 352 passed |
+| Playwright (`chromium`, `firefox`, `mobile-chromium`) | 359 passed, 0 failed |
 | Edge offline, `edge-cases.spec.js` | 26 passed, 0 failed |
 | Production build | `PDF gen: 62 docs, 0 gen, 61 cached, 1 external, 0 fallback, 0 unavailable`, exit 0. 47 routes, 61 PDF files, 33 feed items. Earlier rows counted PDFs only. This row quotes the generator's own summary line. |
 
@@ -183,7 +183,7 @@ Since generator `63c19f2`, two settings control the cache. `PDF_TECTONIC_ONLY_CA
 - Generated PDFs must stay out of SDK static-web-asset discovery, which the early-imported `Directory.Build.props` handles. Read that file rather than duplicating its exclusion list here. BlazorStatic copies the physical directory after startup generation.
 - **The generator does not live here.** The PDF generator, canonical frontmatter DTOs, diagram-marker implementation, templates, institutional assets, pinned tool manifest, Mermaid dependencies, and pipeline tests all live in the public `WhiteLicorice/RensMarkdownTemplates` repository. This repository holds the Blazor adapter and the site-specific content hygiene tests. CI must initialize submodules recursively. Change the shared repository first, run its test gate, render its Mermaid fixture through the CLI, then advance the pin here.
 - **Mermaid PDF configuration moved with the generator.** The `.mmdc.json` palette work and the finding that a top-level `"htmlLabels": false` is what switches node labels to SVG text both belong to the shared repository now. Neither `.mmdc.json` nor `@mermaid-js/mermaid-cli` exists in this tree. Do not look for them here.
-- `RunPandocAsync` runs every `.lua` file in the selected template directory in deterministic order, with `code-block.lua` first. `wide-table.lua` switches content to landscape only when wrapped in `::: {.study-schedule}` or `<!-- landscape-start -->` / `<!-- landscape-end -->`, keeping portrait tables and matrices upright by default. Footer bars are zero-width overlays, so they cannot expand a longtable and clip the right border.
+- `RunPandocAsync` runs every `.lua` file in the selected template directory in deterministic order, with `code-block.lua` first. `wide-table.lua` rotates pages to landscape only when content is wrapped in `<!-- landscape-start -->` and `<!-- landscape-end -->`, keeping portrait tables and matrices upright by default. `::: {.study-schedule}` styles tables without rotating the page. Footer bars are zero-width overlays, so they cannot expand a longtable and clip the right border.
 - `page-break.lua` converts a standalone `<!-- newpage -->` comment to LaTeX `\newpage`. It is template-local on purpose, so the marker affects the PDF without adding page semantics to web rendering.
 - `RunPandocAsync` copies supported image, PDF, and SVG files from the selected template into an isolated `template-assets` work directory and passes that relative path as `templateAssets`. This avoids an absolute-path Tectonic input while preserving template-directory fingerprint invalidation.
 - **Pandoc's `implicit_figures` floats a mid-body image to the top of a page.** The shared default template loads `\usepackage{float}` and sets `\floatplacement{figure}{H}` to pin a figure at its marker. A tall diagram on a full page then leaves a whitespace gap. That is preferable to incorrect ordering.
