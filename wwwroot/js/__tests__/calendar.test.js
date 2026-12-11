@@ -484,3 +484,138 @@ describe('initCalendarExpansion', () => {
         }
     });
 });
+
+// ─── Wave 2 regressions: nav disabled bounds, malformed JSON guard, popover Tab trap ───
+
+describe('initCalendarNav — Previous/Next disabled bounds', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <button type="button" onclick="changeMonth(-1)" aria-label="Previous month">Prev</button>
+            <div id="month-label">Month</div>
+            <button type="button" onclick="changeMonth(1)" aria-label="Next month">Next</button>
+            <div class="month-view" data-index="0" data-label="January 2026"></div>
+            <div class="month-view hidden" data-index="1" data-label="February 2026"></div>
+            <div class="month-view hidden" data-index="2" data-label="March 2026"></div>
+        `;
+        loadScript();
+        window.initCalendarNav();
+    });
+
+    test('disables Previous button on first month and enables Next button', () => {
+        const prevBtn = document.querySelector('button[aria-label="Previous month"]');
+        const nextBtn = document.querySelector('button[aria-label="Next month"]');
+
+        expect(prevBtn.disabled).toBe(true);
+        expect(nextBtn.disabled).toBe(false);
+    });
+
+    test('enables both Previous and Next buttons on middle month', () => {
+        const prevBtn = document.querySelector('button[aria-label="Previous month"]');
+        const nextBtn = document.querySelector('button[aria-label="Next month"]');
+
+        window.changeMonth(1);
+
+        expect(prevBtn.disabled).toBe(false);
+        expect(nextBtn.disabled).toBe(false);
+    });
+
+    test('disables Next button on last month and keeps Previous enabled', () => {
+        const prevBtn = document.querySelector('button[aria-label="Previous month"]');
+        const nextBtn = document.querySelector('button[aria-label="Next month"]');
+
+        window.changeMonth(1);
+        window.changeMonth(1);
+
+        expect(prevBtn.disabled).toBe(false);
+        expect(nextBtn.disabled).toBe(true);
+    });
+});
+
+describe('openEventPopoverFromData — malformed JSON guard', () => {
+    test('handles invalid JSON in data-overflow without throwing', () => {
+        document.body.innerHTML = `
+            <div id="calendar-popover" class="hidden" style="position:fixed">
+                <div id="calendar-popover-title"></div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
+                <div id="calendar-popover-events"></div>
+            </div>
+            <button class="show-more-btn"
+                data-cell="2026-01-05"
+                data-date-label="January 5"
+                data-overflow="{not valid json">
+                +1 more
+            </button>
+        `;
+        loadScript();
+        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+            top: 100, bottom: 120, left: 50, right: 150, width: 100, height: 20,
+        }));
+        const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        expect(() => window.openEventPopoverFromData(document.querySelector('.show-more-btn'))).not.toThrow();
+        expect(errorSpy).toHaveBeenCalled();
+        expect(document.getElementById('calendar-popover-events').children.length).toBe(0);
+    });
+});
+
+describe('initCalendarExpansion — Tab focus trap inside #calendar-popover', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <button id="outside-btn" type="button">Outside</button>
+            <div id="calendar-popover" data-active-cell="2026-01-05">
+                <div id="calendar-popover-title">January 5</div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
+                <div id="calendar-popover-events">
+                    <a id="popover-link-1" href="https://example.com/1">Event 1</a>
+                    <a id="popover-link-2" href="https://example.com/2">Event 2</a>
+                </div>
+            </div>
+        `;
+        loadScript();
+    });
+
+    test('wraps Tab from last focusable element back to first focusable element', () => {
+        const closeBtn = document.getElementById('popover-close-btn');
+        const lastLink = document.getElementById('popover-link-2');
+        lastLink.focus();
+
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+        document.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(closeBtn);
+    });
+
+    test('wraps Shift+Tab from first focusable element to last focusable element', () => {
+        const closeBtn = document.getElementById('popover-close-btn');
+        const lastLink = document.getElementById('popover-link-2');
+        closeBtn.focus();
+
+        const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+        document.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(lastLink);
+    });
+
+    test('pulls focus back into popover if Tab is pressed while focus is outside', () => {
+        const closeBtn = document.getElementById('popover-close-btn');
+        document.getElementById('outside-btn').focus();
+
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+        document.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(closeBtn);
+    });
+
+    test('does not trap Tab when popover is hidden', () => {
+        document.getElementById('calendar-popover').classList.add('hidden');
+        document.getElementById('outside-btn').focus();
+
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+        document.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(false);
+    });
+});

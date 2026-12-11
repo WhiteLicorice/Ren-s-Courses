@@ -1,12 +1,20 @@
 // faq.js
 // FAQ accordion: hash-based deep linking and TOC in-page scroll handling.
 
+function _focusDetailsSummary(target) {
+    var summary = target.querySelector('summary');
+    if (summary && typeof summary.focus === 'function') {
+        summary.focus({ preventScroll: true });
+    }
+}
+
 function _openDetailsForHash(hash) {
     if (!hash || hash.length <= 1) return;
     var id = hash.substring(1);
     var target = document.getElementById(id);
     if (target && target.tagName === 'DETAILS') {
         target.open = true;
+        _focusDetailsSummary(target);
         // Defer scroll so layout reflects the open state before scrolling.
         setTimeout(function () {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -27,6 +35,7 @@ window.initFaqToc = function () {
             var target = document.getElementById(id);
             if (target && target.tagName === 'DETAILS') {
                 target.open = true;
+                _focusDetailsSummary(target);
                 setTimeout(function () {
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 50);

@@ -568,9 +568,13 @@ async function findCachedNavigation(cache, request) {
 
 async function handleNavigation(request) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), NAVIGATION_FALLBACK_TIMEOUT);
+    let settled = false;
+    let abortTimer = null;
     const networkRequest = fetch(request, { signal: controller.signal })
-        .finally(() => clearTimeout(timeout));
+        .finally(() => {
+            settled = true;
+            if (abortTimer !== null) clearTimeout(abortTimer);
+        });
     networkRequest.catch(() => null);
 
     let cached = null;
@@ -588,6 +592,9 @@ async function handleNavigation(request) {
         const fallbackPromise = new Promise(resolve => {
             fallbackTimer = setTimeout(() => resolve(cached), NAVIGATION_FALLBACK_TIMEOUT);
         });
+        if (!settled) {
+            abortTimer = setTimeout(() => controller.abort(), NAVIGATION_FALLBACK_TIMEOUT);
+        }
         try {
             const response = await Promise.race([
                 networkRequest.then(res => (res && res.ok ? res : cached)).catch(() => cached),

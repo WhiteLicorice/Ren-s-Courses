@@ -182,7 +182,7 @@ async function seedCache(cache, manifest, entries = {}) {
     }
 }
 
-function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fault = {} } = {}) {
+function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fault = {}, fetchImpl = null } = {}) {
     const caches = new MemoryCaches(fault);
     const listeners = new Map();
     const clients = [];
@@ -200,7 +200,8 @@ function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fau
     const context = {
         self,
         caches,
-        fetch: jest.fn(async request => {
+        fetch: jest.fn(async (request, init) => {
+            if (fetchImpl) return fetchImpl(request, init);
             const url = new URL(request.url || request, SCOPE);
             fetches.push(url.pathname);
             if (fetchFailures.has(url.pathname)) throw new Error(`fetch failed: ${url.pathname}`);
@@ -772,5 +773,92 @@ test('navigation handles rejected fetch and cleans up fallback timer without unh
     } finally {
         clearTimeoutSpy.mockRestore();
         process.off('unhandledRejection', onUnhandled);
+    }
+});
+
+test('slow uncached navigation (>3s) is not aborted with synthetic 503', async () => {
+    jest.useFakeTimers();
+    try {
+        let capturedSignal = null;
+        const worker = createWorker({
+            fetchImpl: (request, init) => new Promise((resolve, reject) => {
+                capturedSignal = init?.signal || null;
+                if (capturedSignal) {
+                    capturedSignal.addEventListener('abort', () => {
+                        reject(new Error('AbortError'));
+                    });
+                }
+                setTimeout(() => {
+                    resolve(responseFor('slow uncached html', 'text/html'));
+                }, 5000);
+            }),
+        });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+
+        const event = {
+            request: new Request(urlFor('uncached-slow-page'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const responsePromise = event.respondWith.mock.calls[0][0];
+
+        // Advance past the 3s NAVIGATION_FALLBACK_TIMEOUT
+        await jest.advanceTimersByTimeAsync(3500);
+        expect(capturedSignal?.aborted).toBe(false);
+
+        // Advance to 5s when the slow network response arrives
+        await jest.advanceTimersByTimeAsync(2000);
+        const response = await responsePromise;
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('slow uncached html');
+        expect(capturedSignal?.aborted).toBe(false);
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
+test('slow cached navigation (>3s) falls back to cache and aborts network fetch', async () => {
+    jest.useFakeTimers();
+    try {
+        let capturedSignal = null;
+        const worker = createWorker({
+            fetchImpl: (request, init) => new Promise((resolve, reject) => {
+                capturedSignal = init?.signal || null;
+                if (capturedSignal) {
+                    capturedSignal.addEventListener('abort', () => {
+                        reject(new Error('AbortError'));
+                    });
+                }
+                setTimeout(() => {
+                    resolve(responseFor('slow network html', 'text/html'));
+                }, 5000);
+            }),
+        });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+
+        const event = {
+            request: new Request(urlFor('articles/about'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const responsePromise = event.respondWith.mock.calls[0][0];
+
+        await jest.advanceTimersByTimeAsync(3100);
+        const response = await responsePromise;
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('cached articles/about');
+        expect(capturedSignal?.aborted).toBe(true);
+    } finally {
+        jest.useRealTimers();
     }
 });

@@ -133,3 +133,60 @@ describe('self-hosted keepandroidopen-banner.js behavior', () => {
         expect(document.querySelectorAll('script')).toHaveLength(1);
     });
 });
+
+describe('keepandroidopen-banner.js hardening', () => {
+    function runBannerWithSrc(src) {
+        const script = document.createElement('script');
+        script.src = src;
+        Object.defineProperty(document, 'currentScript', {
+            configurable: true,
+            value: script,
+        });
+        // eslint-disable-next-line no-new-func
+        new Function(bannerSource)();
+    }
+
+    test('sets closeBtn.type to "button" when close button is shown', () => {
+        runBannerWithSrc('https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=on');
+
+        const closeBtn = document.querySelector('#header .kao-banner-close');
+        expect(closeBtn).not.toBeNull();
+        expect(closeBtn.getAttribute('type')).toBe('button');
+    });
+
+    test.each([
+        'javascript:alert(1)',
+        'JAVASCRIPT:alert(1)',
+        'data:text/html,<script>alert(1)</script>',
+        'not-a-valid-url',
+    ])('rejects non-http(s) params.link (%s) and falls back to default link', maliciousLink => {
+        runBannerWithSrc(
+            `https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=off&link=${encodeURIComponent(maliciousLink)}`
+        );
+
+        const link = document.querySelector('#header .kao-banner a');
+        expect(link).not.toBeNull();
+        expect(link.href).toBe('https://keepandroidopen.org/');
+    });
+
+    test('allows valid https params.link', () => {
+        runBannerWithSrc(
+            'https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=off&link=https%3A%2F%2Fexample.org%2Finfo'
+        );
+
+        const link = document.querySelector('#header .kao-banner a');
+        expect(link).not.toBeNull();
+        expect(link.href).toBe('https://example.org/info');
+    });
+
+    test('clamps countdown distance to 0 so negative values never flash past target date', () => {
+        jest.setSystemTime(new Date('2027-01-02T00:00:00Z'));
+
+        runBannerWithSrc('https://example.test/js/keepandroidopen-banner.js?id=header&hidebutton=off');
+
+        const countdown = document.querySelector('#header .kao-banner span');
+        expect(countdown).not.toBeNull();
+        expect(countdown.textContent).not.toContain('-');
+        expect(countdown.textContent).toMatch(/0/);
+    });
+});

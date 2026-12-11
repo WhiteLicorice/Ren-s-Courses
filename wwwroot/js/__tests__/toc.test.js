@@ -641,3 +641,34 @@ describe('malformed URL hash guard (B-043)', () => {
         expect(() => window.generateTOC()).not.toThrow();
     });
 });
+
+describe('generateTOC — deduplicated heading IDs', () => {
+    test('deduplicates generated mainTitle id when it matches an existing body heading id', () => {
+        arrangeWithDOM(() => {
+            document.body.innerHTML = `
+                <article>
+                    <h1>Overview</h1>
+                    <div class="prose">
+                        <h2 id="overview">Overview</h2>
+                        <h2>Overview</h2>
+                    </div>
+                    <div id="toc-content"></div>
+                    <details id="mobile-details" open>
+                        <div id="mobile-toc-content"></div>
+                    </details>
+                </article>
+            `;
+        });
+
+        const mainTitle = document.querySelector('article h1');
+        const bodyHeadings = Array.from(document.querySelectorAll('.prose h2'));
+        const ids = [mainTitle.id, ...bodyHeadings.map(h => h.id)];
+
+        expect(bodyHeadings[0].id).toBe('overview');
+        expect(new Set(ids).size).toBe(3);
+        expect(ids.every(Boolean)).toBe(true);
+
+        const tocTargets = Array.from(document.querySelectorAll('#toc-content a')).map(a => a.dataset.target);
+        expect(tocTargets).toEqual(ids);
+    });
+});

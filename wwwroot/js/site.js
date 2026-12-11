@@ -6,6 +6,7 @@
  */
 document.addEventListener("DOMContentLoaded", () => {
     if (window.addCodeFeatures) window.addCodeFeatures();
+    rewriteProseAnchors();
     if (window.generateTOC) window.generateTOC();
     if (window.initScrollbarDrag) window.initScrollbarDrag();
     if (window.initScrollButton) window.initScrollButton();
@@ -48,6 +49,16 @@ function initSkipToMain() {
 }
 
 window.initSkipToMain = initSkipToMain;
+
+function rewriteProseAnchors() {
+    document.querySelectorAll('.prose a[href^="#"]').forEach(link => {
+        const fragment = link.getAttribute('href');
+        if (!fragment || fragment.length <= 1) return; // bare '#'
+        link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
+    });
+}
+
+window.rewriteProseAnchors = rewriteProseAnchors;
 
 const OFFLINE_STATUS_TIMEOUT = 10000;
 const OFFLINE_REPAIR_TIMEOUT = 120000;

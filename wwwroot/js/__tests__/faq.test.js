@@ -167,3 +167,90 @@ describe('initFaqToc — hashchange listener', () => {
         expect(document.getElementById('q-how-to-enroll').scrollIntoView).toHaveBeenCalledTimes(1);
     });
 });
+
+// ─── summary focus & FAQ prose anchor rewriting ──────────────────────────────
+
+describe('initFaqToc — summary focus', () => {
+    beforeEach(() => {
+        realPushState('/faqs');
+        buildDOM();
+        jest.useFakeTimers();
+        Element.prototype.scrollIntoView = jest.fn();
+        jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+        loadFaqScript();
+        window.initFaqToc();
+    });
+
+    afterEach(() => {
+        jest.runAllTimers();
+        jest.useRealTimers();
+    });
+
+    test('clicking a FAQ TOC link focuses the target <summary>', () => {
+        const summary = document.querySelector('#q-how-to-enroll > summary');
+        const focusSpy = jest.spyOn(summary, 'focus');
+
+        document.querySelector('[data-faq-target="q-how-to-enroll"]').click();
+
+        expect(document.getElementById('q-how-to-enroll').open).toBe(true);
+        expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    test('hashchange focuses the opened <details> <summary>', () => {
+        const summary = document.querySelector('#q-what-is-cmsc > summary');
+        const focusSpy = jest.spyOn(summary, 'focus');
+
+        realPushState('/faqs#q-what-is-cmsc');
+        window.dispatchEvent(new Event('hashchange'));
+
+        expect(document.getElementById('q-what-is-cmsc').open).toBe(true);
+        expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    });
+});
+
+describe('site.js — global .prose #anchor rewrite on pages without TOC (e.g. FAQs)', () => {
+    const siteSource = fs.readFileSync(path.join(__dirname, '../site.js'), 'utf8');
+
+    beforeEach(() => {
+        realPushState('/faqs?course=cmsc11');
+        document.documentElement.dataset.environment = 'Development';
+        document.body.innerHTML = `
+            <details id="q-first">
+                <summary>First</summary>
+                <div class="prose">
+                    <a id="faq-anchor-1" href="#q-second">See second</a>
+                    <a id="faq-bare" href="#">Bare</a>
+                    <a id="faq-ext" href="https://example.com/#frag">External</a>
+                </div>
+            </details>
+            <details id="q-second">
+                <summary>Second</summary>
+                <div class="prose">
+                    <a id="faq-anchor-2" href="#q-first">Back to first</a>
+                </div>
+            </details>
+        `;
+        // eslint-disable-next-line no-new-func
+        new Function(siteSource)();
+    });
+
+    test('rewrites #anchor links across all .prose blocks even when no #toc-content exists', () => {
+        window.rewriteProseAnchors();
+
+        expect(document.getElementById('faq-anchor-1').getAttribute('href'))
+            .toBe('/faqs?course=cmsc11#q-second');
+        expect(document.getElementById('faq-anchor-2').getAttribute('href'))
+            .toBe('/faqs?course=cmsc11#q-first');
+        expect(document.getElementById('faq-bare').getAttribute('href')).toBe('#');
+        expect(document.getElementById('faq-ext').getAttribute('href'))
+            .toBe('https://example.com/#frag');
+    });
+
+    test('re-running rewriteProseAnchors is idempotent and does not double-prefix', () => {
+        window.rewriteProseAnchors();
+        window.rewriteProseAnchors();
+
+        expect(document.getElementById('faq-anchor-1').getAttribute('href'))
+            .toBe('/faqs?course=cmsc11#q-second');
+    });
+});
