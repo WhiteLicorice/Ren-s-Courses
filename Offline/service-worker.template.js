@@ -477,6 +477,7 @@ async function repairOfflineCache() {
         if (fetched.manifest.buildId !== buildId) throw error;
         manifest = fetched.manifest;
         manifestResponse = fetched.response;
+        await cache.put(requestFor(scopeUrl(MANIFEST_PATH), 'default'), fetched.response.clone());
     }
 
     const missing = await missingSnapshotResources(cache, manifest);

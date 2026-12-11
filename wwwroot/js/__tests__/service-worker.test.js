@@ -414,6 +414,50 @@ test('repair failure preserves existing bytes and leaves the error metadata acti
     expect(reply.close).toHaveBeenCalled();
 });
 
+test.each([
+    ['invalid JSON', '{not-valid-json'],
+    ['mismatched schemaVersion', JSON.stringify({ ...manifestFor(BUILD_ID), schemaVersion: 999 })],
+    ['mismatched buildId', JSON.stringify(manifestFor(OLD_BUILD_ID))],
+])('repair overwrites cached manifest with %s and restores ready status', async (_label, corruptManifestBody) => {
+    const manifest = manifestFor(BUILD_ID, ['./', 'articles/about'], ['app.js', 'app.css']);
+    const worker = createWorker({ manifest });
+    const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+    await seedCache(cache, manifest);
+    await cache.put(new Request(urlFor('offline-manifest.json')), responseFor(corruptManifestBody, 'application/json'));
+    await seedMeta(worker.caches, readyMeta(BUILD_ID));
+
+    const beforeReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'get-offline-status' }, ports: [beforeReply] });
+    expect(beforeReply.postMessage).toHaveBeenCalledWith(expect.objectContaining({
+        state: 'error',
+        errorCode: 'cache-invalid',
+    }));
+
+    const repairReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'repair-offline-cache' }, ports: [repairReply] });
+
+    expect(repairReply.postMessage).toHaveBeenCalledWith({
+        type: 'offline-status',
+        state: 'ready',
+        buildId: BUILD_ID,
+        errorCode: null,
+        detail: null,
+    });
+    expect(repairReply.close).toHaveBeenCalled();
+
+    const afterReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'get-offline-status' }, ports: [afterReply] });
+    expect(afterReply.postMessage).toHaveBeenCalledWith({
+        type: 'offline-status',
+        state: 'ready',
+        buildId: BUILD_ID,
+        errorCode: null,
+        detail: null,
+    });
+    const storedManifest = await (await cache.match(new Request(urlFor('offline-manifest.json')))).json();
+    expect(storedManifest).toEqual(manifest);
+});
+
 test('client-detected failures persist through the private worker message', async () => {
     const worker = createWorker();
     await seedMeta(worker.caches, readyMeta(OLD_BUILD_ID));
