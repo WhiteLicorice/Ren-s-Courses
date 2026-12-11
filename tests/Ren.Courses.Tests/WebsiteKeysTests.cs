@@ -307,6 +307,98 @@ public class WebsiteKeysTests
         Assert.DoesNotContain("materials/future-course", remaining);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("css/does-not-exist.css")]
+    [InlineData("/etc/passwd")]
+    [InlineData("/css/site.css")]
+    [InlineData("../Program.cs")]
+    [InlineData("css/../../Program.cs")]
+    [InlineData("..")]
+    [InlineData(@"css\site.css")]
+    [InlineData("css/site.css?v=1")]
+    [InlineData("css/site.css#top")]
+    public void FindAsset_RejectsInvalidMissingRootedOrTraversalPaths(string? path)
+    {
+        Assert.Null(WebsiteKeys.FindAsset(path));
+    }
+
+    [Theory]
+    [InlineData("css/does-not-exist.css")]
+    [InlineData("/etc/passwd")]
+    [InlineData("../Program.cs")]
+    [InlineData("css/site.css?v=1")]
+    [InlineData(@"css\site.css")]
+    public void VersionedAsset_InvalidOrMissingPath_ReturnsOriginalPathUnchanged(string path)
+    {
+        Assert.Equal(path, WebsiteKeys.VersionedAsset(path));
+    }
+
+    [Theory]
+    [InlineData("../escape")]
+    [InlineData("/etc/passwd")]
+    [InlineData("fixture/nested")]
+    [InlineData(@"fixture\nested")]
+    [InlineData("fixture course")]
+    [InlineData("-fixture-course-a")]
+    [InlineData("fixture-course-a-")]
+    [InlineData("fixture.course")]
+    public void AddEffectiveTagPages_RejectsInvalidTraversalAndRootedTags(string badTag)
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [("materials", "<p>catalog</p>")]);
+
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
+
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            SetPosts(contentService, new List<Post<CourseFrontMatter>>
+            {
+                MakePost("bad-tag-post", badTag),
+            });
+
+            var ex = Assert.Throws<InvalidOperationException>(
+                () => WebsiteKeys.AddEffectiveTagPages(svc, contentService));
+            Assert.Contains(badTag, ex.Message);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void AddEffectiveTagPages_NormalizesCaseVariantTagsDeterministicallyToLowercase()
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [("materials", "<p>catalog</p>")]);
+
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
+
+        SetPosts(contentService, new List<Post<CourseFrontMatter>>
+        {
+            MakePost("upper-post", "FIXTURE-COURSE-A"),
+            MakePost("lower-post", "fixture-course-a"),
+        });
+
+        WebsiteKeys.AddEffectiveTagPages(svc, contentService);
+
+        var tagUrls = svc.Options.PagesToGenerate
+            .Select(p => GetUrl(p))
+            .Where(u => u.StartsWith("materials/", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Equal(["materials/fixture-course-a"], tagUrls);
+    }
+
     [Fact]
     public void SiteLayout_CoursesDirectory_IsolatesRelativeFixture()
     {

@@ -57,6 +57,7 @@ internal static class MaterialLayout
 
         var entries = Directory
             .EnumerateFiles(materialsDirectory, "*.md", SearchOption.AllDirectories)
+            .OrderBy(file => file, StringComparer.Ordinal)
             .Select(file => (Path: file, Slug: RawPathSlug(
                 RelativeWithoutExtension(materialsDirectory, file))))
             .ToList();
@@ -146,7 +147,7 @@ internal static class MaterialLayout
 
             var relative = Path.GetRelativePath(
                 materialsRoot, source.Replace('/', Path.DirectorySeparatorChar));
-            if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+            if (IsOutsideRoot(relative))
                 return match.Value;
 
             var published = PublishedMediaPrefix + relative.Replace('\\', '/');
@@ -171,7 +172,7 @@ internal static class MaterialLayout
             if (Path.IsPathRooted(copy.TargetPath))
             {
                 var relative = Path.GetRelativePath(materialsRoot, copy.SourcePath);
-                if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+                if (IsOutsideRoot(relative))
                     continue;
 
                 copies[i] = new ContentToCopy(
@@ -189,6 +190,11 @@ internal static class MaterialLayout
             }
         }
     }
+
+    private static bool IsOutsideRoot(string relative) =>
+        Path.IsPathRooted(relative)
+        || relative.Equals("..", StringComparison.Ordinal)
+        || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
 
     private static string RelativeWithoutExtension(string root, string file) =>
         Path.ChangeExtension(Path.GetRelativePath(root, file), null)!.Replace('\\', '/');

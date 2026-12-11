@@ -725,6 +725,63 @@ public class CourseContentProviderTests
         }
     }
 
+    [Fact]
+    public void GetVisiblePosts_PostWithWhitespacePaddedHiddenTag_Excluded()
+    {
+        var provider = CreateEmptyProvider();
+        provider.GlobalHiddenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "hidden-tag" };
+
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Padded Hidden Tag Post",
+                Published = new DateTime(2026, 3, 1),
+                Type = "Lecture",
+                Tags = new List<string> { "  hidden-tag  " },
+            },
+            Url = "padded-hidden-tag-post",
+            HtmlContent = "<p>Hidden</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { post }, showcaseMode: true);
+
+        Assert.DoesNotContain(post, result);
+    }
+
+    [Fact]
+    public void GetVisiblePosts_SamePublishedDate_BreaksTiesDeterministicallyByOrdinalUrl()
+    {
+        var provider = CreateEmptyProvider();
+        var published = new DateTime(2026, 3, 1);
+        var postB = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Second",
+                Published = published,
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "z-post",
+            HtmlContent = "<p>Z</p>",
+        };
+        var postA = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "First",
+                Published = published,
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "a-post",
+            HtmlContent = "<p>A</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { postB, postA }).ToList();
+
+        Assert.Equal(["a-post", "z-post"], result.Select(p => p.Url).ToList());
+    }
+
     private static CourseContentProvider CreateEmptyProvider()
         => new(CreateServiceWithPosts([]));
 

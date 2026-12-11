@@ -34,7 +34,10 @@ public class FAQContentProvider
 
         return sourcePosts.Where(p =>
             showcaseMode || IsVisibleOutsideShowcase(p.FrontMatter, localNow, localTermStart, localTermEnd)
-        ).OrderBy(p => EffectivePublished(p.FrontMatter, localNow));
+        )
+        .OrderBy(p => EffectivePublished(p.FrontMatter, localNow))
+        .ThenBy(p => p.Url, StringComparer.Ordinal)
+        .ThenBy(p => p.FrontMatter.Question, StringComparer.Ordinal);
     }
 
     // Tagged FAQs are course-scoped: visible iff their course is active AND

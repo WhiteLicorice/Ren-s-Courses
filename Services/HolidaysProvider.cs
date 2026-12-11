@@ -86,7 +86,8 @@ public class HolidaysProvider
     {
         return _holidaysCache
             .Where(h => h.Date >= start && h.Date < end)
-            .OrderBy(h => h.Date);
+            .OrderBy(h => h.Date)
+            .ThenBy(h => h.Name, StringComparer.Ordinal);
     }
 
     // Internal for testing — direct access to fallback logic

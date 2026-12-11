@@ -21,6 +21,15 @@ public static partial class CourseIdentity
     [GeneratedRegex("[^a-z0-9]+", RegexOptions.CultureInvariant)]
     private static partial Regex NonAlphanumericRunRegex();
 
+    [GeneratedRegex(@"^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex RouteKeySlugRegex();
+
+    /// <summary>
+    /// Returns true when <paramref name="key"/> matches the strict route slug allowlist.
+    /// </summary>
+    public static bool IsValidRouteKey(string? key) =>
+        !string.IsNullOrWhiteSpace(key) && RouteKeySlugRegex().IsMatch(key);
+
     /// <summary>
     /// Normalizes a frontmatter <c>type</c> value into a URL-safe lowercase slug:
     /// <list type="bullet">

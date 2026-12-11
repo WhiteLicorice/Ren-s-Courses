@@ -34,10 +34,13 @@ public class CourseContentProvider
 
         return sourcePosts.Where(p =>
             !p.FrontMatter.IsDraft
-            && !(p.FrontMatter.Tags?.Any(t => GlobalHiddenTags.Contains(t)) ?? false)
+            && !(p.FrontMatter.Tags?.Any(t => t is not null && GlobalHiddenTags.Contains(t.Trim())) ?? false)
             && !p.FrontMatter.GetCourseKeys().Any(t => GlobalHiddenTags.Contains(t))
             && (showcaseMode || IsVisibleOutsideShowcase(p.FrontMatter, localTermStart, localTermEnd))
-        ).OrderByDescending(p => p.FrontMatter.Published);
+        )
+        .OrderByDescending(p => p.FrontMatter.Published)
+        .ThenBy(p => p.Url, StringComparer.Ordinal)
+        .ThenBy(p => p.FrontMatter.Title, StringComparer.Ordinal);
     }
 
     // Tagged posts are course-scoped: visible iff their course is active AND

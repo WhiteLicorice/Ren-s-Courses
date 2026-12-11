@@ -33,10 +33,10 @@ public static class OfflineBundleGenerator
         "<base\\b[^>]*\\bhref\\s*=\\s*[\"']([^\"']+)[\"']",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex SourceAttribute = new(
-        "\\bsrc\\s*=\\s*[\"']([^\"']+)[\"']",
+        "<(?:img|script|source|iframe|audio|video|embed|input|track)\\b[^>]*\\bsrc\\s*=\\s*[\"']([^\"']+)[\"']",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex SourceSetAttribute = new(
-        "\\bsrcset\\s*=\\s*[\"']([^\"']+)[\"']",
+        "<(?:img|source)\\b[^>]*\\bsrcset\\s*=\\s*[\"']([^\"']+)[\"']",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex LinkHrefAttribute = new(
         "<link\\b[^>]*\\bhref\\s*=\\s*[\"']([^\"']+)[\"']",
@@ -119,14 +119,17 @@ public static class OfflineBundleGenerator
     {
         var routes = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (var file in Directory.EnumerateFiles(outputRoot, "*.html", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(outputRoot, "*.html", SearchOption.AllDirectories)
+            .OrderBy(f => f, StringComparer.Ordinal))
         {
             var relative = ToUrlPath(Path.GetRelativePath(outputRoot, file));
             if (IsExcludedPath(relative)) continue;
 
             var route = RouteForHtml(relative);
             if (route is null) continue;
-            routes[route] = file;
+            if (!routes.TryAdd(route, file))
+                throw new InvalidOperationException(
+                    $"Duplicate offline route '{route}' from '{routes[route]}' and '{file}'.");
         }
 
         if (routes.Count == 0)
@@ -198,8 +201,8 @@ public static class OfflineBundleGenerator
             var manifestUrl = ResolveLocalReference(match.Groups[1].Value, baseUrl, scopePath);
             if (manifestUrl is null) continue;
 
-            AddAsset(manifestUrl, outputRoot, assets);
-            if (!assets.TryGetValue(manifestUrl.Replace('\\', '/'), out var manifestPath)) continue;
+            var manifestKey = AddAsset(manifestUrl, outputRoot, assets);
+            if (manifestKey is null || !assets.TryGetValue(manifestKey, out var manifestPath)) continue;
             using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
             AddManifestArrayReferences(document.RootElement, "icons", manifestPath, outputRoot, assets);
             AddManifestArrayReferences(document.RootElement, "screenshots", manifestPath, outputRoot, assets);
@@ -334,13 +337,16 @@ public static class OfflineBundleGenerator
         return relativePath.Length == 0 ? null : relativePath + resolved.Query;
     }
 
-    private static void AddAsset(
+    private static string? AddAsset(
         string relativeUrl,
         string outputRoot,
         SortedDictionary<string, string> assets)
     {
-        var path = relativeUrl.Split('?', 2)[0].Split('#', 2)[0];
-        if (path.Length == 0 || IsExcludedPath(path)) return;
+        var withoutFragment = relativeUrl.Split('#', 2)[0];
+        var queryIndex = withoutFragment.IndexOf('?');
+        var path = queryIndex >= 0 ? withoutFragment[..queryIndex] : withoutFragment;
+        var query = queryIndex >= 0 ? withoutFragment[queryIndex..] : string.Empty;
+        if (path.Length == 0 || IsExcludedPath(path)) return null;
         if (Path.IsPathRooted(path))
             throw new InvalidOperationException($"Rooted local reference is not allowed: {relativeUrl}");
 
@@ -353,7 +359,9 @@ public static class OfflineBundleGenerator
         if (!File.Exists(fullPath))
             throw new InvalidOperationException($"Missing local offline reference: {relativeUrl}");
 
-        assets.TryAdd(relativeUrl.Replace('\\', '/'), fullPath);
+        var canonicalKey = ToUrlPath(relativePath) + query;
+        assets.TryAdd(canonicalKey, fullPath);
+        return canonicalKey;
     }
 
     private static string CreateBuildId(

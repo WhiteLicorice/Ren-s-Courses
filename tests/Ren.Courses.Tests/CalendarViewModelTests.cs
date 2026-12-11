@@ -584,6 +584,45 @@ public class CalendarPhtTermWindowTests
         return ctx;
     }
 
+    [Fact]
+    public void Build_UsesInvariantCultureForMonthAndDayLabels_AndBreaksEventTiesByOrdinalTitle()
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+        var previousUiCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            var french = new System.Globalization.CultureInfo("fr-FR");
+            System.Globalization.CultureInfo.CurrentCulture = french;
+            System.Globalization.CultureInfo.CurrentUICulture = french;
+
+            var events = new List<CalendarEvent>
+            {
+                new() { Title = "Zulu Exam", Date = new DateTime(2026, 3, 15), Type = EventType.Deadline },
+                new() { Title = "Alpha Exam", Date = new DateTime(2026, 3, 15), Type = EventType.Deadline },
+            };
+
+            var vm = CalendarViewModel.Build(
+                events,
+                new DateTime(2026, 3, 1),
+                new DateTime(2026, 3, 31),
+                new DateTime(2026, 3, 15));
+
+            var march = Assert.Single(vm.Months);
+            Assert.Equal("March 2026", march.Label);
+
+            var march15 = march.Weeks
+                .SelectMany(w => w.Days)
+                .First(d => d is not null && d.Date == new DateTime(2026, 3, 15))!;
+            Assert.Equal("Sunday, March 15", march15.DateLabel);
+            Assert.Equal(["Alpha Exam", "Zulu Exam"], march15.VisibleEvents.Select(e => e.Title).ToList());
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previousCulture;
+            System.Globalization.CultureInfo.CurrentUICulture = previousUiCulture;
+        }
+    }
+
     private static BlazorStaticContentService<CourseFrontMatter> CreateCourseServiceWithPosts(
         List<Post<CourseFrontMatter>> posts)
     {

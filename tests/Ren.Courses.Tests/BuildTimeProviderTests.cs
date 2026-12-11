@@ -130,4 +130,47 @@ public class BuildTimeProviderTests
         Assert.Equal(DateTimeKind.Utc, parsed.Kind);
         Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0, DateTimeKind.Utc), parsed);
     }
+
+    [Theory]
+    [InlineData(null, "TERM_START")]
+    [InlineData("", "TERM_START")]
+    [InlineData("   ", "TERM_END")]
+    public void ParseTermDate_MissingOrBlank_ThrowsWithVariableName(string? raw, string variableName)
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => BuildTimeProvider.ParseTermDate(raw, variableName));
+
+        Assert.Contains(variableName, ex.Message);
+    }
+
+    [Fact]
+    public void ParseTermDate_MalformedValue_ThrowsWithVariableName()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => BuildTimeProvider.ParseTermDate("not-a-date", "TERM_START"));
+
+        Assert.Contains("TERM_START", ex.Message);
+    }
+
+    [Fact]
+    public void ParseTermDate_PlainLocalDate_ConvertsFromPhilippineTimeToUtc()
+    {
+        var parsed = BuildTimeProvider.ParseTermDate("2026-01-15", "TERM_START");
+
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 1, 14, 16, 0, 0, DateTimeKind.Utc), parsed);
+    }
+
+    [Theory]
+    [InlineData("2026-01-15T00:00:00Z", 2026, 1, 15, 0, 0)]
+    [InlineData("2026-01-15T08:00:00+08:00", 2026, 1, 15, 0, 0)]
+    [InlineData("2026-03-08T02:30:00-05:00", 2026, 3, 8, 7, 30)]
+    public void ParseTermDate_UtcOrExplicitOffset_ProducesExactUtcInstant(
+        string raw, int year, int month, int day, int hour, int minute)
+    {
+        var parsed = BuildTimeProvider.ParseTermDate(raw, "TERM_START");
+
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Utc), parsed);
+    }
 }

@@ -374,6 +374,39 @@ public class MaterialLayoutTests
         Assert.Equal("Content/Materials/course/media", copy.TargetPath);
     }
 
+    [Fact]
+    public void Normalize_AllowsChildDirectoryNamedWithLeadingDots_AndRejectsParentEscape()
+    {
+        using var temp = new TempDir();
+        var materials = Path.Combine(temp.Path, "Materials");
+        var dotChildMedia = Path.Combine(materials, "..notes", "media");
+        var outsideMedia = Path.Combine(temp.Path, "outside");
+        Directory.CreateDirectory(dotChildMedia);
+        Directory.CreateDirectory(outsideMedia);
+
+        var insideImage = Path.Combine(dotChildMedia, "figure.png");
+        var outsideImage = Path.Combine(outsideMedia, "secret.png");
+        File.WriteAllBytes(insideImage, [0x89, 0x50, 0x4E, 0x47]);
+        File.WriteAllBytes(outsideImage, [0x89, 0x50, 0x4E, 0x47]);
+
+        var (service, contentService) = CreateServices();
+        var post = MakePost("fixture-course-a/lab0/fixture-course-a-lab0");
+        post.HtmlContent =
+            $"<p><img src=\"{insideImage.Replace('\\', '/')}\" alt=\"inside\">"
+            + $"<img src=\"{outsideImage.Replace('\\', '/')}\" alt=\"outside\"></p>";
+        contentService.Posts.Add(post);
+        service.Options.PagesToGenerate.Add(Page("articles/fixture-course-a/lab0/fixture-course-a-lab0"));
+        service.Options.ContentToCopyToOutput.Add(new ContentToCopy(dotChildMedia, dotChildMedia));
+        service.Options.ContentToCopyToOutput.Add(new ContentToCopy(outsideMedia, outsideMedia));
+
+        MaterialLayout.Normalize(service, contentService, materials);
+
+        Assert.Contains("src=\"Content/Materials/..notes/media/figure.png\"", post.HtmlContent);
+        Assert.Contains($"src=\"{outsideImage.Replace('\\', '/')}\"", post.HtmlContent);
+        Assert.Equal("Content/Materials/..notes/media", service.Options.ContentToCopyToOutput[0].TargetPath);
+        Assert.Equal(outsideMedia, service.Options.ContentToCopyToOutput[1].TargetPath);
+    }
+
     private static void WriteMaterial(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

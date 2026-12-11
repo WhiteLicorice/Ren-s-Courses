@@ -350,21 +350,42 @@ public static class WebsiteKeys
         return $"{path}?v={hash}";
     }
 
-    private static string? FindAsset(string path)
+    internal static string? FindAsset(string? path)
     {
-        var relativePath = Path.Combine("wwwroot", path.Replace('/', Path.DirectorySeparatorChar));
-        var workingDirectoryPath = Path.GetFullPath(relativePath);
-        if (File.Exists(workingDirectoryPath)) return workingDirectoryPath;
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        if (path.Contains('\\', StringComparison.Ordinal)
+            || path.Contains('?', StringComparison.Ordinal)
+            || path.Contains('#', StringComparison.Ordinal))
+            return null;
+        if (Path.IsPathRooted(path) || path.StartsWith('/'))
+            return null;
+
+        var normalized = path.Replace('/', Path.DirectorySeparatorChar);
+        if (TryResolveContainedAsset(Directory.GetCurrentDirectory(), normalized) is { } workingDirectoryPath)
+            return workingDirectoryPath;
 
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
              directory is not null;
              directory = directory.Parent)
         {
-            var candidate = Path.Combine(directory.FullName, relativePath);
-            if (File.Exists(candidate)) return candidate;
+            if (TryResolveContainedAsset(directory.FullName, normalized) is { } candidate)
+                return candidate;
         }
 
         return null;
+    }
+
+    private static string? TryResolveContainedAsset(string baseDir, string normalized)
+    {
+        var wwwrootRoot = Path.GetFullPath(Path.Combine(baseDir, "wwwroot"));
+        var candidate = Path.GetFullPath(Path.Combine(wwwrootRoot, normalized));
+        var relative = Path.GetRelativePath(wwwrootRoot, candidate);
+        if (Path.IsPathRooted(relative)
+            || relative.Equals("..", StringComparison.Ordinal)
+            || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            return null;
+
+        return File.Exists(candidate) ? candidate : null;
     }
 
     // Non-empty placeholder for content types where individual pages are not needed.
@@ -449,10 +470,26 @@ public static class WebsiteKeys
 
         var normalizedTagPageUrl = tagPageUrl.TrimEnd('/');
         var visiblePosts = new CourseContentProvider(contentService).GetVisiblePosts().ToList();
-        var routeKeys = visiblePosts
+        var rawRouteKeys = visiblePosts
             .SelectMany(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        foreach (var rawKey in rawRouteKeys)
+        {
+            if (Path.IsPathRooted(rawKey)
+                || !CourseIdentity.IsValidRouteKey(rawKey)
+                || MaterialLayout.UrlSlugProblem(rawKey) is not null)
+            {
+                var problem = MaterialLayout.UrlSlugProblem(rawKey) ?? "invalid route key";
+                throw new InvalidOperationException(
+                    $"Invalid tag route key '{rawKey}': {problem}.");
+            }
+        }
+
+        var routeKeys = rawRouteKeys
+            .Select(k => k.ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal)
             .ToList();
         var visibleKeySet = routeKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -468,14 +505,26 @@ public static class WebsiteKeys
             .Select(p => p.Url)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+        var tagPageRoot = Path.GetFullPath(normalizedTagPageUrl);
         foreach (var key in routeKeys)
         {
+            var outputFile = Path.Combine(normalizedTagPageUrl, $"{key}.html");
+            var fullOutputPath = Path.GetFullPath(outputFile);
+            var relativeOutputPath = Path.GetRelativePath(tagPageRoot, fullOutputPath);
+            if (Path.IsPathRooted(relativeOutputPath)
+                || relativeOutputPath.Equals("..", StringComparison.Ordinal)
+                || relativeOutputPath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"Tag route key '{key}' resolves outside '{normalizedTagPageUrl}'.");
+            }
+
             var url = $"{normalizedTagPageUrl}/{key}";
             if (existing.Add(url))
             {
                 svc.Options.PagesToGenerate.Add(new PageToGenerate(
                     url,
-                    Path.Combine(normalizedTagPageUrl, $"{key}.html"),
+                    outputFile,
                     null));
             }
         }

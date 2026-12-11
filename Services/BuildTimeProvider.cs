@@ -109,14 +109,14 @@ public static class BuildTimeProvider
         }
 
         // 3. Initialize Term Dates
-        // TERM_START/TERM_END are Philippine local dates.
-        // Handle both with and without Z suffix (CI env uses plain dates,
-        // launchSettings uses ISO with Z). If Z suffix, treat as-is (already UTC).
-        // Otherwise, parse as Unspecified and convert from PH to UTC.
-        _termStart = ParseTermDate(Environment.GetEnvironmentVariable("TERM_START")!);
+        // TERM_START and TERM_END are Philippine local dates.
+        // Handle both with and without Z or explicit offset (CI env uses plain dates,
+        // launchSettings uses ISO with Z). Explicit offsets convert straight to UTC,
+        // while offset-less dates parse as Unspecified and convert from PH to UTC.
+        _termStart = ParseTermDate(Environment.GetEnvironmentVariable("TERM_START"), "TERM_START");
         Console.WriteLine($"[BuildTimeProvider] SUCCESS: Set TermStart to {_termStart:O}");
 
-        _termEnd = ParseTermDate(Environment.GetEnvironmentVariable("TERM_END")!).AddDays(1);
+        _termEnd = ParseTermDate(Environment.GetEnvironmentVariable("TERM_END"), "TERM_END").AddDays(1);
         Console.WriteLine($"[BuildTimeProvider] SUCCESS: Set TermEnd to {_termEnd:O}");
 
         // 4. Initialize Showcase Mode
@@ -125,18 +125,24 @@ public static class BuildTimeProvider
                       || showcaseMode == "1";
         if (IsShowcaseMode)
         {
-            Console.WriteLine("[BuildTimeProvider] Showcase mode ACTIVE — all content visible regardless of term window.");
+            Console.WriteLine("[BuildTimeProvider] Showcase mode ACTIVE: all content visible regardless of term window.");
         }
         Console.WriteLine($"[BuildTimeProvider] Active courses: {string.Join(", ", ActiveCourses.OrderBy(c => c))}");
         Console.WriteLine("--------------------------------------------------");
     }
 
     // Internal for direct unit testing via InternalsVisibleTo.
-    internal static DateTime ParseTermDate(string raw)
+    internal static DateTime ParseTermDate(string? raw, string variableName = "TERM_DATE")
     {
-        var date = DateTime.Parse(raw, CultureInfo.InvariantCulture);
+        if (string.IsNullOrWhiteSpace(raw))
+            throw new InvalidOperationException($"Missing required environment variable '{variableName}'.");
+
+        if (!DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var date))
+            throw new InvalidOperationException($"Invalid date value '{raw}' for environment variable '{variableName}'.");
+
         if (date.Kind == DateTimeKind.Unspecified)
             return TimeZoneInfo.ConvertTimeToUtc(date, LocalTimeZone);
-        return date.ToUniversalTime();
+
+        return date;
     }
 }
