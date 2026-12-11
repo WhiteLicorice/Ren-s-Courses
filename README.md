@@ -65,7 +65,7 @@ Offline/        service-worker.template.js
 Styles/         app.css, the Tailwind entry point
 wwwroot/        Static assets: js/, css/, fonts/, vendor/, pdfs/
 tests/          e2e/ (Playwright), fixtures/ (with the e2e fixture site), Ren.Courses.Tests/ (xUnit)
-.github/        workflows/build-and-publish.yml and utils/generate_feed.py
+.github/        workflows/ (build-and-publish.yml, ci-verify.yml) and utils/ (generate_feed.py, should_build.py, check_content.sh, check_pdf_generation.py, check_conflict_markers.sh)
 output/         Generated site. Not tracked.
 output-e2e/     Generated fixture site for Playwright. Not tracked.
 artifacts/      Toolchain and PDF caches. Not tracked.
@@ -208,7 +208,7 @@ The sentinel color range `#100000` to `#10FFFF` is reserved. Never use it in a `
 
 Theme switching costs a diagram nothing. Each step renders once with sentinel colors that become `var(--dg-*)` references, so flipping `data-theme` repaints through CSS with zero Mermaid calls.
 
-To add a theme, do two things. Add one entry to `Models/SiteThemeRegistry.cs` naming the site theme, the Mermaid theme it harvests from, the browser-chrome color, and the drop-shadow flood color. Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="rens-courses-light"]`.
+To add a theme, do two things. Add one `SiteTheme` entry to `Models/SiteThemeRegistry.cs` with all seven positional parameters (`Name`, `DisplayName`, `Group`, `ColorScheme`, `MermaidTheme`, `ThemeColor`, and `ShadowFlood`). Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="rens-courses-light"]`.
 
 The renderer generates a `--dg-*` block for every registry entry, so no JavaScript change is needed. Add your own `--dg-*` block in `site.css` only when the harvested palette is not what you want.
 

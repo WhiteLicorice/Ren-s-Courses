@@ -19,14 +19,15 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 17 suites, 350+ tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 399+ tests (6 skipped without depot) | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 97+ tests | Yes |
+| JS | `npm test` | 18 suites, 393 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 472 tests (6 skipped without depot) | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 107 tests | Yes |
+| Task board | `python tasks/validate_board.py && python -m unittest tasks/test_validate_board.py` | 16 tests (54 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
-| End-to-end | `npm run test:e2e` | 352 tests | No |
+| End-to-end | `npm run test:e2e` | 359 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 17 suites (350+ tests), the .NET gate runs 399+ tests (with 6 material-depot tests skipped when the private depot is absent), and the Python gate runs 97+ tests in `.github/utils/` plus 11 board-validator tests covering 54 backlog records in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (393 tests), the .NET gate runs 472 tests (466 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 54 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -69,7 +70,7 @@ var fm = post.FrontMatter;   // deserialized
 var md = post.RawMarkdown;   // "---\ntitle: Test\n..."
 ```
 
-Most tests need no file on disk. Three fixture files are the exception. The suites depend on all three. `tests/fixtures/diagram-fixtures.js` and `tests/Ren.Courses.Tests/DiagramFixtures.cs` hold the shared diagram matrix that Jest and Playwright both read. `tests/fixtures/toc-fixtures.js` holds the article page that `toc.spec.js` serves. No test may depend on a live material. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
+Most tests need no file on disk. Five fixture files are the exception. The suites depend on all five. `tests/fixtures/diagram-fixtures.js` and `tests/Ren.Courses.Tests/DiagramFixtures.cs` hold the shared diagram matrix that Jest and Playwright both read. `tests/fixtures/toc-fixtures.js` holds the article page that `toc.spec.js` serves. `tests/fixtures/table-code-fixtures.js` holds the table inline-code page that `table-code.spec.js` serves. `tests/fixtures/material-slugs.json` holds the shared slug table verified by both .NET and Python tests. No test may depend on a live material. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
 
 ## JS (Jest)
 
@@ -89,17 +90,17 @@ npx jest --coverage       # with coverage
 | `faq.js` | `replaceState` on a quick-link click, `_openDetailsForHash`, and the `hashchange` listener |
 | `calendar.js` | `filterCalendarMulti`, `toggleCalendarTag`, `clearCalendarFilter`, `initCalendarNav`, `changeMonth`, and the event popover |
 | `course-filter.js` | `initCourseFilter` restore from `localStorage`, `toggleCourseFilter`, and `clearCourseFilter` |
-| `code-features.js` | Wrapping, the double-wrap guard, language labels, and the copy button |
+| `code-features.js` | Wrapping, the double-wrap guard, language labels, the copy button, and mobile horizontal-overflow cues and touch-target guards (`mobile-ergonomics.test.js`) |
 | `interactive-diagrams.js` | Lazy Mermaid loading, fit and narrow and pan selection, the 14px label floor, direction rewriting, height reservation, overflow cues, resize, theme handling, both fallback paths, and manual step navigation |
 | `keepandroidopen-banner.js` | Self-hosted banner script loading from `site.js`, `document.baseURI` resolution, offline and duplicate guards, and zero third-party network calls |
+| `offline-tooltip.js` | Offline status tooltip toggle, dismissal, and accessibility state, through `offline-status.test.js` |
 | `scroll-button.js` | The click scrolls to the top, and the absent button is a no-op |
+| `scrollbars.js` | Custom scrollbar drag state and duplicate-listener guards, through `scrollbars.test.js` |
 | `showcase-filter.js` | Multi-select School Year and Course chip filtering, live cross-filtered counts, empty state, reset, collapse/expand all, `data-initial-course` deep links, and idempotent init |
 | `submission-menu.js` | Dropdown state, outside-click dismissal, Escape, and idempotent setup |
-| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile select sync, legacy `dark`/`light` migration, and the `rens-courses-dark` default fallback |
-| `site.js` | Offline status and lifecycle, through `offline-status.test.js` and `offline-lifecycle.test.js` |
+| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile select sync, legacy `dark`/`light` migration, the `rens-courses-dark` default fallback, and WCAG AA contrast checks across all 17 themes (`theme-contrast.test.js`) |
+| `site.js` | Offline status and lifecycle (`offline-status.test.js`, `offline-lifecycle.test.js`), plus skip-to-main focus handling (`skip-to-main.test.js`) |
 | `Offline/service-worker.template.js` | Snapshot install, incremental update copy, validation, repair, and navigation fallback, through `service-worker.test.js` |
-
-`wwwroot/js/scrollbars.js` has no Jest suite. Playwright covers its behavior instead.
 
 `wwwroot/js/__tests__/setup.js` applies the `innerText` polyfill and the `IntersectionObserver` stub before every suite.
 
@@ -111,7 +112,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 97+ tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 107 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v
@@ -226,6 +227,8 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | `fixture-site.spec.js` | Guards: the server under test is the fixture site, and it publishes no live article, course, or PDF |
 
 ## What CI Runs
+
+`.github/workflows/ci-verify.yml` runs on pushes to `staging`, pull requests targeting `master` or `staging`, and manual dispatch. Its `verify` job checks out recursive submodules, runs `check_conflict_markers.sh`, installs Node dependencies with `npm ci`, runs the JS gate (`npm test`), builds the site in Release, runs the .NET gate, runs the `.github/utils/` Python suite, and runs `tasks/validate_board.py` plus `tasks/test_validate_board.py` without deploying.
 
 `.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. The order is:
 

@@ -341,7 +341,7 @@ Confirmed 2026-08-21:
 
 - **The static output ships no Blazor runtime.** `Components/App.razor` loads plain `<script src>` tags only. A search of `output` for `blazor*.js` or `_framework` returns nothing, and no `@rendermode` is applied anywhere in `Components/` or `Program.cs`. The `DOMContentLoaded` handler in `wwwroot/js/site.js` is the only init path that has ever run in a browser.
 - An `OnAfterRenderAsync` override in a page component is therefore dead code. The overrides in `Blog.razor` and `Calendar.razor` were removed. Their `@inject IJSRuntime` went too, along with the four `ctx.JSInterop.SetupVoid(...)` lines that existed only to stop bUnit's strict JSInterop from throwing. `BlogPageTests.Article_RendersWithoutIssuingAnyJavaScriptInterop` is the standing guard. It fails if any page component starts issuing interop again.
-- Related shape left in place: `scroll-button.js` and `calendar.js` register `scroll` and `document` listeners unguarded inside their init functions. That is harmless while `site.js` is the single caller. They will double-register if an interactive render mode is ever introduced.
+- Listener registration is guarded against duplicates: `calendar.js` (`document._calendarExpansionBound`), `scroll-button.js`, and `scrollbars.js` all guard their listener setup so repeated init calls cannot double-register handlers.
 
 ## Test Harness Traps
 
