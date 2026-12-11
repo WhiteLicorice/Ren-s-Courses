@@ -145,8 +145,8 @@ function updateOfflineStatus(status, token = null) {
 
     badge.setAttribute('aria-label', copy.label);
     badge.setAttribute('aria-describedby', tooltip?.id || 'offline-status-tooltip');
-    badge.setAttribute(
-        'aria-disabled', state === 'updating' || nextStatus.errorCode === 'unsupported' ? 'true' : 'false');
+    badge.setAttribute('aria-busy', state === 'updating' ? 'true' : 'false');
+    badge.removeAttribute('aria-disabled');
     badge.removeAttribute('title');
 
     const liveRegion = document.querySelector('[data-offline-live-region]');

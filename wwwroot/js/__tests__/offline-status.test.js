@@ -31,7 +31,7 @@ beforeEach(() => {
                     class="offline-status-control"
                     aria-label="Offline status: updating" aria-describedby="offline-status-tooltip"
                     aria-controls="offline-status-tooltip" aria-expanded="false"
-                    aria-disabled="true">
+                    aria-busy="true">
                     <span data-offline-icon aria-hidden="true"></span>
                 </button>
                 <span id="offline-status-tooltip" data-offline-tooltip class="offline-status-tooltip" role="tooltip"></span>
@@ -101,7 +101,8 @@ test('uses non-actionable copy when service workers are unsupported', () => {
     const badge = document.querySelector('#offline-status-badge');
     expect(document.querySelector('#offline-status-tooltip').textContent).toBe(expected);
     expect(badge.getAttribute('aria-label')).toBe('Offline status: unavailable');
-    expect(badge.getAttribute('aria-disabled')).toBe('true');
+    expect(badge.getAttribute('aria-busy')).toBe('false');
+    expect(badge.hasAttribute('aria-disabled')).toBe(false);
 });
 
 test('does not duplicate state announcements', () => {
@@ -135,7 +136,7 @@ describe('NavMenu offline tooltip markup (B-040 / B-009)', () => {
 });
 
 describe('offline tooltip touch/click disclosure (B-009)', () => {
-    test('toggles tooltip open and closed on click/tap, even when aria-disabled is true', () => {
+    test('toggles tooltip open and closed on click/tap, even while aria-busy is true', () => {
         const badge = document.querySelector('#offline-status-badge');
         expect(badge.getAttribute('aria-expanded')).toBe('false');
         expect(badge.hasAttribute('data-tooltip-open')).toBe(false);

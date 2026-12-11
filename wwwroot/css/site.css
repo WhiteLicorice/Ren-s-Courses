@@ -842,8 +842,12 @@ summary:focus-visible {
     color: var(--offline-error);
 }
 
-#offline-status-badge[aria-disabled="true"] {
+#offline-status-badge[aria-busy="true"] {
     cursor: wait;
+}
+
+#offline-status-badge[data-offline-error-code="unsupported"] {
+    cursor: default;
 }
 
 .offline-status-control {
