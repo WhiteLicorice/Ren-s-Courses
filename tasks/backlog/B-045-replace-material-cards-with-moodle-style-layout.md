@@ -1,6 +1,6 @@
 # B-045 — Replace material cards with Moodle-inspired traditional material layout
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner UI/UX request on 2026-12-11 (mockup approved with multi-course toggle)
 **Depends on:** B-048
@@ -43,8 +43,8 @@ Replacing `ProjectsList.razor` (Showcase) or `Bookings.razor` unless requested b
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

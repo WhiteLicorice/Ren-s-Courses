@@ -1,6 +1,6 @@
 # B-042 — Fix remaining WCAG AA contrast and typography defects
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Impeccable audit of 2026-12-11 at commit 04e2d00 (Findings N-06, N-07, N-08, N-11, N-19)
 **Depends on:** —
@@ -37,8 +37,8 @@ Accent tag contrast on `PostsList`/`Blog`/`Bookings` (tracked by `B-007`).
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

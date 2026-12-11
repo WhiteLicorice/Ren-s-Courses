@@ -1,6 +1,6 @@
 # B-041 — Fix accessibility semantics, landmarks, and external link safety
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Impeccable audit of 2026-12-11 at commit 04e2d00 (Findings N-02, N-03, N-04, N-05, N-09, N-10, N-12, N-13, N-14)
 **Depends on:** —
@@ -39,8 +39,8 @@ Phone tap target sizing (tracked by `B-003`).
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

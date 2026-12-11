@@ -1,6 +1,6 @@
 # B-043 — Harden client JS guards, deterministic footer year, and dead code cleanup
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Ponytail + Impeccable audits of 2026-12-11 at commit 04e2d00 (Ponytail #9–#12, Impeccable N-15–N-18)
 **Depends on:** —
@@ -39,8 +39,8 @@ Interactive diagram layout changes.
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

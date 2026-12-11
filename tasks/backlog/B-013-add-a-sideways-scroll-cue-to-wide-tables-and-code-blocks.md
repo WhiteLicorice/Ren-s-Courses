@@ -1,6 +1,6 @@
 # B-013 — Add a sideways scroll cue to wide tables and code blocks
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** `audits/impeccable-audit.md` finding 11 (P3).
 **Depends on:** —
@@ -36,8 +36,8 @@ A change to how tables wrap.
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

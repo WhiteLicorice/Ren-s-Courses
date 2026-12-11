@@ -1,6 +1,6 @@
 # B-003 — Raise phone tap targets to 44 pixels
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner, 2026-11-10: phone suitability. `audits/impeccable-audit.md` findings 3 and 14, `audits/ponytail-audit.md` finding 11.
 **Depends on:** B-001
@@ -52,8 +52,8 @@ The mobile table of contents links (B-004). The footer credit text links and the
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

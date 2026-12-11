@@ -1,6 +1,6 @@
 # B-011 — Add a phone project to the Playwright suite
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** `audits/ponytail-audit.md` finding 16.
 **Depends on:** —
@@ -37,8 +37,8 @@ Fixing the defects that the new project finds. File a ticket for each one.
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

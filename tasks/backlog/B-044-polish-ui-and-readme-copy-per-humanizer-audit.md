@@ -1,6 +1,6 @@
 # B-044 — Polish UI and README copy per Humanizer audit
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Humanizer audit of 2026-12-11 at commit 04e2d00 (Findings C-01..C-05)
 **Depends on:** —
@@ -39,8 +39,8 @@ Rewriting `PLAYBOOK.md` or `TESTING.md`.
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).

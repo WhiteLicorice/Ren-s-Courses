@@ -106,19 +106,19 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | --- | --- | --- | --- |
 | B-001 | [Remove Play and Speed from the diagram widget](backlog/B-001-remove-play-and-speed-from-the-diagram-widget.md) | DONE | B-010 |
 | B-002 | [Measure the Playwright timeout again after the playback tests leave](backlog/B-002-measure-the-playwright-timeout-again.md) | TODO | B-001 |
-| B-003 | [Raise phone tap targets to 44 pixels](backlog/B-003-raise-phone-tap-targets-to-44-pixels.md) | TODO | B-001 |
+| B-003 | [Raise phone tap targets to 44 pixels](backlog/B-003-raise-phone-tap-targets-to-44-pixels.md) | DONE | B-001 |
 | B-004 | [Make the mobile table of contents usable by touch](backlog/B-004-make-the-mobile-table-of-contents-usable-by-touch.md) | DONE | — |
 | B-005 | [Make calendar agenda labels readable on a phone](backlog/B-005-make-calendar-agenda-labels-readable.md) | DONE | — |
 | B-006 | [Fix status badge contrast on material cards](backlog/B-006-fix-status-badge-contrast-on-material-cards.md) | DONE | — |
-| B-007 | [Fix accent tag contrast and size](backlog/B-007-fix-accent-tag-contrast-and-size.md) | TODO | — |
+| B-007 | [Fix accent tag contrast and size](backlog/B-007-fix-accent-tag-contrast-and-size.md) | DONE | — |
 | B-008 | [Allow text selection on the calendar page](backlog/B-008-allow-text-selection-on-the-calendar-page.md) | DONE | — |
 | B-009 | [Show the offline status explanation on touch](backlog/B-009-show-the-offline-status-explanation-on-touch.md) | DONE | — |
 | B-010 | [Fetch only changed entries when the offline snapshot updates](backlog/B-010-fetch-only-changed-entries-when-the-offline-snapshot-updates.md) | DONE | — |
-| B-011 | [Add a phone project to the Playwright suite](backlog/B-011-add-a-phone-project-to-the-playwright-suite.md) | TODO | — |
+| B-011 | [Add a phone project to the Playwright suite](backlog/B-011-add-a-phone-project-to-the-playwright-suite.md) | DONE | — |
 | B-012 | [Keep inline code in table cells at a readable size](backlog/B-012-keep-inline-code-in-table-cells-at-a-readable-size.md) | DONE | — |
-| B-013 | [Add a sideways scroll cue to wide tables and code blocks](backlog/B-013-add-a-sideways-scroll-cue-to-wide-tables-and-code-blocks.md) | TODO | — |
+| B-013 | [Add a sideways scroll cue to wide tables and code blocks](backlog/B-013-add-a-sideways-scroll-cue-to-wide-tables-and-code-blocks.md) | DONE | — |
 | B-014 | [Stop the diagram widget height from changing between steps](backlog/B-014-stop-the-diagram-widget-height-from-changing-between-steps.md) | DONE | B-001 |
-| B-015 | [Hide decorative marks from assistive technology and restore footer link contrast](backlog/B-015-hide-decorative-marks-and-restore-footer-link-contrast.md) | TODO | — |
+| B-015 | [Hide decorative marks from assistive technology and restore footer link contrast](backlog/B-015-hide-decorative-marks-and-restore-footer-link-contrast.md) | DONE | — |
 | B-016 | [Create the RensMaterialDepot repository and its read credential](backlog/B-016-create-the-rensmaterialdepot-repository-and-its-read-credential.md) | DONE | — |
 | B-017 | [Copy the Content commits into RensMaterialDepot](backlog/B-017-copy-the-content-commits-into-rensmaterialdepot.md) | DONE | B-016, B-021 |
 | B-018 | [Pull RensMaterialDepot into Content at build time](backlog/B-018-pull-rensmaterialdepot-into-content-at-build-time.md) | DONE | B-017 |
@@ -131,9 +131,9 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | TODO | — |
 | B-026 | [Let two site builds run at once on one machine](backlog/B-026-let-two-site-builds-run-at-once-on-one-machine.md) | DONE | — |
 | B-027 | [Cache the Tectonic directory that the generator reads](backlog/B-027-cache-the-tectonic-directory-that-the-generator-reads.md) | IN PROGRESS | — |
-| B-028 | [Make the diagram fixture carry the production control classes](backlog/B-028-make-the-diagram-fixture-carry-the-production-control-classes.md) | TODO | — |
+| B-028 | [Make the diagram fixture carry the production control classes](backlog/B-028-make-the-diagram-fixture-carry-the-production-control-classes.md) | DONE | — |
 | B-029 | [Test the diagram live region per action and on manual scroll](backlog/B-029-test-the-diagram-live-region-per-action-and-on-manual-scroll.md) | DONE | — |
-| B-030 | [Make the content guard check more than one Markdown file](backlog/B-030-make-the-content-guard-check-more-than-one-markdown-file.md) | TODO | B-018 |
+| B-030 | [Make the content guard check more than one Markdown file](backlog/B-030-make-the-content-guard-check-more-than-one-markdown-file.md) | DONE | B-018 |
 | B-031 | [Align the page URL and the feed segment with the material slug](backlog/B-031-align-the-page-url-and-the-feed-segment-with-the-material-slug.md) | TODO | — |
 | B-032 | [Make the relative fixture profile work without a depot checkout](backlog/B-032-make-the-relative-fixture-profile-work-without-a-depot-checkout.md) | TODO | — |
 | B-033 | [Make the generator npm install include dev dependencies](backlog/B-033-make-the-generator-npm-install-include-dev-dependencies.md) | TODO | — |
@@ -144,13 +144,13 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-038 | [Wire calendar popover dismissal and fix case-insensitive course filtering](backlog/B-038-wire-calendar-popover-dismissal-and-fix-case-insensitive-filtering.md) | DONE | — |
 | B-039 | [Remove or pin third-party keepandroidopen.org script](backlog/B-039-remove-or-pin-third-party-keepandroidopen-script.md) | DONE | — |
 | B-040 | [Fix offline tooltip selector mismatch in NavMenu](backlog/B-040-fix-offline-tooltip-selector-mismatch.md) | DONE | — |
-| B-041 | [Fix accessibility semantics, landmarks, and external link safety](backlog/B-041-fix-accessibility-semantics-landmarks-and-external-links.md) | TODO | — |
-| B-042 | [Fix remaining WCAG AA contrast and typography defects](backlog/B-042-fix-wcag-contrast-and-typography-defects.md) | TODO | — |
-| B-043 | [Harden client JS guards, deterministic footer year, and dead code cleanup](backlog/B-043-harden-client-js-guards-deterministic-year-and-cleanup.md) | TODO | — |
-| B-044 | [Polish UI and README copy per Humanizer audit](backlog/B-044-polish-ui-and-readme-copy-per-humanizer-audit.md) | TODO | — |
-| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | TODO | B-048 |
+| B-041 | [Fix accessibility semantics, landmarks, and external link safety](backlog/B-041-fix-accessibility-semantics-landmarks-and-external-links.md) | DONE | — |
+| B-042 | [Fix remaining WCAG AA contrast and typography defects](backlog/B-042-fix-wcag-contrast-and-typography-defects.md) | DONE | — |
+| B-043 | [Harden client JS guards, deterministic footer year, and dead code cleanup](backlog/B-043-harden-client-js-guards-deterministic-year-and-cleanup.md) | DONE | — |
+| B-044 | [Polish UI and README copy per Humanizer audit](backlog/B-044-polish-ui-and-readme-copy-per-humanizer-audit.md) | DONE | — |
+| B-045 | [Replace material cards with Moodle-inspired traditional material layout](backlog/B-045-replace-material-cards-with-moodle-style-layout.md) | DONE | B-048 |
 | B-046 | [Redesign Showcase for multiple School Years with overlapping courses](backlog/B-046-redesign-showcase-for-multiple-school-years-and-courses.md) | DONE | — |
-| B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | TODO | — |
+| B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | DONE | — |
 | B-048 | [Define formal CourseFrontMatter metadata schema](backlog/B-048-define-formal-course-frontmatter-metadata-schema.md) | DONE | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.

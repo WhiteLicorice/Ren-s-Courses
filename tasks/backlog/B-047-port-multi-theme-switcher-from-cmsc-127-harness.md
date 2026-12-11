@@ -1,6 +1,6 @@
 # B-047 — Port multi-theme palette and switcher from cmsc-127-harness
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner UI/UX request on 2026-12-11 (mockup approved; default theme: Ren's Courses Dark)
 **Depends on:** —
@@ -45,8 +45,8 @@ Removing `SiteThemeRegistry.cs` or adding a Blazor WebAssembly runtime.
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates; ready for local `dotnet test` and `npm run test:e2e`).
