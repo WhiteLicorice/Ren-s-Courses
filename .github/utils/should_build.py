@@ -15,7 +15,6 @@ import argparse
 import datetime
 import os
 import sys
-from glob import glob
 from pathlib import Path
 from typing import Iterable, NamedTuple, Optional, Union
 
@@ -68,7 +67,9 @@ def release_due(
     for content_dir in dirs:
         if not content_dir:
             continue
-        for filepath in sorted(glob(os.path.join(content_dir, "**", "*.md"), recursive=True)):
+        if not os.path.isdir(content_dir):
+            continue
+        for filepath in generate_feed.iter_markdown_files(os.fspath(content_dir)):
             try:
                 with open(filepath, "r", encoding="utf-8") as handle:
                     metadata = frontmatter.load(handle).metadata or {}

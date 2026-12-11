@@ -1248,6 +1248,94 @@ Body
             self.assertIn("TERM_END", str(ctx.exception))
             self.assertFalse(Path(output_dir, "feed.xml").exists())
 
+    def test_build_course_key_does_not_double_append_existing_suffix(self):
+        self.assertEqual("cmsc-124-lec", generate_feed.build_course_key("cmsc-124", "Lecture"))
+        self.assertEqual("cmsc-124-lec", generate_feed.build_course_key("cmsc-124-lec", "Lecture"))
+        self.assertEqual("CMSC-124-LEC", generate_feed.build_course_key("CMSC-124-LEC", "Lecture"))
+        self.assertEqual("cmsc-124-lab", generate_feed.build_course_key("cmsc-124-lab", "Laboratory"))
+        self.assertEqual("cmsc-124-lec-lab", generate_feed.build_course_key("cmsc-124-lec", "Laboratory"))
+        self.assertEqual("-lec-lec", generate_feed.build_course_key("-lec", "Lecture"))
+        self.assertEqual("", generate_feed.build_course_key("   ", "Lecture"))
+        self.assertEqual("", generate_feed.build_course_key(None, "Lecture"))
+
+        self.assertEqual(
+            ["cmsc-124-lec"],
+            generate_feed.effective_course_keys(["cmsc-124-lec", "cmsc-124"], "Lecture"),
+        )
+        self.assertEqual(
+            ["cmsc-124-lec"],
+            generate_feed.feed_course_keys(["cmsc-124-lec"], "Lecture"),
+        )
+        self.assertEqual(
+            ["CMSC-124-LEC"],
+            generate_feed.feed_course_keys(["CMSC-124-LEC"], "Lecture"),
+        )
+
+    def test_already_suffixed_tag_with_matching_type_does_not_emit_double_suffixed_feed(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "cmsc-124-lec1.md",
+                """---
+title: Already Suffixed Lecture
+published: 2026-05-20
+tags:
+  - cmsc-124-lec
+type: Lecture
+lead: Tag already carries the -lec suffix.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="cmsc-124-lec",
+            )
+
+            tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
+            self.assertEqual(["feed-cmsc-124-lec.xml"], tag_feeds)
+
+    def test_generate_rss_xml_formats_pubdate_with_rfc2822(self):
+        posts = [
+            {
+                "title": "Date Format Post",
+                "subtitle": "",
+                "url": "articles/date-format",
+                "date": datetime.datetime(2026, 5, 20, 0, 0, tzinfo=datetime.timezone.utc),
+                "tags": [],
+                "abstract": "Checks locale-independent RFC 2822 pubDate.",
+            }
+        ]
+
+        with mock.patch("email.utils.format_datetime", wraps=generate_feed.email.utils.format_datetime) as fmt:
+            xml_text = generate_feed.generate_rss_xml(posts)
+            fmt.assert_called_once_with(posts[0]["date"])
+
+        root = ET.fromstring(xml_text)
+        self.assertEqual(
+            "Wed, 20 May 2026 00:00:00 +0000",
+            root.findtext("./channel/item/pubDate"),
+        )
+
+    def test_missing_content_dir_raises_file_not_found(self):
+        with tempfile.TemporaryDirectory() as temp_dir, tempfile.TemporaryDirectory() as output_dir:
+            missing_dir = str(Path(temp_dir, "does-not-exist"))
+            with self.assertRaises(FileNotFoundError) as ctx:
+                self._run_generate_feed(
+                    missing_dir,
+                    output_dir,
+                    static_gen_time="2026-05-25T23:20:01Z",
+                    term_start="2026-01-19",
+                    term_end="2026-05-26",
+                )
+            self.assertIn(missing_dir, str(ctx.exception))
+            self.assertFalse(Path(output_dir, "feed.xml").exists())
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

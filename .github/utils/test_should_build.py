@@ -543,6 +543,30 @@ class ShouldBuildTests(unittest.TestCase):
 
             self.assertFalse(build)
 
+    def test_release_due_discovers_dot_directory_and_skips_md_directory(self):
+        with tempfile.TemporaryDirectory() as materials:
+            # A directory ending in .md must be skipped, not treated as a material file.
+            Path(materials, "notes.md").mkdir()
+            # A material inside a dot-prefixed directory must be discovered like generate_feed.
+            self._write_material(materials, ".hidden-dir/act15.md", "2026-11-12")
+
+            due = should_build.release_due(
+                Path(materials),
+                should_build.generate_feed.parse_date("2026-11-11T14:10:51Z"),
+                should_build.generate_feed.parse_date("2026-11-11T16:12:00Z"),
+            )
+            self.assertIsNotNone(due)
+            self.assertIn("act15.md", due)
+
+            build, reason = should_build.decide(
+                "9e9af1b",
+                [self._deployed("netlify-pages", "9e9af1b", "2026-11-11T14:10:51Z")],
+                materials,
+                should_build.generate_feed.parse_date("2026-11-11T16:12:00Z"),
+            )
+            self.assertTrue(build)
+            self.assertIn("act15.md", reason)
+
     @staticmethod
     def _write_material(
         materials: str,
