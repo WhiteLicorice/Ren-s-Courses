@@ -7,7 +7,6 @@
     <label for="@SelectId" class="sr-only">Color theme</label>
     <select id="@SelectId"
             data-theme-select
-            aria-label="Color theme"
             class="@($"theme-select {SelectClass}".Trim())">
         @foreach (var group in SiteThemeRegistry.Groups)
         {

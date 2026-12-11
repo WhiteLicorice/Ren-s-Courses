@@ -110,9 +110,10 @@ public static class BuildTimeProvider
 
         // 3. Initialize Term Dates
         // TERM_START and TERM_END are Philippine local dates.
-        // Handle both with and without Z or explicit offset (CI env uses plain dates,
-        // launchSettings uses ISO with Z). Explicit offsets convert straight to UTC,
-        // while offset-less dates parse as Unspecified and convert from PH to UTC.
+        // Handle both plain dates and ISO timestamps with Z or explicit offsets
+        // (CI env and launchSettings use YYYY-MM-DD dates). Explicit offsets convert
+        // straight to UTC, while offset-less dates parse as Unspecified and convert
+        // from PH to UTC.
         _termStart = ParseTermDate(Environment.GetEnvironmentVariable("TERM_START"), "TERM_START");
         Console.WriteLine($"[BuildTimeProvider] SUCCESS: Set TermStart to {_termStart:O}");
 
@@ -127,7 +128,7 @@ public static class BuildTimeProvider
         {
             Console.WriteLine("[BuildTimeProvider] Showcase mode ACTIVE: all content visible regardless of term window.");
         }
-        Console.WriteLine($"[BuildTimeProvider] Active courses: {string.Join(", ", ActiveCourses.OrderBy(c => c))}");
+        Console.WriteLine($"[BuildTimeProvider] Active courses: {string.Join(", ", ActiveCourses.OrderBy(c => c, StringComparer.OrdinalIgnoreCase))}");
         Console.WriteLine("--------------------------------------------------");
     }
 

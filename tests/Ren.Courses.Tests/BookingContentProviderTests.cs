@@ -50,6 +50,28 @@ public class BookingContentProviderTests
         Assert.Contains(booking, result);
     }
 
+    [Fact]
+    public void GetVisiblePosts_WhitespaceOnlyTags_TreatedAsUntaggedAndIncluded()
+    {
+        var provider = CreateEmptyProvider();
+        var booking = new Post<BookingFrontmatter>
+        {
+            FrontMatter = new BookingFrontmatter
+            {
+                Name = "Whitespace Tag Consultation",
+                Calendar = "https://cal.com/renscourses/whitespace",
+                Desc = "Book an appointment.",
+                Tags = ["", "   ", "	"],
+            },
+            Url = "whitespace-tag-consultation",
+            HtmlContent = "<p>booking</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { booking }, showcaseMode: false);
+
+        Assert.Contains(booking, result);
+    }
+
     // ----------------------------------------------------------------
     // 4. Showcase mode bypasses the active-course check
     // ----------------------------------------------------------------

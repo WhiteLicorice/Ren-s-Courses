@@ -27,8 +27,8 @@ public class CourseContentProvider
     internal IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts(
         IEnumerable<Post<CourseFrontMatter>> sourcePosts, bool showcaseMode)
     {
-        var localTermStart = TimeZoneInfo.ConvertTimeFromUtc(BuildTimeProvider.TermStart, BuildTimeProvider.LocalTimeZone);
-        var localTermEnd = TimeZoneInfo.ConvertTimeFromUtc(BuildTimeProvider.TermEnd, BuildTimeProvider.LocalTimeZone);
+        var localTermStart = BuildTimeProvider.LocalTermStart;
+        var localTermEnd = BuildTimeProvider.LocalTermEnd;
         if (!showcaseMode && BuildTimeProvider.UtcNow >= BuildTimeProvider.TermEnd)
             return Enumerable.Empty<Post<CourseFrontMatter>>();
 
@@ -54,7 +54,7 @@ public class CourseContentProvider
         if (fm.Published < localTermStart
             || fm.Published >= localTermEnd)
             return false;
-        return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
+        return !(fm.Tags?.Any(t => !string.IsNullOrWhiteSpace(t)) ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     public List<string> GetAllTags()

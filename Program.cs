@@ -435,8 +435,6 @@ public static class WebsiteKeys
         // the DisabledPage constant. This is more robust because it directly
         // references the service's own PageUrl, which is the actual prefix used
         // when auto-generating individual post pages.
-        // Note: BlazorStatic v1.0.0-beta.17 has no built-in option to skip
-        // individual page generation, so we remove them post-parse via this hook.
         var prefix = contentService.Options.PageUrl + "/";
         var pagesToRemove = svc.Options.PagesToGenerate
             .Where(p => p.Url.StartsWith(prefix, StringComparison.Ordinal))

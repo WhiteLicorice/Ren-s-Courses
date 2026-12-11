@@ -1,4 +1,4 @@
-namespace BlazorStaticMinimalBlog.Tests;
+namespace Ren.Courses.Tests;
 
 [Collection("BuildTimeProvider")]
 public class CalendarEventProviderTests
@@ -557,5 +557,25 @@ public class CalendarEventProviderTests
         Assert.StartsWith("bg-warn-bg text-warn border-warn ", progress.CssClass);
         Assert.StartsWith("bg-pass-bg text-pass border-pass ", defense.CssClass);
         Assert.All(results, e => Assert.DoesNotContain("dark:", e.CssClass));
+    }
+
+    [Fact]
+    public void GetVisibleCustomEvents_WhitespaceOnlyTags_TreatedAsUntaggedAndIncluded()
+    {
+        var customEvent = new Post<CalendarEventFrontmatter>
+        {
+            FrontMatter = new CalendarEventFrontmatter
+            {
+                Title = "Fixture Blank Tag Event",
+                Dates = [TestDate1],
+                Tags = ["", "   ", "	"]
+            },
+            Url = "fixture-blank-tag-event",
+            HtmlContent = "<p>event</p>"
+        };
+
+        var results = CalendarEventProvider.GetVisibleCustomEvents([customEvent], showcaseMode: false);
+
+        Assert.Contains(customEvent, results);
     }
 }

@@ -43,7 +43,7 @@
                             data-showcase-year="all"
                             aria-pressed="true">
                             <span>All Years</span>
-                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-transparent border border-accent-contrast/40 text-accent-contrast" data-chip-count>@allPosts.Count</span>
+                            <span class="font-mono tabular-nums text-xs px-1.5 py-0.5 rounded-full bg-transparent border border-accent-contrast/40 text-accent-contrast" data-chip-count>@allPosts.Count</span>
                         </button>
 
                         @foreach (var yearEntry in schoolYears)
@@ -53,7 +53,7 @@
                                 data-showcase-year="@yearEntry.Label"
                                 aria-pressed="false">
                                 <span>A.Y. @yearEntry.Label</span>
-                                <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@yearEntry.Count</span>
+                                <span class="font-mono tabular-nums text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@yearEntry.Count</span>
                             </button>
                         }
                     </div>
@@ -71,7 +71,7 @@
                             data-showcase-course="all"
                             aria-pressed="true">
                             <span>All Courses</span>
-                            <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-transparent border border-accent-contrast/40 text-accent-contrast" data-chip-count>@allPosts.Count</span>
+                            <span class="font-mono tabular-nums text-xs px-1.5 py-0.5 rounded-full bg-transparent border border-accent-contrast/40 text-accent-contrast" data-chip-count>@allPosts.Count</span>
                         </button>
 
                         @foreach (var courseEntry in courseTags)
@@ -81,7 +81,7 @@
                                 data-showcase-course="@courseEntry.Tag"
                                 aria-pressed="false">
                                 <span>@courseEntry.Tag</span>
-                                <span class="font-mono text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@courseEntry.Count</span>
+                                <span class="font-mono tabular-nums text-xs px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@courseEntry.Count</span>
                             </button>
                         }
                     </div>
@@ -90,7 +90,7 @@
 
             @* Utility Bar *@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm text-text-dim">
-                <span id="showcase-count" class="font-mono" data-showcase-count aria-live="polite">
+                <span id="showcase-count" class="font-mono tabular-nums" data-showcase-count aria-live="polite">
                     @FormatProjectCount(allPosts.Count)
                 </span>
                 <div class="flex items-center gap-2">

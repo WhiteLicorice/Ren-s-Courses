@@ -33,17 +33,17 @@
         "TERM_END": "2026-12-31",
         "SHOWCASE_MODE": "false",
         "ACTIVE_COURSES": "cmsc-124,cmsc-131"
-      },
-      "IIS Express": {
-        "commandName": "IISExpress",
-        "launchBrowser": true,
-        "environmentVariables": {
-          "ASPNETCORE_ENVIRONMENT": "Development",
-          "TERM_START": "2026-08-01",
-          "TERM_END": "2026-12-31",
-          "SHOWCASE_MODE": "false",
-          "ACTIVE_COURSES": "cmsc-124,cmsc-131"
-        }
+      }
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "TERM_START": "2026-08-01",
+        "TERM_END": "2026-12-31",
+        "SHOWCASE_MODE": "false",
+        "ACTIVE_COURSES": "cmsc-124,cmsc-131"
       }
     }
   }

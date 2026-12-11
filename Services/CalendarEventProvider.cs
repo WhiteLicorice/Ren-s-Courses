@@ -50,7 +50,7 @@ public class CalendarEventProvider
         IEnumerable<Post<CalendarEventFrontmatter>> sourcePosts, bool showcaseMode)
         => sourcePosts.Where(p =>
             showcaseMode
-            || !(p.FrontMatter.Tags?.Any() ?? false)
+            || !(p.FrontMatter.Tags?.Any(t => !string.IsNullOrWhiteSpace(t)) ?? false)
             || BuildTimeProvider.IsCourseActive(p.FrontMatter.Tags, p.FrontMatter.Type));
 
     // Extracted for testability: pure function with no DI dependencies
