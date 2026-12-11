@@ -7,9 +7,9 @@
 pre[class*="language-"],
 code[class*="language-"] {
     color: #c9d1d9;
-    font-size: 13px;
+    font-size: 0.875rem;
     text-shadow: none;
-    font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+    font-family: var(--font-mono);
     direction: ltr;
     text-align: left;
     white-space: pre;
@@ -37,7 +37,7 @@ pre[class*="language-"] {
     padding: 1em;
     margin: .5em 0;
     overflow: auto;
-    background: #161b22;
+    background: var(--code-bg);
 }
 
 :not(pre)>code[class*="language-"] {

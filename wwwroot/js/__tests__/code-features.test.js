@@ -180,3 +180,15 @@ describe('copy-code screen reader live region (B-043)', () => {
         expect(btn.classList.contains('copied')).toBe(false);
     });
 });
+
+describe('code-features.js prototype key guard', () => {
+    test('uses raw language name for Object.prototype keys like language-constructor', () => {
+        buildDOM('language-constructor');
+        loadScript();
+        window.addCodeFeatures();
+
+        const wrapper = document.querySelector('.code-wrapper');
+        expect(wrapper).not.toBeNull();
+        expect(wrapper.getAttribute('data-language')).toBe('constructor');
+    });
+});

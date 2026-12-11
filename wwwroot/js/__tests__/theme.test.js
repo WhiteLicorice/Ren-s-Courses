@@ -216,3 +216,23 @@ describe('theme.js (17-theme switcher)', () => {
         expect(document.documentElement.getAttribute('data-color-scheme')).toBe('dark');
     });
 });
+
+describe('theme.js registry fallback and prototype guards', () => {
+    test('falls back to default registry when window.siteThemeRegistry contains only invalid entries', () => {
+        window.siteThemeRegistry = [null, {}, { site: '' }];
+        loadScript();
+
+        expect(() => window.switchPrismTheme('nord')).not.toThrow();
+        expect(document.documentElement.getAttribute('data-theme')).toBe('nord');
+    });
+
+    test('ignores Object.prototype properties on window.siteThemeColors', () => {
+        window.siteThemeColors = {};
+        loadScript();
+
+        const resolved = window.switchPrismTheme('constructor');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        expect(resolved).toBe('rens-courses-dark');
+        expect(meta.content).toBe('#0d1117');
+    });
+});

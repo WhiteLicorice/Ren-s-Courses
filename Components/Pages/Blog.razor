@@ -19,7 +19,7 @@
             class="text-3xl font-extrabold tracking-tight text-text-main sm:text-6xl mb-6 font-mono relative z-10 break-all max-w-full no-select">
             <span class="text-accent animate-pulse" aria-hidden="true">>></span>
             <span class="glitch-target inline-block" data-text="Welcome_Traveler_">Welcome_Traveler</span>
-            <span class="animate-pulse">_</span>
+            <span class="animate-pulse" aria-hidden="true">_</span>
         </h1>
         <p class="mt-4 text-base sm:text-lg leading-7 text-text-dim max-w-2xl mx-auto">
             Materials for A.Y. @_academicYearLabel.
@@ -50,7 +50,7 @@
 @if (post == null)
 {
     <div class="text-center py-20">
-        <p class="text-text-dim font-mono mb-4">404 - Material not found</p>
+        <h1 class="text-text-dim font-mono mb-4">404 - Material not found</h1>
         <a href="" class="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-accent hover:underline font-mono text-sm">Return to homepage</a>
     </div>
     return;

@@ -26,14 +26,16 @@ function loadScripts() {
 beforeEach(() => {
     document.body.innerHTML = `
         <header id="main-navbar">
-            <button id="offline-status-badge" type="button" data-offline-state="updating"
-                class="offline-status-control"
-                aria-label="" aria-describedby="offline-status-tooltip"
-                aria-controls="offline-status-tooltip" aria-expanded="false"
-                aria-disabled="true">
-                <span data-offline-icon aria-hidden="true"></span>
+            <div class="relative inline-flex items-center" data-offline-status-wrapper>
+                <button id="offline-status-badge" type="button" data-offline-state="updating"
+                    class="offline-status-control"
+                    aria-label="Offline status: updating" aria-describedby="offline-status-tooltip"
+                    aria-controls="offline-status-tooltip" aria-expanded="false"
+                    aria-disabled="true">
+                    <span data-offline-icon aria-hidden="true"></span>
+                </button>
                 <span id="offline-status-tooltip" data-offline-tooltip class="offline-status-tooltip" role="tooltip"></span>
-            </button>
+            </div>
             <button id="outside-target" type="button">Outside</button>
         </header>
         <div data-offline-live-region class="sr-only" aria-live="polite" aria-atomic="true"></div>`;
@@ -53,18 +55,20 @@ test.each(['ready', 'updating', 'error'])('renders the %s offline state on the p
     const badge = document.querySelector('#offline-status-badge');
     expect(badge.dataset.offlineState).toBe(state);
     expect(badge.querySelector('[data-offline-icon] svg')).not.toBeNull();
-    expect(badge.querySelector('[data-offline-tooltip]').textContent.toLowerCase()).toContain('offline');
+    expect(document.querySelector('#offline-status-tooltip').textContent.toLowerCase()).toContain('offline');
     expect(badge.getAttribute('title')).toBeNull();
 });
 
-test('uses the exact state blurb for the accessible name and tooltip', () => {
-    const expected = 'Offline mode is ready. This site and its course files are saved for use without internet.';
+test('uses a concise accessible name on the button and the full blurb on the sibling tooltip', () => {
+    const expectedBlurb = 'Offline mode is ready. This site and its course files are saved for use without internet.';
 
     window.updateOfflineStatus({ state: 'ready', buildId: 'a'.repeat(64), errorCode: null, detail: null });
 
     const badge = document.querySelector('#offline-status-badge');
-    expect(badge.getAttribute('aria-label')).toBe(expected);
-    expect(badge.querySelector('[data-offline-tooltip]').textContent).toBe(expected);
+    const tooltip = document.querySelector('#offline-status-tooltip');
+    expect(badge.contains(tooltip)).toBe(false);
+    expect(badge.getAttribute('aria-label')).toBe('Offline status: ready');
+    expect(tooltip.textContent).toBe(expectedBlurb);
     expect(badge.getAttribute('aria-describedby')).toBe('offline-status-tooltip');
 });
 
@@ -78,7 +82,7 @@ test('keeps diagnostics in data attributes and does not add them to the one-sent
 
     const badge = document.querySelector('#offline-status-badge');
     expect(badge.getAttribute('data-offline-error-code')).toBe('missing-resource');
-    expect(badge.querySelector('[data-offline-tooltip]').textContent).toBe(
+    expect(document.querySelector('#offline-status-tooltip').textContent).toBe(
         'Offline update failed. Select this button to retry saving course files.'
     );
     expect(badge.getAttribute('aria-label')).not.toContain('Missing required PDF');
@@ -95,8 +99,8 @@ test('uses non-actionable copy when service workers are unsupported', () => {
     });
 
     const badge = document.querySelector('#offline-status-badge');
-    expect(badge.querySelector('[data-offline-tooltip]').textContent).toBe(expected);
-    expect(badge.getAttribute('aria-label')).toBe(expected);
+    expect(document.querySelector('#offline-status-tooltip').textContent).toBe(expected);
+    expect(badge.getAttribute('aria-label')).toBe('Offline status: unavailable');
     expect(badge.getAttribute('aria-disabled')).toBe('true');
 });
 
@@ -115,6 +119,8 @@ describe('NavMenu offline tooltip markup (B-040 / B-009)', () => {
     test('NavMenu.razor emits data-offline-tooltip, disclosure ARIA attributes, and offline-tooltip.js without inline <style>, while site.css enforces >=44px target CSS', () => {
         expect(navMenuSource).toMatch(/id="offline-status-tooltip"[^>]*data-offline-tooltip[^>]*role="tooltip"/);
         expect(navMenuSource).toMatch(/id="offline-status-badge"[^>]*type="button"/);
+        expect(navMenuSource).toMatch(/<\/button>\s*<span id="offline-status-tooltip"/);
+        expect(siteCssSource).toContain('#offline-status-badge[aria-expanded="true"] + .offline-status-tooltip');
         expect(navMenuSource).toMatch(/id="offline-status-badge"[^>]*class="[^"]*\boffline-status-control\b[^"]*"/);
         expect(navMenuSource).toContain('aria-controls="offline-status-tooltip"');
         expect(navMenuSource).toContain('aria-expanded="false"');
@@ -145,9 +151,9 @@ describe('offline tooltip touch/click disclosure (B-009)', () => {
         expect(badge.getAttribute('data-tooltip-dismissed')).toBe('true');
     });
 
-    test('keeps tooltip open and syncs visible text with aria-label across status updates', () => {
+    test('keeps tooltip open and syncs visible text and aria-label across status updates', () => {
         const badge = document.querySelector('#offline-status-badge');
-        const tooltip = badge.querySelector('[data-offline-tooltip]');
+        const tooltip = document.querySelector('#offline-status-tooltip');
 
         badge.click();
         expect(badge.getAttribute('aria-expanded')).toBe('true');
@@ -156,8 +162,18 @@ describe('offline tooltip touch/click disclosure (B-009)', () => {
 
         expect(badge.getAttribute('aria-expanded')).toBe('true');
         expect(badge.getAttribute('data-tooltip-open')).toBe('true');
-        expect(tooltip.textContent).toBe(badge.getAttribute('aria-label'));
+        expect(badge.getAttribute('aria-label')).toBe('Offline status: ready');
         expect(tooltip.textContent).toContain('Offline mode is ready');
+    });
+
+    test('handles null or undefined status safely in updateOfflineStatus', () => {
+        const badge = document.querySelector('#offline-status-badge');
+        expect(() => window.updateOfflineStatus(null)).not.toThrow();
+        expect(badge.dataset.offlineState).toBe('error');
+        expect(badge.getAttribute('aria-label')).toBe('Offline status: update failed');
+
+        expect(() => window.updateOfflineStatus(undefined)).not.toThrow();
+        expect(badge.dataset.offlineState).toBe('error');
     });
 
     test('dismisses an open tooltip on Escape key and ignores non-Escape keys', () => {

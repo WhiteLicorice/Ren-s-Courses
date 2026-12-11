@@ -333,6 +333,7 @@ test.describe('Accent tag size and phone tap target floors (B-003, B-007) @mobil
         parseFloat(window.getComputedStyle(el).fontSize)
       )
     );
+    expect(fontSizes.length).toBeGreaterThan(0);
     for (const size of fontSizes) {
       expect(size).toBeGreaterThanOrEqual(12);
     }

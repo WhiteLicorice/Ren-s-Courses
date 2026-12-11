@@ -25,7 +25,7 @@ describe('Skip to main content link', () => {
 
     test.each([
         { baseHref: '/', pagePath: '/calendar' },
-        { baseHref: '/Ren-s-Courses/', pagePath: '/Ren-s-Courses/materials/cmsc-11' },
+        { baseHref: '/Ren-s-Courses/', pagePath: '/Ren-s-Courses/materials/fixture-11' },
     ])('focuses #main on the current subpage ($pagePath) under <base href="$baseHref"> without navigating', ({ baseHref, pagePath }) => {
         window.history.replaceState({}, '', pagePath);
         document.head.innerHTML = `<base href="${baseHref}" />`;

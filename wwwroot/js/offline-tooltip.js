@@ -6,8 +6,9 @@
         const badge = root.querySelector('#offline-status-badge');
         if (!badge || badge.dataset.offlineTooltipBound === 'true') return null;
 
-        const tooltip = badge.querySelector('[data-offline-tooltip]')
-            || root.querySelector('#offline-status-tooltip');
+        const tooltip = badge.parentElement?.querySelector('[data-offline-tooltip]')
+            || root.querySelector('#offline-status-tooltip')
+            || document.querySelector('#offline-status-tooltip');
         if (!tooltip) return null;
 
         const setOpen = (open, suppressHover = false) => {
@@ -50,7 +51,7 @@
                 return;
             }
             if (!isOpen()) return;
-            if (!badge.contains(event.target)) {
+            if (!badge.contains(event.target) && !tooltip.contains(event.target)) {
                 setOpen(false);
             }
         };

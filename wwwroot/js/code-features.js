@@ -52,7 +52,7 @@ window.addCodeFeatures = () => {
         const className = [...pre.classList].find(c => c.startsWith('language-'));
         if (className) {
             const rawLang = className.replace('language-', '').toLowerCase();
-            const label = langMap[rawLang] || rawLang;
+            const label = Object.prototype.hasOwnProperty.call(langMap, rawLang) ? langMap[rawLang] : rawLang;
             wrapper.setAttribute('data-language', label);
         }
 

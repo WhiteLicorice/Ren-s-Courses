@@ -97,10 +97,12 @@ beforeAll(() => {
 beforeEach(() => {
     document.documentElement.dataset.environment = 'Production';
     document.body.innerHTML = `
-        <button id="offline-status-badge" type="button" data-offline-state="updating">
-            <span data-offline-icon aria-hidden="true"></span>
+        <div class="relative inline-flex items-center" data-offline-status-wrapper>
+            <button id="offline-status-badge" type="button" data-offline-state="updating">
+                <span data-offline-icon aria-hidden="true"></span>
+            </button>
             <span id="offline-status-tooltip" data-offline-tooltip role="tooltip"></span>
-        </button>
+        </div>
         <div data-offline-live-region aria-live="polite"></div>`;
 });
 
@@ -352,4 +354,27 @@ test('shared observers use one terminal promise for the same worker', async () =
     installingWorker.state = 'activated';
     installingWorker.dispatchStateChange();
     await new Promise(resolve => setTimeout(resolve, 0));
+});
+
+test('clears the offline installation timeout timer once the installing worker activates', async () => {
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    const installingWorker = createWorker({ state: 'updating', buildId: 'b'.repeat(64) });
+    installingWorker.state = 'installing';
+    fixture.registration.installing = installingWorker;
+    fixture.registration.active = null;
+
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    installingWorker.setStatus({ state: 'ready', buildId: 'b'.repeat(64) });
+    fixture.registration.installing = null;
+    fixture.registration.active = installingWorker;
+    installingWorker.state = 'activated';
+    installingWorker.dispatchStateChange();
+
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+    expect(document.querySelector('#offline-status-badge').dataset.offlineState).toBe('ready');
+    clearTimeoutSpy.mockRestore();
 });

@@ -110,3 +110,8 @@ test('Escape on document does not suppress hover on an inactive menu', () => {
 
     expect(menu.hasAttribute('data-hover-suppressed')).toBe(false);
 });
+
+test('initSubmissionMenus skips menus missing a trigger element without throwing', () => {
+    document.body.innerHTML = '<div data-submission-menu><div class="submission-menu-panel"></div></div>';
+    expect(() => window.initSubmissionMenus()).not.toThrow();
+});

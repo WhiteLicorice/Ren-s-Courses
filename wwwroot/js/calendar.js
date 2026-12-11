@@ -147,22 +147,30 @@ window.openEventPopoverFromData = (buttonEl) => {
     };
 
     overflowData.forEach(evt => {
+        const hasLink = isSafeEventUrl(evt.url);
         let el;
-        if (isSafeEventUrl(evt.url)) {
+        if (hasLink) {
             el = document.createElement('a');
             el.href = evt.url;
             el.target = '_blank';
             el.rel = 'noopener noreferrer';
-            el.className = `calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer opacity-90 hover:opacity-100 hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
         } else {
             el = document.createElement('div');
-            el.className = `calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-help opacity-90 hover:opacity-100 transition-all shadow-sm ${evt.cssClass}`;
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm ${evt.cssClass}`;
+            el.tabIndex = 0;
         }
         el.title = evt.tooltip;
         const span = document.createElement('span');
         span.className = 'font-medium';
         span.textContent = evt.title;
         el.appendChild(span);
+        if (!hasLink && evt.tooltip && evt.tooltip !== evt.title) {
+            const details = document.createElement('span');
+            details.className = 'sr-only';
+            details.textContent = ` (${evt.tooltip})`;
+            el.appendChild(details);
+        }
         eventsEl.appendChild(el);
     });
 
@@ -240,6 +248,7 @@ window.filterCalendarMulti = function (tags) {
             title.textContent = '';
             const prefix = document.createElement('span');
             prefix.className = 'text-accent';
+            prefix.setAttribute('aria-hidden', 'true');
             prefix.textContent = './';
             title.appendChild(prefix);
             title.appendChild(document.createTextNode('Calendar'));
@@ -255,6 +264,7 @@ window.filterCalendarMulti = function (tags) {
             title.textContent = '';
             const prefix = document.createElement('span');
             prefix.className = 'text-accent';
+            prefix.setAttribute('aria-hidden', 'true');
             prefix.textContent = '#';
             title.appendChild(prefix);
             title.appendChild(document.createTextNode(tagSummary));

@@ -290,9 +290,8 @@ test.describe('Calendar Page (/calendar)', () => {
     await showMoreBtn.click();
 
     const popover = page.locator('#calendar-popover');
-    // Use string (not regex) — regex \bhidden\b also matches overflow-hidden which
-    // is a permanent CSS utility class on the popover.
-    await expect(popover).not.toHaveClass('hidden');
+    // Match standalone hidden class token so overflow-hidden does not false-match.
+    await expect(popover).not.toHaveClass(/(?:^|\s)hidden(?:\s|$)/);
     await expect(popover).toBeVisible();
   });
 

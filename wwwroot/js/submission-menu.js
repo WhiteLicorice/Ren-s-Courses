@@ -15,6 +15,7 @@ window.initSubmissionMenus = () => {
         if (menu.dataset.submissionMenuInitialized) return;
 
         const trigger = menu.querySelector('[data-submission-trigger]');
+        if (!trigger) return;
         trigger.addEventListener('click', () => {
             const willOpen = !menu.hasAttribute('data-open');
             document.querySelectorAll('[data-submission-menu]').forEach(otherMenu => closeMenu(otherMenu));
