@@ -27,8 +27,8 @@ code[class*="language-"] {
 
 pre[class*="language-"]::selection,
 code[class*="language-"]::selection,
-pre[class*="language-"]::mozselection,
-code[class*="language-"]::mozselection {
+pre[class*="language-"]::-moz-selection,
+code[class*="language-"]::-moz-selection {
     text-shadow: none;
     background: #234879;
 }
@@ -88,7 +88,7 @@ pre[class*="language-"]>code[class*="language-"] {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-    color: #8b949e;
+    color: #98a1ab;
 }
 
 .token.punctuation {
@@ -120,7 +120,6 @@ pre[class*="language-"]>code[class*="language-"] {
 .language-css .token.string,
 .style .token.string {
     color: #a5d6ff;
-    background: #161b22;
 }
 
 .token.atrule,
