@@ -114,7 +114,8 @@
                             }
                             else
                             {
-                                <div class="relative bg-surface min-h-[140px] p-2 transition-all group flex flex-col gap-2
+                                <div data-today="@(cell.IsToday ? "true" : null)"
+                                    class="relative bg-surface min-h-[140px] p-2 transition-all group flex flex-col gap-2
                                     hover:bg-surface-hover hover:ring-1 hover:ring-inset hover:ring-accent/50 hover:z-10 cursor-default
                                     @(cell.IsToday ? "bg-accent/5 ring-1 ring-inset ring-accent/50" : "")">
 
@@ -136,7 +137,8 @@
                                                     data-events="@cell.EventsJson"
                                                     data-date-label="@cell.DateLabel"
                                                     aria-expanded="false"
-                                                    aria-haspopup="true"
+                                                    aria-haspopup="dialog"
+                                                    aria-controls="calendar-popover"
                                                     aria-label="Show @cell.OverflowEvents.Count more events for @cell.DateLabel">
                                                 +@cell.OverflowEvents.Count more
                                             </button>
@@ -195,7 +197,7 @@
                                 </div>
 
                                 @* Events Column *@
-                                <div class="grow flex flex-col gap-2 pt-1">
+                                <div class="grow min-w-0 flex flex-col gap-2 pt-1">
                                     @if (!entry.Events.Any())
                                     {
                                         <span class="text-xs text-text-dim italic">No events scheduled.</span>
