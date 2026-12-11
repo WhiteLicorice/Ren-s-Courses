@@ -1,6 +1,6 @@
 # B-034 — Fail the build on conflict markers in tracked files
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** The orchestrator, 2026-11-11, after the B-012 merge
 **Depends on:** —
@@ -22,10 +22,10 @@ A CI step fails the run when a tracked text file holds a conflict marker. It nam
 
 ## Acceptance criteria
 
-- [ ] A check first: plant a marker in a tracked file and watch the new step fail. Record the red run.
-- [ ] The step scans tracked text files, not `node_modules`, `output`, or other ignored paths.
-- [ ] The step runs before the deploy steps in the workflow.
-- [ ] `TESTING.md` records the check and its command.
+- [x] A check first: plant a marker in a tracked file and watch the new step fail. Record the red run.
+- [x] The step scans tracked text files, not `node_modules`, `output`, or other ignored paths.
+- [x] The step runs before the deploy steps in the workflow.
+- [x] `TESTING.md` records the check and its command.
 
 ## Verify
 
@@ -38,8 +38,10 @@ Run the check locally on a planted marker, then on a clean tree. Read one workfl
 
 ## Started
 
-Not started.
+Base commit: `f82762c` on `staging`.
 
 ## Outcome
 
-Not started.
+Added `.github/utils/check_conflict_markers.sh` using `git grep -n -I -E '^(<{7}|={7}|>{7})'` so only tracked text files are scanned (ignoring binary, untracked, and `.gitignore`d paths such as `node_modules` and `output`). Wired `Check for merge conflict markers` into `build-and-deploy` in `.github/workflows/build-and-publish.yml` right after `Checkout repository` (before any depot or deploy step) and documented the check in `TESTING.md`.
+
+Added `.github/utils/test_check_conflict_markers.py` (4 synthetic temp-repo tests covering red planted markers with file/line reporting, untracked/ignored paths, binary files, and clean green repos). Verified `.github/utils` unittest (62/62 passed) and direct `bash .github/utils/check_conflict_markers.sh` on this repo (0 markers).

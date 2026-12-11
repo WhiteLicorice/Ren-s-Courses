@@ -125,6 +125,9 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
+      - name: Check for merge conflict markers
+        run: bash .github/utils/check_conflict_markers.sh
+
       # The course materials live in the private depot. Clone it into Content
       # before any step reads it. A depot push reaches the site on the next
       # hourly fastcron dispatch, not at once.
@@ -164,7 +167,7 @@ jobs:
         with:
           path: |
             artifacts/pdf-toolchain
-            artifacts/tectonic-cache
+            Dependencies/RensMarkdownTemplates/artifacts/tectonic-cache
             Dependencies/RensMarkdownTemplates/artifacts/puppeteer
           key: ${{ runner.os }}-pdf-toolchain-${{ hashFiles('Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Models/ToolchainManifest.cs', 'Dependencies/RensMarkdownTemplates/package-lock.json') }}
 

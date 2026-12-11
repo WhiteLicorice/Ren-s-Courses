@@ -130,14 +130,14 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-024 | [Decide whether the offline worker verifies entry bytes](backlog/B-024-decide-whether-the-offline-worker-verifies-entry-bytes.md) | BLOCKED | B-010 |
 | B-025 | [Decide what the build does when a PDF cannot be generated](backlog/B-025-fail-the-build-when-a-pdf-cannot-be-generated.md) | TODO | — |
 | B-026 | [Let two site builds run at once on one machine](backlog/B-026-let-two-site-builds-run-at-once-on-one-machine.md) | DONE | — |
-| B-027 | [Cache the Tectonic directory that the generator reads](backlog/B-027-cache-the-tectonic-directory-that-the-generator-reads.md) | IN PROGRESS | — |
+| B-027 | [Cache the Tectonic directory that the generator reads](backlog/B-027-cache-the-tectonic-directory-that-the-generator-reads.md) | DONE | — |
 | B-028 | [Make the diagram fixture carry the production control classes](backlog/B-028-make-the-diagram-fixture-carry-the-production-control-classes.md) | DONE | — |
 | B-029 | [Test the diagram live region per action and on manual scroll](backlog/B-029-test-the-diagram-live-region-per-action-and-on-manual-scroll.md) | DONE | — |
 | B-030 | [Make the content guard check more than one Markdown file](backlog/B-030-make-the-content-guard-check-more-than-one-markdown-file.md) | DONE | B-018 |
 | B-031 | [Align the page URL and the feed segment with the material slug](backlog/B-031-align-the-page-url-and-the-feed-segment-with-the-material-slug.md) | TODO | — |
 | B-032 | [Make the relative fixture profile work without a depot checkout](backlog/B-032-make-the-relative-fixture-profile-work-without-a-depot-checkout.md) | TODO | — |
 | B-033 | [Make the generator npm install include dev dependencies](backlog/B-033-make-the-generator-npm-install-include-dev-dependencies.md) | TODO | — |
-| B-034 | [Fail the build on conflict markers in tracked files](backlog/B-034-fail-the-build-on-conflict-markers-in-tracked-files.md) | TODO | — |
+| B-034 | [Fail the build on conflict markers in tracked files](backlog/B-034-fail-the-build-on-conflict-markers-in-tracked-files.md) | DONE | — |
 | B-035 | [Generate a PDF from the cached Tectonic bundle without the network](backlog/B-035-generate-a-pdf-from-the-cached-tectonic-bundle-without-the-network.md) | DONE | — |
 | B-036 | [Fix calendar PHT term window and phantom prior month](backlog/B-036-fix-calendar-pht-term-window-and-phantom-prior-month.md) | DONE | — |
 | B-037 | [Fix RSS case-insensitive frontmatter, XML escaping, and intraday FAQ rebuilds](backlog/B-037-fix-rss-case-insensitive-frontmatter-escaping-and-faq-rebuilds.md) | DONE | — |

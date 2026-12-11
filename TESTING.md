@@ -21,7 +21,8 @@ The public repository does not track the course materials. The workflow clones t
 |---|---|---|---|
 | JS | `npm test` | 12 suites, 223 tests | Yes |
 | .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 42 tests | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 62 tests | Yes |
+| Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
@@ -230,20 +231,21 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 1. Run the `check` job. It checks out the site and the depot, reads `build-metadata.txt` from `netlify-pages` and `gh-pages`, and prints `build=true` or `build=false`. A push or `mode=force` prints `build=true` without the comparison.
 2. Stop when the check prints `build=false`. The heavy job does not start.
 3. Check out the repository with recursive submodules.
-4. Check out the private material depot into `Content`.
-5. Verify that `Content/Materials` holds a Markdown file.
-6. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
-7. Restore the PDF toolchain cache and the generated PDF cache.
-8. Run `npm ci`.
-9. Run the JS gate.
-10. Delete `Properties/launchSettings.json`, so no launch profile can force Development.
-11. Run the .NET gate in Release.
-12. Run the Python gate.
-13. Generate the per-course RSS feeds.
-14. Build for Netlify with `base href="/"`, then minify, stamp, finalize, and push to `netlify-pages`.
-15. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, then repeat and push to `gh-pages`.
+4. Check tracked text files for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh`).
+6. Check out the private material depot into `Content`.
+6. Verify that `Content/Materials` holds a Markdown file.
+7. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
+8. Restore the PDF toolchain cache and the generated PDF cache.
+9. Run `npm ci`.
+10. Run the JS gate.
+11. Delete `Properties/launchSettings.json`, so no launch profile can force Development.
+12. Run the .NET gate in Release.
+13. Run the Python gate.
+14. Generate the per-course RSS feeds.
+15. Build for Netlify with `base href="/"`, then minify, stamp, finalize, and push to `netlify-pages`.
+16. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, then repeat and push to `gh-pages`.
 
-Step 5 fails the run when the depot checkout is empty. No build then reads an empty `Content`.
+Step 6 fails the run when the depot checkout is empty. No build then reads an empty `Content`.
 
 The stamp writes `Build Time` and `Depot Commit` into `build-metadata.txt`. The `check` job reads both lines on the next dispatch. `Depot Commit` is the depot HEAD at build time.
 

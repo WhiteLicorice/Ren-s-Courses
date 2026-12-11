@@ -232,3 +232,9 @@ Procfile          text
 
 # Prevents massive diffs from built files
 dist/*            binary
+
+# Exclude vendored agent skills and harness copies from GitHub Linguist stats
+.vendored/**      linguist-vendored
+.agents/**        linguist-vendored
+.claude/**        linguist-vendored
+/.vendored/*.sh   text eol=lf

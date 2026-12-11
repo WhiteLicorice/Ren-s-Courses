@@ -189,7 +189,7 @@ Since generator `63c19f2`, two settings control the cache. `PDF_TECTONIC_ONLY_CA
 - **An embedded image needs both the source asset and the staging fix.** Shared commit `a042e75` stages resolved images into the isolated Tectonic work directory and reports an unresolved reference before compilation. Without it, Pandoc can emit a relative `\includegraphics` path that Tectonic cannot resolve from its work directory. Advance the pin before relying on an embedded image.
 - Running headers keep page 1 empty, show the material subtitle on an even page, and show `Prepared by: <full author name>` on an odd page after page 1. One `\RunningHeaderText` macro drives portrait pages, rotated rubric pages, and landscape longtable headers. PDF metadata ignores `nickname` deliberately.
 - **A site stylesheet cannot change a PDF.** The pipeline maps Markdown to LaTeX with the template files in the submodule. It reads `wwwroot` only to stage a referenced media file, at `PdfGeneratorService.cs:736-742`. No stylesheet input exists. A rule in `wwwroot/css/site.css` therefore changes the web page only. Confirmed 2026-11-11 for the table-cell inline code rule at commit `11d2738`.
-- Verification path for a cold run: delete `artifacts/pdf-toolchain`, `artifacts/tectonic-cache`, `artifacts/material-pdfs`, and `wwwroot/pdfs`, then run the production build. A warm run afterwards must report every document as a cache hit.
+- Verification path for a cold run: delete `artifacts/pdf-toolchain`, `Dependencies/RensMarkdownTemplates/artifacts/tectonic-cache`, `artifacts/material-pdfs`, and `wwwroot/pdfs`, then run the production build. A warm run afterwards must report every document as a cache hit.
 
 ## Static Generation
 

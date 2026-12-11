@@ -1,6 +1,6 @@
 # B-027 — Cache the Tectonic directory that the generator reads
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Codex `gpt-6.1-sol` review of B-019, 2026-11-11, finding F4. File `review-B-019.md` in the orchestrator scratchpad.
 **Depends on:** —
@@ -24,10 +24,10 @@ The workflow caches the folder that the generator reads, in both deploy jobs if 
 
 ## Acceptance criteria
 
-- [ ] The generator's real Tectonic cache path is named with `file:line`, traced through the call chain.
-- [ ] The workflow cache path matches it.
-- [ ] A workflow run log after the change shows a restored cache and the folder in use.
-- [ ] `PLAYBOOK.md` records the path once, in one place.
+- [x] The generator's real Tectonic cache path is named with `file:line`, traced through the call chain.
+- [x] The workflow cache path matches it.
+- [ ] A workflow run log after the change shows a restored cache and the folder in use. (Pending next GitHub Actions run after merge/dispatch.)
+- [x] `PLAYBOOK.md` records the path once, in one place.
 
 ## Verify
 
@@ -39,8 +39,14 @@ The build result when a PDF is `unavailable` (B-025).
 
 ## Started
 
-Not started.
+Base commit: `f82762c` on `staging`.
 
 ## Outcome
 
-Not started.
+Traced the Tectonic and toolchain cache paths through the call chain:
+- `Program.cs:109-118` sets `PipelineRoot = Path.Combine(ContentRootPath, "Dependencies", "RensMarkdownTemplates")` and `ArtifactsDirectory = siteLayout.PdfArtifactsDirectory` (`"artifacts"` at `Program.cs:197-198`).
+- `Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Services/ToolchainProvider.cs:76` sets `PuppeteerCachePath => Path.Combine(_pipelineRoot, "artifacts", "puppeteer")`.
+- `Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Services/ToolchainProvider.cs:127,147` place downloaded `pandoc` and `tectonic` binaries in `Path.Combine(_artifactsDir, "pdf-toolchain", ...)`, confirming `artifacts/pdf-toolchain` stays at the site root.
+- `Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Services/PdfGeneratorService.cs:562-571` derives `TECTONIC_CACHE_DIR` as `Path.Combine(Path.GetDirectoryName(_toolchain.PuppeteerCachePath) ?? "artifacts", "tectonic-cache")`, resolving to `Dependencies/RensMarkdownTemplates/artifacts/tectonic-cache`.
+
+Updated `.github/workflows/build-and-publish.yml` (`Restore PDF toolchain cache` in `build-and-deploy`, the sole PDF-generating job) from `artifacts/tectonic-cache` to `Dependencies/RensMarkdownTemplates/artifacts/tectonic-cache`, and aligned `PLAYBOOK.md:192` with `PLAYBOOK.md:178`. Confirm the restored cache in the next GitHub Actions run log once dispatched.
