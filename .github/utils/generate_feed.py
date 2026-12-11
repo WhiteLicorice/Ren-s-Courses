@@ -1,4 +1,5 @@
 import os
+import sys
 import datetime
 import email.utils
 import html
@@ -33,15 +34,11 @@ def get_current_time() -> datetime.datetime:
     frozen_time_str: Optional[str] = os.environ.get("STATIC_GEN_TIME")
     
     if frozen_time_str:
-        try:
-            # We must set tzinfo to UTC, not PHT.
-            now = datetime.datetime.strptime(frozen_time_str, "%Y-%m-%dT%H:%M:%SZ")
-            now = now.replace(tzinfo=datetime.timezone.utc)
-            
+        now = parse_date(frozen_time_str)
+        if now is not None:
             print(f"[FeedGen] Using Frozen Time (UTC): {now}")
             return now
-        except ValueError:
-            print(f"[FeedGen] Error parsing frozen time '{frozen_time_str}'. Defaulting to UTC Now.")
+        print(f"[FeedGen] Error parsing frozen time '{frozen_time_str}'. Defaulting to UTC Now.")
     
     # Fallback to current UTC time
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -332,6 +329,7 @@ def generate_feed() -> None:
     validate_unique_slugs(CONTENT_DIR)
 
     # 1. SCAN (Replaced Regex loop with python-frontmatter)
+    parse_errors: List[str] = []
     for filepath in iter_markdown_files(CONTENT_DIR):
         try:
             # Load file and parse FrontMatter automatically
@@ -412,7 +410,13 @@ def generate_feed() -> None:
             })
 
         except Exception as e:
-            print(f"[FeedGen] Error parsing {filepath}: {e}")
+            print(f"[FeedGen] Error parsing {filepath}: {e}", file=sys.stderr)
+            parse_errors.append(f"{filepath}: {e}")
+
+    if parse_errors:
+        raise RuntimeError(
+            "Failed to parse one or more material files:\n" + "\n".join(parse_errors)
+        )
 
     # Sort Newest First
     all_posts.sort(key=lambda x: (-x['date'].timestamp(), x['url']))
