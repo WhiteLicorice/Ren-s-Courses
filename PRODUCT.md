@@ -8,7 +8,7 @@ Ren's Courses (`https://renscourses.netlify.app/`) is a static headless Learning
 
 - **Students (primary):** UPV BSCS students checking lecture notes, laboratory exercises, deadlines, FAQs, consultation slots, and showcase projects, often on phones over mobile data or offline.
 - **Instructor (sole publisher):** Publishes Markdown materials in the private `WhiteLicorice/RensMaterialDepot` repository. An hourly GitHub Actions workflow rebuilds and deploys to Netlify and GitHub Pages when commits, Philippine midnight rollovers, or scheduled material releases and deadlines occur.
-- **Companion ecosystem:** Links to [Ren's Grades Viewer](https://github.com/WhiteLicorice/Ren-s-Grades-Viewer) via `menu.json` (`Grades`) and shares its dark-first 17-theme registry (defaulting to `rens-courses-dark`) and typography.
+- **Companion ecosystem:** Links to the deployed Ren's Grades Viewer private Google Apps Script web app via `menu.json` (`Grades`) and shares its dark-first 17-theme registry (defaulting to `rens-courses-dark`) and typography.
 
 ## Core routes and features
 
