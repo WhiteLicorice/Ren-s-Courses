@@ -1,5 +1,6 @@
 import os
 import datetime
+import email.utils
 import html
 import re
 from typing import Dict, TypedDict, List, Optional, Union
@@ -70,18 +71,31 @@ def normalize_course_type_slug(raw_type: Optional[object]) -> Optional[str]:
     slug = re.sub(r"[^a-z0-9]+", "-", trimmed).strip("-")
     return slug or None
 
+def build_course_key(base_tag: Optional[object], raw_type: Optional[object]) -> str:
+    """Mirror CourseIdentity.BuildCourseKey: avoid double-appending an existing -{slug} suffix."""
+    trimmed = "" if base_tag is None else str(base_tag).strip()
+    if not trimmed:
+        return ""
+    slug = normalize_course_type_slug(raw_type)
+    if slug is None:
+        return trimmed
+    suffix = f"-{slug}"
+    if len(trimmed) > len(suffix) and trimmed.lower().endswith(suffix):
+        return trimmed
+    return f"{trimmed}{suffix}"
+
+
 def effective_course_keys(tags: List[str], raw_type: Optional[object]) -> List[str]:
     """Mirror CourseIdentity.GetEffectiveCourseKeys: distinct effective keys preserving order."""
-    slug = normalize_course_type_slug(raw_type)
     seen = set()
     keys: List[str] = []
     for tag in tags or []:
         trimmed = str(tag).strip()
         if not trimmed:
             continue
-        key = f"{trimmed}-{slug}" if slug else trimmed
+        key = build_course_key(trimmed, raw_type)
         lowered = key.lower()
-        if lowered not in seen:
+        if key and lowered not in seen:
             seen.add(lowered)
             keys.append(key)
     return keys
@@ -89,17 +103,16 @@ def effective_course_keys(tags: List[str], raw_type: Optional[object]) -> List[s
 
 def feed_course_keys(tags: List[str], raw_type: Optional[object]) -> List[str]:
     """Mirror CourseIdentity.GetFilterCourseKeys: effective keys plus bare base tags for umbrella feeds."""
-    slug = normalize_course_type_slug(raw_type)
     seen = set()
     keys: List[str] = []
     for tag in tags or []:
         trimmed = str(tag).strip()
         if not trimmed:
             continue
-        effective = f"{trimmed}-{slug}" if slug else trimmed
+        effective = build_course_key(trimmed, raw_type)
         for candidate in (effective, trimmed):
             lowered = candidate.lower()
-            if lowered not in seen:
+            if candidate and lowered not in seen:
                 seen.add(lowered)
                 keys.append(candidate)
     return keys
@@ -228,9 +241,9 @@ def validate_unique_slugs(content_dir: Optional[str] = None) -> None:
 def generate_rss_xml(posts: List[PostItem], title_suffix: str = "") -> str:
     """Generates a valid RSS 2.0 XML string from a list of posts."""
     
-    # RFC-822 Date Format for RSS
+    # RFC-822 Date Format for RSS (locale-independent)
     def to_rfc822(dt: datetime.datetime) -> str:
-        return dt.strftime("%a, %d %b %Y %H:%M:%S %z")
+        return email.utils.format_datetime(dt)
 
     items_xml = ""
     for p in posts:
@@ -312,8 +325,9 @@ def generate_feed() -> None:
     print(f"[FeedGen] Active courses: {sorted(active_courses)}")
 
     if not os.path.exists(CONTENT_DIR):
-        print(f"[FeedGen] Error: Content directory '{CONTENT_DIR}' not found.")
-        return
+        raise FileNotFoundError(
+            f"[FeedGen] Error: Content directory '{CONTENT_DIR}' not found."
+        )
 
     validate_unique_slugs(CONTENT_DIR)
 

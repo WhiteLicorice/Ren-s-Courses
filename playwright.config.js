@@ -65,7 +65,7 @@ module.exports = defineConfig({
 
   // Serve the pre-built fixture site. Run `npm run build:e2e-site` first.
   webServer: {
-    command: 'npx serve@14 output-e2e --listen 8081 --no-clipboard',
+    command: 'npx --no-install serve output-e2e --listen 8081 --no-clipboard',
     url: 'http://localhost:8081',
     // Reuse an already-running local server; always start fresh in CI.
     reuseExistingServer: !process.env.CI,
@@ -77,10 +77,12 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/mobile.spec.js',
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'firefox',
+      testIgnore: '**/mobile.spec.js',
       use: { ...devices['Desktop Firefox'] },
     },
     {
@@ -90,6 +92,7 @@ module.exports = defineConfig({
     },
     ...(process.platform === 'win32' ? [{
       name: 'msedge',
+      testIgnore: '**/mobile.spec.js',
       use: {
         ...devices['Desktop Chrome'],
         channel: 'msedge',
