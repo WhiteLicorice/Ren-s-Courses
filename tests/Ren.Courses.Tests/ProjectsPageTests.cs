@@ -194,3 +194,74 @@ public class ProjectsPageTests
         return service;
     }
 }
+
+[Collection("BuildTimeProvider")]
+public class ProjectFrontMatterDefaultsTests
+{
+    [Fact]
+    public void ParseFrontMatter_OmittedPublishedAndSchoolYear_AreDeterministicUnderFrozenBuildTime()
+    {
+        const string yaml = """
+            ---
+            title: "Fixture Project Without Dates"
+            tags: [fixture-course-a]
+            ---
+            """;
+
+        var post = new EphemeralPost<ProjectFrontMatter>(yaml);
+
+        Assert.Equal(default(DateTime), post.FrontMatter.Published);
+        Assert.Equal(BuildTimeProvider.LocalNow.Year, post.FrontMatter.SchoolYear);
+        Assert.Equal("2026-2027", post.FrontMatter.GetSchoolYear());
+    }
+
+    [Fact]
+    public void Render_OmittedSchoolYear_GroupsWithFrozenBuildYear()
+    {
+        const string yaml = """
+            ---
+            title: "Fixture Project Default Year"
+            tags: [fixture-course-a]
+            ---
+            """;
+        var omittedYearFm = new EphemeralPost<ProjectFrontMatter>(yaml).FrontMatter;
+
+        var posts = new List<Post<ProjectFrontMatter>>
+        {
+            new()
+            {
+                FrontMatter = new ProjectFrontMatter
+                {
+                    Title = "Fixture Project Explicit 2026",
+                    SchoolYear = 2026,
+                    Tags = ["fixture-course-a"],
+                },
+                Url = "fixture-explicit-2026",
+                HtmlContent = "<p>explicit</p>",
+            },
+            new()
+            {
+                FrontMatter = omittedYearFm,
+                Url = "fixture-default-year",
+                HtmlContent = "<p>default</p>",
+            },
+        };
+
+        var service = (BlazorStaticContentService<ProjectFrontMatter>)
+            RuntimeHelpers.GetUninitializedObject(
+                typeof(BlazorStaticContentService<ProjectFrontMatter>));
+        typeof(BlazorStaticContentService<ProjectFrontMatter>)
+            .GetField("<Posts>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(service, posts);
+
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(service);
+
+        var cut = ctx.Render<Projects>();
+
+        var sections = cut.FindAll("details[data-showcase-year-section]");
+        var section = Assert.Single(sections);
+        Assert.Equal("2026-2027", section.GetAttribute("data-showcase-year-section"));
+        Assert.Equal("2 projects", section.QuerySelector("[data-showcase-section-count]")!.TextContent.Trim());
+    }
+}

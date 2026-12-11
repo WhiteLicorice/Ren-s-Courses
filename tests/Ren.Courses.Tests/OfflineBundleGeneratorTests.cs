@@ -180,6 +180,50 @@ public class OfflineBundleGeneratorTests
         Assert.NotEqual(first.BuildId, second.BuildId);
     }
 
+    [Fact]
+    public void Generate_rejects_encoded_dot_manifest_traversal_without_escaping_output_root()
+    {
+        using var fixture = new OfflineFixture();
+        var outsideManifestPath = Path.Combine(
+            Directory.GetParent(fixture.OutputRoot)!.FullName, "outside.json");
+        File.WriteAllText(outsideManifestPath, "{\"icons\":[{\"src\":\"../escaped.png\"}]}");
+        fixture.Write("index.html", "<link rel=\"manifest\" href=\"reports/%2e%2e/%2e%2e/outside.json\">");
+        fixture.WriteTemplate();
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            OfflineBundleGenerator.Generate(fixture.OutputRoot, fixture.TemplatePath));
+
+        Assert.Contains("outside.json", exception.Message);
+    }
+
+    [Fact]
+    public void Generate_skips_excluded_encoded_slash_manifest_traversal_without_escaping_output_root()
+    {
+        using var fixture = new OfflineFixture();
+        var outsideManifestPath = Path.Combine(
+            Directory.GetParent(fixture.OutputRoot)!.FullName, "outside.json");
+        File.WriteAllText(outsideManifestPath, "{\"icons\":[{\"src\":\"../escaped.png\"}]}");
+        fixture.Write("index.html", "<link rel=\"manifest\" href=\"reports/..%2f..%2foutside.json\">");
+        fixture.WriteTemplate();
+
+        var manifest = OfflineBundleGenerator.Generate(fixture.OutputRoot, fixture.TemplatePath);
+
+        Assert.DoesNotContain(manifest.Assets, asset => asset.Contains("outside.json", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(manifest.Assets, asset => asset.Contains("escaped.png", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Generate_skips_missing_excluded_manifest_without_throwing()
+    {
+        using var fixture = new OfflineFixture();
+        fixture.Write("index.html", "<link rel=\"manifest\" href=\"reports/site.webmanifest\">");
+        fixture.WriteTemplate();
+
+        var manifest = OfflineBundleGenerator.Generate(fixture.OutputRoot, fixture.TemplatePath);
+
+        Assert.DoesNotContain("reports/site.webmanifest", manifest.Assets);
+    }
+
     private sealed class OfflineFixture : IDisposable
     {
         private readonly string _root = Path.Combine(Path.GetTempPath(), $"ren-courses-offline-{Guid.NewGuid():N}");

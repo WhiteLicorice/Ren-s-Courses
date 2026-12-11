@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 namespace Ren.Courses.Tests;
 
 [Collection("BuildTimeProvider")]
@@ -233,5 +235,65 @@ public class HolidaysProviderTests
 
         Assert.Contains(result, h => h.Date == new DateTime(2026, 12, 31) && h.Name == "Last Day of the Year");
         Assert.DoesNotContain(result, h => h.Date == new DateTime(2027, 1, 1));
+    }
+
+    [Fact]
+    public async Task InitializeAsync_CrossYearTerm_FetchesBoth2025And2026Holidays()
+    {
+        Assert.True(BuildTimeProvider.TryParseStaticGenTime("2026-01-05T00:00:00Z", out var utcNow));
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, BuildTimeProvider.LocalTimeZone);
+        var localTermStart = TimeZoneInfo.ConvertTimeFromUtc(
+            BuildTimeProvider.ParseTermDate("2025-08-01"),
+            BuildTimeProvider.LocalTimeZone);
+        var localTermEnd = TimeZoneInfo.ConvertTimeFromUtc(
+            BuildTimeProvider.ParseTermDate("2026-01-15").AddDays(1),
+            BuildTimeProvider.LocalTimeZone);
+
+        var requestedUrls = new List<string>();
+        using var handler = new StubHolidayHandler(uri =>
+        {
+            requestedUrls.Add(uri.AbsoluteUri);
+            var year = uri.AbsoluteUri.Contains("/2025/") ? 2025
+                : uri.AbsoluteUri.Contains("/2026/") ? 2026
+                : 2027;
+            var json = year switch
+            {
+                2025 => "[{\"date\":\"2025-12-25\",\"localName\":\"Christmas Day\",\"name\":\"Christmas Day\"}]",
+                2026 => "[{\"date\":\"2026-01-01\",\"localName\":\"New Year's Day\",\"name\":\"New Year's Day\"}]",
+                _ => "[{\"date\":\"2027-01-01\",\"localName\":\"New Year's Day\",\"name\":\"New Year's Day\"}]"
+            };
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+        });
+        using var client = new HttpClient(handler);
+
+        var provider = new HolidaysProvider();
+        await provider.InitializeAsync(localNow, localTermStart, localTermEnd, client);
+
+        Assert.Contains(requestedUrls, url => url.EndsWith("/2025/PH", StringComparison.Ordinal));
+        Assert.Contains(requestedUrls, url => url.EndsWith("/2026/PH", StringComparison.Ordinal));
+
+        var termHolidays = provider.GetHolidaysForRange(localTermStart, localTermEnd).ToList();
+        Assert.Contains(termHolidays, h => h.Date == new DateTime(2025, 12, 25));
+        Assert.Contains(termHolidays, h => h.Date == new DateTime(2026, 1, 1));
+    }
+
+    [Fact]
+    public void GetTargetYears_SpansFutureTermAndGuardsRange()
+    {
+        var years = HolidaysProvider.GetTargetYears(
+            new DateTime(2026, 3, 15),
+            new DateTime(2027, 8, 1),
+            new DateTime(2028, 1, 16));
+
+        Assert.Equal([2026, 2027, 2028], years);
+    }
+
+    private sealed class StubHolidayHandler(Func<Uri, HttpResponseMessage> responder) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(responder(request.RequestUri!));
     }
 }

@@ -57,7 +57,8 @@ builder.Services.AddBlazorStaticService(opt =>
     opt.Tags.TagsPageUrl = WebsiteKeys.Materials.TagPageUrl;
     opt.PageUrl = WebsiteKeys.Materials.UrlPrefix;
     opt.AfterContentParsedAndAddedAction = (svc, content) =>
-        WebsiteKeys.PrepareArticlePages(svc, content, siteLayout.MaterialsDirectory);
+        WebsiteKeys.PrepareArticlePages(
+            svc, content, Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.MaterialsDirectory)));
 })
 .AddBlazorStaticContentService<ProjectFrontMatter>(opt =>
 {
