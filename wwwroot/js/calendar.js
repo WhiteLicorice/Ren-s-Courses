@@ -108,6 +108,7 @@ window.initCalendarNav = () => {
         if (newIndex >= 0 && newIndex < months.length) {
             currentIndex = newIndex;
             updateView();
+            window.closeEventPopover({ returnFocus: false });
         }
     };
 };
@@ -115,7 +116,7 @@ window.initCalendarNav = () => {
 /**
  * CALENDAR EVENT POPOVER
  * Opens a floating popover showing overflow events for a given cell.
- * Reads event data from the button's data-overflow JSON attribute — no DOM traversal needed.
+ * Reads event data from the button's data-overflow JSON attribute with no DOM traversal needed.
  * Called by the "+X more" button on calendar cells with >3 events.
  */
 window.openEventPopoverFromData = (buttonEl) => {
@@ -175,7 +176,7 @@ window.openEventPopoverFromData = (buttonEl) => {
     });
 
     // Position the popover using fixed coordinates from the button's bounding rect.
-    // Prefer to open below-left; flip left/up if near viewport edges.
+    // Prefer to open below-left, and flip left or up if near viewport edges.
     const POPOVER_WIDTH = 280;
     const POPOVER_EST_HEIGHT = 280;
     const MARGIN = 8;
@@ -210,11 +211,11 @@ window.openEventPopoverFromData = (buttonEl) => {
 /**
  * Closes the calendar event popover and resets ARIA state on the trigger button.
  */
-window.closeEventPopover = () => {
+window.closeEventPopover = ({ returnFocus = true } = {}) => {
     const popover = document.getElementById('calendar-popover');
     if (!popover) return;
 
-    // Reset the trigger button's ARIA state and return focus
+    // Reset the trigger button's ARIA state and optionally return focus
     let triggerBtn = null;
     const cellId = popover.dataset.activeCell;
     if (cellId) {
@@ -225,7 +226,7 @@ window.closeEventPopover = () => {
     popover.classList.add('hidden');
     popover.dataset.activeCell = '';
 
-    if (triggerBtn && typeof triggerBtn.focus === 'function') {
+    if (returnFocus && triggerBtn && typeof triggerBtn.focus === 'function') {
         triggerBtn.focus();
     }
 };
@@ -338,7 +339,7 @@ window.initCalendarExpansion = () => {
             ? e.target.closest('.show-more-btn')
             : null;
         if (!clickedInsidePopover && !clickedShowMore) {
-            window.closeEventPopover();
+            window.closeEventPopover({ returnFocus: false });
         }
     });
 

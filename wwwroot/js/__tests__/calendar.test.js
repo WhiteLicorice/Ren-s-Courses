@@ -487,7 +487,7 @@ describe('initCalendarExpansion', () => {
 
 // ─── Wave 2 regressions: nav disabled bounds, malformed JSON guard, popover Tab trap ───
 
-describe('initCalendarNav — Previous/Next disabled bounds', () => {
+describe('initCalendarNav: Previous/Next disabled bounds', () => {
     beforeEach(() => {
         document.body.innerHTML = `
             <button type="button" onclick="changeMonth(-1)" aria-label="Previous month">Prev</button>
@@ -531,7 +531,7 @@ describe('initCalendarNav — Previous/Next disabled bounds', () => {
     });
 });
 
-describe('openEventPopoverFromData — malformed JSON guard', () => {
+describe('openEventPopoverFromData: malformed JSON guard', () => {
     test('handles invalid JSON in data-overflow without throwing', () => {
         document.body.innerHTML = `
             <div id="calendar-popover" class="hidden" style="position:fixed">
@@ -558,7 +558,7 @@ describe('openEventPopoverFromData — malformed JSON guard', () => {
     });
 });
 
-describe('initCalendarExpansion — Tab focus trap inside #calendar-popover', () => {
+describe('initCalendarExpansion: Tab focus trap inside #calendar-popover', () => {
     beforeEach(() => {
         document.body.innerHTML = `
             <button id="outside-btn" type="button">Outside</button>
@@ -720,5 +720,85 @@ describe('calendar Wave 3 regression guards', () => {
         expect(btn1.getAttribute('aria-expanded')).toBe('false');
         expect(btn2.getAttribute('aria-expanded')).toBe('true');
         expect(popover.dataset.activeCell).toBe('2026-01-06');
+    });
+});
+
+describe('closeEventPopover focus handling', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <button type="button" id="prev-month-btn" onclick="changeMonth(-1)" aria-label="Previous month">Prev</button>
+            <div id="month-label">January 2026</div>
+            <button type="button" id="next-month-btn" onclick="changeMonth(1)" aria-label="Next month">Next</button>
+            <button type="button" id="outside-target">Outside target</button>
+            <div class="month-view" data-index="0" data-label="January 2026">
+                <button id="cell-btn-1" class="show-more-btn"
+                    aria-expanded="false"
+                    data-cell="2026-01-05"
+                    data-date-label="January 5"
+                    data-overflow='[{"title":"Event A","cssClass":"tag-holiday","tooltip":"A"}]'>
+                    +1 more
+                </button>
+            </div>
+            <div class="month-view hidden" data-index="1" data-label="February 2026"></div>
+            <div id="calendar-popover" class="hidden" style="position:fixed">
+                <div id="calendar-popover-title"></div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
+                <div id="calendar-popover-events"></div>
+            </div>
+        `;
+        loadScript();
+        window.initCalendarNav();
+        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+            top: 100, bottom: 120, left: 50, right: 150, width: 100, height: 20,
+        }));
+    });
+
+    test('outside click closes #calendar-popover without stealing focus back to .show-more-btn', () => {
+        const triggerBtn = document.getElementById('cell-btn-1');
+        const outsideTarget = document.getElementById('outside-target');
+        const popover = document.getElementById('calendar-popover');
+
+        window.openEventPopoverFromData(triggerBtn);
+        expect(popover.classList.contains('hidden')).toBe(false);
+
+        outsideTarget.focus();
+        outsideTarget.click();
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(triggerBtn.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(outsideTarget);
+    });
+
+    test('changeMonth() closes an open #calendar-popover without stealing focus back to .show-more-btn', () => {
+        const triggerBtn = document.getElementById('cell-btn-1');
+        const nextBtn = document.getElementById('next-month-btn');
+        const popover = document.getElementById('calendar-popover');
+
+        window.openEventPopoverFromData(triggerBtn);
+        expect(popover.classList.contains('hidden')).toBe(false);
+
+        nextBtn.focus();
+        window.changeMonth(1);
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(triggerBtn.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(nextBtn);
+    });
+
+    test('explicit close via closeEventPopover() and Escape still returns focus to .show-more-btn', () => {
+        const triggerBtn = document.getElementById('cell-btn-1');
+        const popover = document.getElementById('calendar-popover');
+
+        window.openEventPopoverFromData(triggerBtn);
+        window.closeEventPopover();
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(document.activeElement).toBe(triggerBtn);
+
+        window.openEventPopoverFromData(triggerBtn);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(popover.classList.contains('hidden')).toBe(true);
+        expect(document.activeElement).toBe(triggerBtn);
     });
 });

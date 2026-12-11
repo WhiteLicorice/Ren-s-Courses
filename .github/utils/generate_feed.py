@@ -376,7 +376,7 @@ def generate_feed() -> None:
             course_keys = effective_course_keys(tags, raw_type)
 
             # Parity with CourseContentProvider: posts outside the term window
-            # are not published at all; tagged posts additionally need an
+            # are not published at all. Tagged posts additionally need an
             # active course (matching either effective key or bare base tag).
             if pub_date < start:
                 print(f"Skipping Past Term Post: {title} ({pub_date} < {start})")
@@ -431,7 +431,7 @@ def generate_feed() -> None:
     with open(os.path.join(OUTPUT_DIR, "feed.xml"), 'w', encoding='utf-8') as f:
         f.write(generate_rss_xml(all_posts))
 
-    # B. Tag-Specific Feeds (e.g., feed-cmsc-124.xml)
+    # B. Tag-Specific Feeds (e.g., feed-course-tag.xml)
     # Group posts by normalized lowercase tag so mixed-case tags share one feed
     tag_groups: Dict[str, List[PostItem]] = {}
     for post in all_posts:

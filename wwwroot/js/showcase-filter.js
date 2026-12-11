@@ -2,7 +2,7 @@
 // Client-side two-axis (School Year x Course) multi-select filter for the
 // Student Showcase (/projects and /projects/{TagName}).
 // Blazor SSR renders all School Year <details> sections, project <article>
-// items, and filter chips; this script wires interactive multi-select filtering,
+// items, and filter chips. This script wires interactive multi-select filtering,
 // cross-filtered live counts, expand/collapse all, reset, and empty state.
 
 (function (global) {

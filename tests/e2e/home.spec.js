@@ -12,7 +12,7 @@ test.describe('Home Page (/)', () => {
 
   test('displays site brand name in the navbar', async ({ page }) => {
     // Site brand lives in the navbar logo link, not in a page-level h1.
-    // The h1 is the glitch/welcome heading; brand is a <div> inside #main-navbar.
+    // The h1 is the glitch/welcome heading, and the brand is a <div> inside #main-navbar.
     const brand = page.locator('#main-navbar a').filter({ hasText: "Ren's Courses" }).first();
     await expect(brand).toBeVisible();
   });

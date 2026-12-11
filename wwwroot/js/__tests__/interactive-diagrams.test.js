@@ -546,7 +546,7 @@ test('the scroll instruction and focus target appear only while the diagram over
     await window.initInteractiveDiagrams(mermaid);
 
     const steps = stepsOf(widgets()[0]);
-    // Step 1 needs 746px inside a 640px viewport; steps 2 and 3 fit.
+    // Step 1 needs 746px inside a 640px viewport, while steps 2 and 3 fit.
     expect(steps[0].hint.hidden).toBe(false);
     expect(steps[0].viewport.getAttribute('tabindex')).toBe('0');
     expect(steps[0].viewport.getAttribute('aria-describedby')).toBe(steps[0].hint.id);
@@ -729,7 +729,7 @@ test('non-navigation interactions do not write to the live region (B-029)', asyn
     await Promise.resolve();
     expect(announcements).toBe(0);
 
-    // Stepping forward writes once; clicking disabled Next at the end writes nothing.
+    // Stepping forward writes once, and clicking disabled Next at the end writes nothing.
     control('next', widget).click();
     await Promise.resolve();
     expect(statusText(widget)).toBe('Step 2 of 2');

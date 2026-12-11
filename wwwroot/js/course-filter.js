@@ -1,7 +1,7 @@
 // course-filter.js
 // Client-side multi-select course filter with Moodle-style collapsible section
 // visibility, live counts, and Collapse all / Expand all support.
-// State lives in localStorage; Blazor SSR renders the chip buttons, sections,
+// State lives in localStorage. Blazor SSR renders the chip buttons, sections,
 // and data-course-tags attributes on filterable elements.
 
 var _selectedTags = [];
@@ -153,7 +153,7 @@ function _updateSectionsAndCounts() {
 }
 
 function _applyFilter() {
-    // Only filter pages that render CourseFilter chips; other pages (Materials/{tag}, etc.) are unaffected.
+    // Only filter pages that render CourseFilter chips. Other pages (Materials/{tag}, etc.) are unaffected.
     if (document.querySelectorAll('.course-filter-chip').length === 0) {
         _syncToggleAllButton();
         return;

@@ -39,7 +39,7 @@ afterEach(() => {
 
 // ─── replaceState vs pushState ────────────────────────────────────────────────
 
-describe('initFaqToc — replaceState vs pushState', () => {
+describe('initFaqToc: replaceState vs pushState', () => {
     let replaceStateSpy;
     let pushStateSpy;
 
@@ -87,7 +87,7 @@ describe('initFaqToc — replaceState vs pushState', () => {
 
 // ─── initial load with hash ───────────────────────────────────────────────────
 
-describe('initFaqToc — initial load with hash', () => {
+describe('initFaqToc: initial load with hash', () => {
     beforeEach(() => {
         buildDOM();
         jest.useFakeTimers();
@@ -102,7 +102,7 @@ describe('initFaqToc — initial load with hash', () => {
     });
 
     test('_openDetailsForHash opens correct <details> on load when hash present', () => {
-        // Set hash via real pushState BEFORE mocking — now window.location.hash is set.
+        // Set hash via real pushState BEFORE mocking so window.location.hash is set.
         realPushState('#q-how-to-enroll');
         loadFaqScript();
         window.initFaqToc();
@@ -128,7 +128,7 @@ describe('initFaqToc — initial load with hash', () => {
 
 // ─── hashchange listener ──────────────────────────────────────────────────────
 
-describe('initFaqToc — hashchange listener', () => {
+describe('initFaqToc: hashchange listener', () => {
     beforeEach(() => {
         window.history.pushState({}, '', '/'); // start with no hash before mocking
         buildDOM();
@@ -170,7 +170,7 @@ describe('initFaqToc — hashchange listener', () => {
 
 // ─── summary focus & FAQ prose anchor rewriting ──────────────────────────────
 
-describe('initFaqToc — summary focus', () => {
+describe('initFaqToc: summary focus', () => {
     beforeEach(() => {
         realPushState('/faqs');
         buildDOM();
@@ -208,7 +208,7 @@ describe('initFaqToc — summary focus', () => {
     });
 });
 
-describe('site.js — global .prose #anchor rewrite on pages without TOC (e.g. FAQs)', () => {
+describe('site.js: global .prose #anchor rewrite on pages without TOC (e.g. FAQs)', () => {
     const siteSource = fs.readFileSync(path.join(__dirname, '../site.js'), 'utf8');
 
     beforeEach(() => {

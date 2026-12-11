@@ -36,7 +36,7 @@ class CheckContentGuardTests(unittest.TestCase):
                 content = make_content_tree(tmp_path, omit=missing)
                 if missing != "Materials":
                     (content / "Materials" / "lab1.md").write_text(
-                        "---\nname: Lab 1\ntags: [cmsc-124]\n---\nBody\n",
+                        "---\nname: Lab 1\ntags: [fixture-course-a]\n---\nBody\n",
                         encoding="utf-8",
                     )
                 result = run_guard(tmp_path)
@@ -68,10 +68,10 @@ class CheckContentGuardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             content = make_content_tree(tmp_path)
-            nested = content / "Materials" / "cmsc-124" / "week-01"
+            nested = content / "Materials" / "fixture-course-a" / "week-01"
             nested.mkdir(parents=True)
             (nested / "lecture-01.md").write_text(
-                "---\r\nname: Synthetic Lecture\r\ntags:\r\n  - cmsc-124\r\n---\r\n# Hello\r\n",
+                "---\r\nname: Synthetic Lecture\r\ntags:\r\n  - fixture-course-a\r\n---\r\n# Hello\r\n",
                 encoding="utf-8",
             )
             (content / "Materials" / "README.md").write_text("# Notes\n", encoding="utf-8")

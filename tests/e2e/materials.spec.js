@@ -38,7 +38,7 @@ test.describe('Materials Tag Cloud (/materials)', () => {
   test('clicking a tag card navigates to the filtered materials page', async ({ page }) => {
     const firstTagLink = page.locator('a[href*="materials/"]').first();
     const href = await firstTagLink.getAttribute('href');
-    // Relative href — no leading slash in static output.
+    // Relative href with no leading slash in static output.
     expect(href).toMatch(/materials\/[a-z0-9-]+/);
 
     await firstTagLink.click();

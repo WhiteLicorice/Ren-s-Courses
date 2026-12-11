@@ -33,7 +33,7 @@ const diagramStates = [];
 // Flipping data-theme then repaints with no Mermaid call.
 //
 // Reserved sentinel range #100000-#10FFFF (documented in README "Custom
-// themes"). Author hexes must stay outside it; DiagramContentHygieneTests
+// themes"). Author hexes must stay outside it. DiagramContentHygieneTests
 // fails the build if any material uses it.
 const SENTINEL_BASE = 0x100000;
 const SENTINEL_MAX = 0x10FFFF;
@@ -134,7 +134,7 @@ function harvestPalettes(mermaid) {
         try {
             mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: entry.mermaid });
         } catch {
-            // Harvest must never break rendering; a failed theme still yields its keys below.
+            // Harvest must never break rendering. A failed theme still yields its keys below.
         }
         let variables = null;
         try {
@@ -305,7 +305,7 @@ function rewriteDiagramSvg(svgString, harvest, authorAllowed) {
     // opposites only because they assume opposite backgrounds. `lineColor` is
     // Mermaid's own canvas ink and is legible in both themes by construction.
     // Measured 2026-09-06 against the pinned bundle, contrast versus `background`:
-    // lineColor 12.63 light / 8.44 dark; white left alone 1.00 light (invisible);
+    // lineColor 12.63 light / 8.44 dark, white left alone 1.00 light (invisible),
     // white mapped to `background` 1.00 in both, which is why ink must never map
     // to the canvas. The architecture-beta fixture is the gate for this.
     const ink = harvest.keys.includes('lineColor') ? 'var(--dg-lineColor)' : null;

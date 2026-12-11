@@ -612,32 +612,32 @@ Body
         self.assertEqual("studio-workshop", generate_feed.normalize_course_type_slug("Studio / Workshop"))
 
         self.assertEqual(
-            ["cmsc-124-lec"],
-            generate_feed.effective_course_keys(["cmsc-124"], "Lecture"),
+            ["fixture-course-a-lec"],
+            generate_feed.effective_course_keys(["fixture-course-a"], "Lecture"),
         )
         self.assertEqual(
-            ["cmsc-124-lab"],
-            generate_feed.effective_course_keys(["cmsc-124", "CMSC-124"], "Laboratory"),
+            ["fixture-course-a-lab"],
+            generate_feed.effective_course_keys(["fixture-course-a", "FIXTURE-COURSE-A"], "Laboratory"),
         )
         self.assertEqual(
-            ["cmsc-124-recitation"],
-            generate_feed.effective_course_keys(["cmsc-124"], "Recitation"),
+            ["fixture-course-a-recitation"],
+            generate_feed.effective_course_keys(["fixture-course-a"], "Recitation"),
         )
         self.assertEqual(
-            ["cmsc-197-gdd"],
-            generate_feed.effective_course_keys(["cmsc-197-gdd"], None),
+            ["fixture-course-c"],
+            generate_feed.effective_course_keys(["fixture-course-c"], None),
         )
 
     def test_course_type_selective_active_courses_and_effective_feeds(self):
         with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
             self._write_post(
                 content_dir,
-                "cmsc-131-lab1.md",
+                "fixture-course-b-lab1.md",
                 """---
-title: CMSC 131 Lab 1
+title: FIXTURE B Lab 1
 published: 2026-05-20
 tags:
-  - cmsc-131
+  - fixture-course-b
 type: Laboratory
 lead: Lab exercise.
 ---
@@ -646,12 +646,12 @@ Body
             )
             self._write_post(
                 content_dir,
-                "cmsc-131-lec1.md",
+                "fixture-course-b-lec1.md",
                 """---
-title: CMSC 131 Lecture 1
+title: FIXTURE B Lecture 1
 published: 2026-05-20
 tags:
-  - cmsc-131
+  - fixture-course-b
 type: Lecture
 lead: Lecture notes.
 ---
@@ -660,12 +660,12 @@ Body
             )
             self._write_post(
                 content_dir,
-                "cmsc-124-rec1.md",
+                "fixture-course-a-rec1.md",
                 """---
-title: CMSC 124 Recitation 1
+title: FIXTURE A Recitation 1
 published: 2026-05-21
 tags:
-  - cmsc-124
+  - fixture-course-a
 type: Recitation
 lead: Custom type recitation.
 ---
@@ -674,12 +674,12 @@ Body
             )
             self._write_post(
                 content_dir,
-                "cmsc-197-gdd-1.md",
+                "fixture-course-c-1.md",
                 """---
-title: CMSC 197 GDD Intro
+title: FIXTURE C Intro
 published: 2026-05-22
 tags:
-  - cmsc-197-gdd
+  - fixture-course-c
 lead: Omitted type defaults to None.
 ---
 Body
@@ -692,17 +692,17 @@ Body
                 static_gen_time="2026-05-25T23:20:01Z",
                 term_start="2026-01-19",
                 term_end="2026-05-26",
-                active_courses="cmsc-131-lab,cmsc-124-recitation,cmsc-197-gdd",
+                active_courses="fixture-course-b-lab,fixture-course-a-recitation,fixture-course-c",
             )
 
             tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
             self.assertEqual(
                 [
-                    "feed-cmsc-124-recitation.xml",
-                    "feed-cmsc-124.xml",
-                    "feed-cmsc-131-lab.xml",
-                    "feed-cmsc-131.xml",
-                    "feed-cmsc-197-gdd.xml",
+                    "feed-fixture-course-a-recitation.xml",
+                    "feed-fixture-course-a.xml",
+                    "feed-fixture-course-b-lab.xml",
+                    "feed-fixture-course-b.xml",
+                    "feed-fixture-course-c.xml",
                 ],
                 tag_feeds,
             )
@@ -710,7 +710,7 @@ Body
             master_root = ET.fromstring(Path(output_dir, "feed.xml").read_text(encoding="utf-8"))
             master_titles = [item.findtext("title") for item in master_root.findall("./channel/item")]
             self.assertEqual(
-                ["CMSC 197 GDD Intro", "CMSC 124 Recitation 1", "CMSC 131 Lab 1"],
+                ["FIXTURE C Intro", "FIXTURE A Recitation 1", "FIXTURE B Lab 1"],
                 master_titles,
             )
 
@@ -718,12 +718,12 @@ Body
         with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
             self._write_post(
                 content_dir,
-                "cmsc-124-lec.md",
+                "fixture-course-a-lec.md",
                 """---
-title: CMSC 124 Lecture
+title: FIXTURE A Lecture
 published: 2026-05-20
 tags:
-  - cmsc-124
+  - fixture-course-a
 type: Lecture
 lead: Lecture.
 ---
@@ -732,12 +732,12 @@ Body
             )
             self._write_post(
                 content_dir,
-                "cmsc-124-lab.md",
+                "fixture-course-a-lab.md",
                 """---
-title: CMSC 124 Lab
+title: FIXTURE A Lab
 published: 2026-05-21
 tags:
-  - cmsc-124
+  - fixture-course-a
 type: Laboratory
 lead: Lab.
 ---
@@ -751,12 +751,12 @@ Body
                 static_gen_time="2026-05-25T23:20:01Z",
                 term_start="2026-01-19",
                 term_end="2026-05-26",
-                active_courses="cmsc-124",
+                active_courses="fixture-course-a",
             )
 
             tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
             self.assertEqual(
-                ["feed-cmsc-124-lab.xml", "feed-cmsc-124-lec.xml", "feed-cmsc-124.xml"],
+                ["feed-fixture-course-a-lab.xml", "feed-fixture-course-a-lec.xml", "feed-fixture-course-a.xml"],
                 tag_feeds,
             )
 
@@ -1249,38 +1249,38 @@ Body
             self.assertFalse(Path(output_dir, "feed.xml").exists())
 
     def test_build_course_key_does_not_double_append_existing_suffix(self):
-        self.assertEqual("cmsc-124-lec", generate_feed.build_course_key("cmsc-124", "Lecture"))
-        self.assertEqual("cmsc-124-lec", generate_feed.build_course_key("cmsc-124-lec", "Lecture"))
-        self.assertEqual("CMSC-124-LEC", generate_feed.build_course_key("CMSC-124-LEC", "Lecture"))
-        self.assertEqual("cmsc-124-lab", generate_feed.build_course_key("cmsc-124-lab", "Laboratory"))
-        self.assertEqual("cmsc-124-lec-lab", generate_feed.build_course_key("cmsc-124-lec", "Laboratory"))
+        self.assertEqual("fixture-course-a-lec", generate_feed.build_course_key("fixture-course-a", "Lecture"))
+        self.assertEqual("fixture-course-a-lec", generate_feed.build_course_key("fixture-course-a-lec", "Lecture"))
+        self.assertEqual("FIXTURE-COURSE-A-LEC", generate_feed.build_course_key("FIXTURE-COURSE-A-LEC", "Lecture"))
+        self.assertEqual("fixture-course-a-lab", generate_feed.build_course_key("fixture-course-a-lab", "Laboratory"))
+        self.assertEqual("fixture-course-a-lec-lab", generate_feed.build_course_key("fixture-course-a-lec", "Laboratory"))
         self.assertEqual("-lec-lec", generate_feed.build_course_key("-lec", "Lecture"))
         self.assertEqual("", generate_feed.build_course_key("   ", "Lecture"))
         self.assertEqual("", generate_feed.build_course_key(None, "Lecture"))
 
         self.assertEqual(
-            ["cmsc-124-lec"],
-            generate_feed.effective_course_keys(["cmsc-124-lec", "cmsc-124"], "Lecture"),
+            ["fixture-course-a-lec"],
+            generate_feed.effective_course_keys(["fixture-course-a-lec", "fixture-course-a"], "Lecture"),
         )
         self.assertEqual(
-            ["cmsc-124-lec"],
-            generate_feed.feed_course_keys(["cmsc-124-lec"], "Lecture"),
+            ["fixture-course-a-lec"],
+            generate_feed.feed_course_keys(["fixture-course-a-lec"], "Lecture"),
         )
         self.assertEqual(
-            ["CMSC-124-LEC"],
-            generate_feed.feed_course_keys(["CMSC-124-LEC"], "Lecture"),
+            ["FIXTURE-COURSE-A-LEC"],
+            generate_feed.feed_course_keys(["FIXTURE-COURSE-A-LEC"], "Lecture"),
         )
 
     def test_already_suffixed_tag_with_matching_type_does_not_emit_double_suffixed_feed(self):
         with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
             self._write_post(
                 content_dir,
-                "cmsc-124-lec1.md",
+                "fixture-course-a-lec1.md",
                 """---
 title: Already Suffixed Lecture
 published: 2026-05-20
 tags:
-  - cmsc-124-lec
+  - fixture-course-a-lec
 type: Lecture
 lead: Tag already carries the -lec suffix.
 ---
@@ -1294,11 +1294,11 @@ Body
                 static_gen_time="2026-05-25T23:20:01Z",
                 term_start="2026-01-19",
                 term_end="2026-05-26",
-                active_courses="cmsc-124-lec",
+                active_courses="fixture-course-a-lec",
             )
 
             tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
-            self.assertEqual(["feed-cmsc-124-lec.xml"], tag_feeds)
+            self.assertEqual(["feed-fixture-course-a-lec.xml"], tag_feeds)
 
     def test_generate_rss_xml_formats_pubdate_with_rfc2822(self):
         posts = [

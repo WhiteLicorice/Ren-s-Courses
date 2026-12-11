@@ -33,7 +33,7 @@ window.generateTOC = () => {
 
     // Same-document URL with a fresh fragment. A bare '#id' would be resolved
     // against document.baseURI, and App.razor's <base href="/"> makes that the
-    // site root — which is how the article path used to get dropped.
+    // site root, which is how the article path used to get dropped.
     const hashUrl = (id) => `${window.location.pathname}${window.location.search}#${id}`;
 
     const bothContainers = [tocContainer, mobileTocContainer].filter(Boolean);
@@ -118,9 +118,9 @@ window.generateTOC = () => {
             const li = document.createElement('li');
             const a = document.createElement('a');
 
-            // No href — avoids <base href> resolution and Blazor navigation interception,
+            // Omit href to avoid <base href> resolution and Blazor navigation interception,
             // both of which would push an unwanted history entry before our replaceState.
-            // data-target is the source of truth; click/keydown handlers use it directly.
+            // data-target is the source of truth. Click and keydown handlers use it directly.
             // role="link" restores the semantics an href-less anchor loses.
             a.setAttribute('tabindex', '0');
             a.setAttribute('role', 'link');
@@ -160,7 +160,7 @@ window.generateTOC = () => {
                 a.style.paddingLeft = '24px';
             }
 
-            // Shared activate handler — used for both click and keyboard (Enter/Space).
+            // Shared activate handler used for both click and keyboard (Enter/Space).
             const activate = (e) => {
                 e.preventDefault();
                 if (header === mainTitle) {
@@ -173,12 +173,12 @@ window.generateTOC = () => {
                 // Collapse the mobile accordion so it stops covering the target.
                 const accordion = a.closest('details');
                 if (accordion) accordion.removeAttribute('open');
-                // replaceState (not pushState) — hash updates are not separate history entries.
+                // Use replaceState instead of pushState so hash updates are not separate history entries.
                 history.replaceState(null, '', hashUrl(header.id));
             };
 
             a.addEventListener('click', activate);
-            // Keyboard: Enter scrolls; Space scrolls (and prevents page-scroll default).
+            // Keyboard: Enter scrolls, and Space scrolls while preventing page-scroll default.
             a.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') activate(e);
             });
@@ -195,7 +195,7 @@ window.generateTOC = () => {
 
     // Markdown-authored [text](#heading) links render as href="#heading", which
     // <base href="/"> resolves to the site root. Rewriting to a path-absolute href
-    // keeps native fragment navigation on this page — and makes copy-link,
+    // keeps native fragment navigation on this page, and makes copy-link,
     // middle-click and open-in-new-tab point at the right article.
     if (typeof window.rewriteProseAnchors === 'function') {
         window.rewriteProseAnchors();
@@ -227,7 +227,7 @@ window.generateTOC = () => {
     scrollToHash();
 
     // ScrollSpy: the last heading scrolled past the navbar line is the active one.
-    // A position check beats IntersectionObserver here — an observer band leaves
+    // A position check beats IntersectionObserver here because an observer band leaves
     // dead zones, so headings crossing it between samples were skipped entirely.
     const activeHeaderId = () => {
         // The last headings on a page can never reach the navbar line. The document

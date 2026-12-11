@@ -15,7 +15,7 @@ for repo_root in "${roots[@]}"; do
     exit 1
   fi
 
-  # -I ignores binary files; git grep scans tracked files only (skipping ignored/untracked paths).
+  # -I ignores binary files, and git grep scans tracked files only (skipping ignored/untracked paths).
   # Anchor ======= to exactly 7 equals signs to avoid Markdown Setext heading false positives,
   # include diff3 ||||||| base-version markers, and allow an optional trailing CR for CRLF files.
   set +e

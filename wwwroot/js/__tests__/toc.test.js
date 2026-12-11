@@ -122,14 +122,14 @@ afterEach(() => {
 
 // ─── link structure ───────────────────────────────────────────────────────────
 
-describe('generateTOC — link structure', () => {
+describe('generateTOC: link structure', () => {
     beforeEach(() => { arrange(); });
 
     test('TOC links have no href attribute (prevents Blazor nav interception)', () => {
         const links = document.querySelectorAll('#toc-content a');
         expect(links.length).toBeGreaterThan(0);
         links.forEach(link => {
-            // getAttribute returns null when attribute absent; empty string when set to ''.
+            // getAttribute returns null when the attribute is absent and an empty string when set to ''.
             const href = link.getAttribute('href');
             expect(href === null || href === '').toBe(true);
         });
@@ -150,7 +150,7 @@ describe('generateTOC — link structure', () => {
 
 // ─── hash written to history ──────────────────────────────────────────────────
 
-describe('generateTOC — hash written to history', () => {
+describe('generateTOC: hash written to history', () => {
     let replaceStateSpy;
     let pushStateSpy;
 
@@ -185,7 +185,7 @@ describe('generateTOC — hash written to history', () => {
 
 // ─── keyboard activation ──────────────────────────────────────────────────────
 
-describe('generateTOC — keyboard activation', () => {
+describe('generateTOC: keyboard activation', () => {
     let replaceStateSpy;
 
     beforeEach(() => { ({ replaceStateSpy } = arrange()); });
@@ -218,7 +218,7 @@ describe('generateTOC — keyboard activation', () => {
 
 // ─── active-section highlight ─────────────────────────────────────────────────
 
-describe('generateTOC — active-section highlight', () => {
+describe('generateTOC: active-section highlight', () => {
     beforeEach(() => { arrange(); });
 
     test('clicking a TOC link highlights that link immediately', () => {
@@ -255,7 +255,7 @@ describe('generateTOC — active-section highlight', () => {
 
 // ─── scroll spy ───────────────────────────────────────────────────────────────
 
-describe('generateTOC — scroll spy', () => {
+describe('generateTOC: scroll spy', () => {
     let originalScrollMetrics;
 
     beforeEach(() => {
@@ -407,7 +407,7 @@ describe('generateTOC — scroll spy', () => {
     });
 });
 
-describe('generateTOC — interactive diagram headings', () => {
+describe('generateTOC: interactive diagram headings', () => {
     beforeEach(() => arrangeWithDOM(buildDOMWithDiagram));
 
     test('does not add diagram headings to either TOC', () => {
@@ -433,7 +433,7 @@ describe('generateTOC — interactive diagram headings', () => {
     });
 });
 
-describe('generateTOC — sidebar follows the active entry', () => {
+describe('generateTOC: sidebar follows the active entry', () => {
     let scroller;
 
     beforeEach(() => {
@@ -512,7 +512,7 @@ describe('generateTOC — sidebar follows the active entry', () => {
 
 // ─── mobile accordion ─────────────────────────────────────────────────────────
 
-describe('generateTOC — mobile accordion', () => {
+describe('generateTOC: mobile accordion', () => {
     beforeEach(() => { arrange(); });
 
     test('clicking a mobile TOC link closes the <details> so it does not cover the target', () => {
@@ -529,7 +529,7 @@ describe('generateTOC — mobile accordion', () => {
 
 // ─── in-body markdown anchors ─────────────────────────────────────────────────
 
-describe('generateTOC — in-body markdown anchors', () => {
+describe('generateTOC: in-body markdown anchors', () => {
     beforeEach(() => { arrange(); });
 
     test('same-page fragment links are rewritten to a path-absolute href', () => {
@@ -556,7 +556,7 @@ describe('generateTOC — in-body markdown anchors', () => {
 
 // ─── hashchange listener ──────────────────────────────────────────────────────
 
-describe('generateTOC — hashchange listener', () => {
+describe('generateTOC: hashchange listener', () => {
     beforeEach(() => { arrange(); });
 
     test('hashchange event scrolls to the matching element', () => {
@@ -581,7 +581,7 @@ describe('generateTOC — hashchange listener', () => {
 
 // ─── scroll on load ───────────────────────────────────────────────────────────
 
-describe('generateTOC — scroll on load', () => {
+describe('generateTOC: scroll on load', () => {
     test('generateTOC scrolls to hash present in URL on load', () => {
         realPushState('/articles/demo#section-two');
         buildDOM();
@@ -644,7 +644,7 @@ describe('malformed URL hash guard (B-043)', () => {
     });
 });
 
-describe('generateTOC — deduplicated heading IDs', () => {
+describe('generateTOC: deduplicated heading IDs', () => {
     test('deduplicates generated mainTitle id when it matches an existing body heading id', () => {
         arrangeWithDOM(() => {
             document.body.innerHTML = `

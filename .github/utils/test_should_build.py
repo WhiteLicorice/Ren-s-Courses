@@ -159,7 +159,7 @@ class ShouldBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as materials:
             self._write_material(
                 materials,
-                "cmsc-124/ps3.md",
+                "fixture-course-a/ps3.md",
                 "2026-10-29",
                 deadline="2026-11-12",
             )
@@ -177,7 +177,7 @@ class ShouldBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as materials:
             self._write_material(
                 materials,
-                "cmsc-124/act15.md",
+                "fixture-course-a/act15.md",
                 "2026-11-12",
                 deadline="2026-11-15",
             )

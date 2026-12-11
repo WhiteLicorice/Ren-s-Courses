@@ -23,7 +23,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe('initScrollButton — initial state', () => {
+describe('initScrollButton: initial state', () => {
     test('returns early when #scroll-btn is absent', () => {
         document.body.innerHTML = '';
         loadScript();
@@ -31,7 +31,7 @@ describe('initScrollButton — initial state', () => {
     });
 });
 
-describe('initScrollButton — scroll behaviour', () => {
+describe('initScrollButton: scroll behaviour', () => {
     beforeEach(() => {
         buildDOM();
         window.scrollTo = jest.fn();

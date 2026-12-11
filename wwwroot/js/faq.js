@@ -39,7 +39,7 @@ window.initFaqToc = function () {
                 setTimeout(function () {
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 50);
-                // replaceState (not pushState) — hash updates are not separate history entries.
+                // Use replaceState instead of pushState so hash updates are not separate history entries.
                 // Path-absolute, not a bare '#id': replaceState resolves relative URLs
                 // against document.baseURI, and <base href="/"> would drop the page path.
                 history.replaceState(null, '', window.location.pathname + window.location.search + '#' + id);

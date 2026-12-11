@@ -23,7 +23,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe('addCodeFeatures — wrapping', () => {
+describe('addCodeFeatures: wrapping', () => {
     test('wraps <pre> in a .code-wrapper div', () => {
         buildDOM();
         loadScript();
@@ -64,7 +64,7 @@ describe('addCodeFeatures — wrapping', () => {
     });
 });
 
-describe('addCodeFeatures — language label', () => {
+describe('addCodeFeatures: language label', () => {
     test.each([
         ['language-python', 'python'],
         ['language-cs', 'c#'],
@@ -94,7 +94,7 @@ describe('addCodeFeatures — language label', () => {
     });
 });
 
-describe('addCodeFeatures — copy button', () => {
+describe('addCodeFeatures: copy button', () => {
     test('injects a .copy-button inside the wrapper', () => {
         buildDOM();
         loadScript();

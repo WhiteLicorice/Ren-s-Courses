@@ -184,12 +184,12 @@ describe('toggleCourseFilter', () => {
         window.toggleCourseFilter('fixture-course-a');
         window.toggleCourseFilter('fixture-course-b');
 
-        // Turn off first course; second stays active.
+        // Turn off first course so the second stays active.
         window.toggleCourseFilter('fixture-course-a');
         expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('false');
         expect(document.querySelector('[data-tag="fixture-course-b"]').getAttribute('aria-pressed')).toBe('true');
 
-        // Turn off last active course; falls back to All Courses.
+        // Turn off last active course to fall back to All Courses.
         window.toggleCourseFilter('fixture-course-b');
         expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('true');
         expect(document.querySelector('[data-course-all]').classList.contains('bg-accent')).toBe(true);

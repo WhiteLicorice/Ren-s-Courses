@@ -23,7 +23,7 @@ const { defineConfig, devices } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests/e2e',
 
-  // Run tests within each file in parallel; files themselves run in parallel too.
+  // Run tests within each file in parallel. Files themselves run in parallel too.
   fullyParallel: true,
 
   // Use Playwright's 30-second default timeout (no global override). Measured
@@ -69,7 +69,7 @@ module.exports = defineConfig({
   webServer: {
     command: 'npx --no-install serve output-e2e --listen 8081 --no-clipboard',
     url: 'http://localhost:8081',
-    // Reuse an already-running local server; always start fresh in CI.
+    // Reuse an already-running local server locally, and always start fresh in CI.
     reuseExistingServer: !process.env.CI,
     timeout: 30 * 1000,
     stdout: 'ignore',

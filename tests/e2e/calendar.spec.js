@@ -100,7 +100,7 @@ test.describe('Calendar Page (/calendar)', () => {
     });
     await page.goto('/calendar');
     await page.waitForLoadState('load');
-    // initCalendarNav is called by site.js on DOMContentLoaded;
+    // initCalendarNav is called by site.js on DOMContentLoaded,
     // wait until window.changeMonth is exposed by the closure inside it.
     await page.waitForFunction(() => typeof window.changeMonth === 'function');
   });
@@ -145,7 +145,7 @@ test.describe('Calendar Page (/calendar)', () => {
   test('next month button advances the month label', async ({ page }) => {
     // #month-label has CSS text-transform:uppercase, so innerText !== textContent.
     // Use innerText() throughout for a consistent comparison.
-    // Also: the static output starts at the LAST month — step back first so
+    // Also: the static output starts at the LAST month. Step back first so
     // changeMonth(1) is not a boundary no-op.
     await page.evaluate(() => window.changeMonth(-1));
 
@@ -168,7 +168,7 @@ test.describe('Calendar Page (/calendar)', () => {
   });
 
   test('prev then next returns to the initial month', async ({ page }) => {
-    // Use innerText() — label has text-transform:uppercase so innerText !== textContent.
+    // Use innerText() because the label has text-transform:uppercase so innerText !== textContent.
     const label = page.locator('#month-label');
     const initialMonth = await label.innerText();
 
@@ -202,7 +202,7 @@ test.describe('Calendar Page (/calendar)', () => {
       }
     });
 
-    // Use innerText() — label has text-transform:uppercase so innerText !== textContent.
+    // Use innerText() because the label has text-transform:uppercase so innerText !== textContent.
     const labelAtLimit = await label.innerText();
 
     // At the first month, prevBtn is disabled and calling changeMonth(-1) is a no-op.
