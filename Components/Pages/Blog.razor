@@ -51,7 +51,7 @@
 {
     <div class="text-center py-20">
         <p class="text-text-dim font-mono mb-4">404 - Material not found</p>
-        <a href="" class="text-accent hover:underline font-mono text-sm">Return to homepage</a>
+        <a href="" class="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-accent hover:underline font-mono text-sm">Return to homepage</a>
     </div>
     return;
 }
@@ -218,7 +218,7 @@
             <div class="xl:hidden mt-8 mb-4">
                 <details class="group bg-surface border border-border-muted rounded-lg overflow-hidden">
                     <summary
-                        class="flex items-center justify-between p-4 cursor-pointer list-none text-text-dim font-mono text-sm font-bold focus-visible:outline-offset-[-2px]">
+                        class="flex items-center justify-between p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-text-dim font-mono text-sm font-bold focus-visible:outline-offset-[-2px]">
                         <span><span class="text-accent mr-2" aria-hidden="true">>></span>Table of Contents</span>
                         <svg aria-hidden="true" class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -263,7 +263,7 @@
 
 @* === SCROLL TO TOP BUTTON === *@
 <button id="scroll-btn" type="button" tabindex="-1" aria-hidden="true"
-    class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full bg-accent/90 text-accent-contrast shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
+    class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full border border-transparent bg-accent/90 text-accent-contrast shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
     aria-label="Scroll to top">
     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
         <path fill-rule="evenodd"

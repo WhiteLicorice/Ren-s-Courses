@@ -78,17 +78,16 @@
   --color-warn-bg: var(--warn-bg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
-  --color-offline-ready: var(--offline-ready);
-  --color-offline-updating: var(--offline-updating);
-  --color-offline-error: var(--offline-error);
 }
 
 /* --- 2. GLOBAL RESET --- */
-body {
-  background-color: var(--bg-base);
-  color: var(--text-main);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
 /* --- 3. UTILITY OVERRIDES --- */
