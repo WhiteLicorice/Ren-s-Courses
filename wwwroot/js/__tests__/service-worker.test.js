@@ -721,3 +721,56 @@ test('a second install replaces a partial destination cache from an interrupted 
     const response = await cachedResponse(worker.caches, BUILD_ID, 'app.js');
     expect(await response.text()).toBe('cached app.js');
 });
+
+test('offline navigation with query parameters hits cached route', async () => {
+    const worker = createWorker({ fetchFailures: new Set(['/articles/about']) });
+    const manifest = manifestFor();
+    const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+    await seedCache(cache, manifest);
+    await seedMeta(worker.caches, readyMeta());
+    const event = {
+        request: new Request(urlFor('articles/about?utm_source=newsletter&ref=123'), { mode: 'navigate' }),
+        respondWith: jest.fn(),
+    };
+
+    const fetchListener = worker.listeners.get('fetch');
+    fetchListener(event);
+    const response = await event.respondWith.mock.calls[0][0];
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('cached articles/about');
+});
+
+test('navigation handles rejected fetch and cleans up fallback timer without unhandled rejections', async () => {
+    const unhandled = [];
+    const onUnhandled = reason => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    try {
+        const worker = createWorker({ fetchFailures: new Set(['/articles/about']) });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+        const event = {
+            request: new Request(urlFor('articles/about'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const response = await event.respondWith.mock.calls[0][0];
+
+        // Allow microtasks to flush
+        await new Promise(resolve => setTimeout(resolve, 10));
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('cached articles/about');
+        expect(clearTimeoutSpy).toHaveBeenCalled();
+        expect(unhandled).toEqual([]);
+    } finally {
+        clearTimeoutSpy.mockRestore();
+        process.off('unhandledRejection', onUnhandled);
+    }
+});

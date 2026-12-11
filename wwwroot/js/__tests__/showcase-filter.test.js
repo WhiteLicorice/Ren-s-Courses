@@ -106,7 +106,7 @@ function buildShowcaseDOM({ initialCourse = '', projects = FIXTURE_PROJECTS } = 
             </div>
             <div data-showcase-sections>
                 ${sectionsHTML}
-                <div class="hidden" data-showcase-empty hidden>No projects match the selected School Year and Course filters.</div>
+                <div class="hidden" data-showcase-empty hidden>No projects match the selected school year and course filters.</div>
             </div>
         </div>
     `;

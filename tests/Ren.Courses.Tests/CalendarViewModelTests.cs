@@ -496,7 +496,7 @@ public class CalendarPhtTermWindowTests
 
         var subtitle = cut.Find("#cal-subtitle");
         Assert.Equal(
-            "Displaying schedule for semester: Jan 15, 2026 to May 31, 2026.",
+            "Schedule for Jan 15, 2026 to May 31, 2026.",
             subtitle.GetAttribute("data-default"));
         Assert.Contains("Jan 15, 2026", subtitle.TextContent);
         Assert.Contains("May 31, 2026", subtitle.TextContent);

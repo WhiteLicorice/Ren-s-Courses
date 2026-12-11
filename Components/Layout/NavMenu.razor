@@ -65,7 +65,7 @@
 
                     @* Dropdown Menu *@
                     <div id="desktop-dropdown-menu"
-                        class="hidden absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-surface border border-border-muted shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+                        class="hidden absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-surface border border-border-muted shadow-xl ring-1 ring-black/5 focus:outline-none z-50">
                         <div class="py-1 max-h-48 overflow-y-auto scrollbar-slim">
                             @foreach (var item in menuItems.Skip(3))
                             {
@@ -95,6 +95,7 @@
         @* Mobile Toggle Button *@
         <div class="flex flex-1 justify-end sm:hidden">
             <button id="toggle-button" type="button" class="-m-2.5 p-2.5 text-text-dim hover:text-accent"
+                aria-expanded="false" aria-controls="mobile-menu-container"
                 aria-label="Open main menu">
                 <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -124,7 +125,7 @@
             <span class="font-bold text-text-main">Navigate</span>
 
             <div class="flex items-center gap-2">
-                <button id="close-mobile-menu-button" aria-label="Close menu"
+                <button id="close-mobile-menu-button" type="button" aria-label="Close menu"
                     class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-text-dim hover:text-accent bg-surface rounded-md border border-border-muted">
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -207,11 +208,13 @@
     const openMobileMenu = () => {
         menuContainer.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
     };
 
     const closeMobileMenu = () => {
         menuContainer.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
     };
 
     const toggleMobileMenu = () => {

@@ -16,8 +16,8 @@
         </h1>
 
         <p id="cal-subtitle" class="text-text-dim max-w-2xl mx-auto"
-               data-default="Displaying schedule for semester: @_localTermStart.ToString("MMM d, yyyy") to @_localTermEndInclusive.ToString("MMM d, yyyy").">
-            Displaying schedule for semester: @_localTermStart.ToString("MMM d, yyyy") to
+               data-default="Schedule for @_localTermStart.ToString("MMM d, yyyy") to @_localTermEndInclusive.ToString("MMM d, yyyy").">
+            Schedule for @_localTermStart.ToString("MMM d, yyyy") to
             @_localTermEndInclusive.ToString("MMM d, yyyy").
         </p>
 
@@ -39,7 +39,7 @@
     <div class="flex flex-wrap gap-3 mb-8 max-w-5xl mx-auto">
         @foreach (var tag in ContentProvider.GetAllTags())
         {
-            <button type="button" onclick="toggleCalendarTag('@tag')" data-tag="@tag"
+            <button type="button" onclick="toggleCalendarTag(this.dataset.tag)" data-tag="@tag"
                     aria-pressed="false"
                     class="filter-btn inline-flex items-center min-h-[44px] sm:min-h-0 cursor-pointer rounded border border-border-muted bg-surface px-3 py-1 font-mono text-xs font-bold text-text-dim transition-all hover:border-accent/50 hover:text-accent hover:shadow-lg hover:shadow-accent/10">
                 #@tag
@@ -244,7 +244,7 @@
             <span id="calendar-popover-title" class="text-[11px] font-bold text-text-main font-mono uppercase tracking-wide"></span>
             <button type="button"
                     onclick="closeEventPopover()"
-                    class="text-text-dim hover:text-text-main transition-colors ml-2 flex-shrink-0"
+                    class="min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1.5 text-text-dim hover:text-text-main transition-colors ml-2 flex-shrink-0"
                     aria-label="Close popover">
                 <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
