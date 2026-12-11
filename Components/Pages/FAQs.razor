@@ -16,7 +16,7 @@
         <p class="text-text-dim max-w-2xl mx-auto">
             Frequently asked questions, grouped by course.
         </p>
-        <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-12 mb-12 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
     </div>
 
     @if (!_visiblePosts.Any())
@@ -65,7 +65,7 @@
                     @foreach (var faq in group.Value)
                     {
                         <details id="@SlugHelper.Slugify(faq.FrontMatter.Question)"
-                                 class="group bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
+                                 class="group scroll-mt-20 bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
                             <summary class="flex items-center justify-between min-h-[44px] p-4 cursor-pointer list-none select-none focus-visible:outline-offset-[-2px]">
                                 <span class="font-mono font-bold text-text-main text-sm leading-snug pr-4">
                                     <span class="text-accent mr-2" aria-hidden="true">Q.</span>@faq.FrontMatter.Question

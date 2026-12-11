@@ -15,7 +15,7 @@
         <p class="text-text-dim max-w-2xl mx-auto">
             Book appointments for Ren's Courses.
         </p>
-        <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-12 mb-12 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
     </div>
 
     @* Empty State *@
@@ -29,7 +29,7 @@
     else
     {
         @* Booking Cards Grid *@
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach (var item in bookingProvider.GetVisiblePosts())
             {
                 var booking = item.FrontMatter;
@@ -37,7 +37,7 @@
                     class="group flex flex-col h-full bg-surface border border-border-muted rounded-lg overflow-hidden hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300">
 
                     @* Card Content *@
-                    <div class="p-6 flex-grow flex flex-col">
+                    <div class="p-6 grow flex flex-col">
 
                         @* Tags Row *@
                         @{

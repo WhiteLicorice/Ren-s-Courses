@@ -13,7 +13,7 @@
                 class="offline-status-control" aria-describedby="offline-status-tooltip"
                 aria-controls="offline-status-tooltip" aria-expanded="false"
                 aria-live="off"
-                aria-label="Updating offline files. Keep this page open while course files finish saving."
+                aria-label="Offline status"
                 aria-disabled="true">
                 <span data-offline-icon aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -33,7 +33,7 @@
         </div>
 
         @* DESKTOP NAV: Items + Dropdown + Grouped Theme Switcher *@
-        <nav class="hidden space-x-6 sm:flex items-center">
+        <nav aria-label="Primary navigation" class="hidden space-x-6 sm:flex items-center">
 
             @* 1. Render the first 3 items normally *@
             @foreach (var item in menuItems.Take(3))
@@ -41,7 +41,7 @@
                 <NavLink ActiveClass="text-accent bg-accent-dim border border-accent/20 rounded"
                     class="inline-flex items-center px-3 py-1 text-sm font-medium text-text-dim hover:text-accent transition-all"
                     Match="@(item.Link == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" href="@item.Link"
-                    target="@item.Target">
+                    target="@item.Target" rel="@(item.Target == "_blank" ? "noopener noreferrer" : null)">
                     @((MarkupString)item.Name)
                     @if (item.Icon != null)
                     {
@@ -55,7 +55,7 @@
             {
                 <div class="relative">
                     <button id="desktop-dropdown-btn" type="button"
-                        aria-expanded="false" aria-label="More menu"
+                        aria-expanded="false" aria-controls="desktop-dropdown-menu" aria-label="More menu"
                         class="inline-flex items-center justify-center p-2 rounded-md text-text-dim hover:text-accent hover:bg-transparent transition-colors">
                         <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -65,14 +65,14 @@
 
                     @* Dropdown Menu *@
                     <div id="desktop-dropdown-menu"
-                        class="hidden absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-surface border border-border-muted shadow-xl ring-1 ring-black/5 focus:outline-none z-50">
+                        class="hidden absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-surface border border-border-muted shadow-xl ring-1 ring-black/5 focus:outline-hidden z-50">
                         <div class="py-1 max-h-48 overflow-y-auto scrollbar-slim">
                             @foreach (var item in menuItems.Skip(3))
                             {
                                 <NavLink ActiveClass="text-accent bg-accent-dim"
                                     class="block px-4 py-2 text-sm text-text-dim hover:bg-surface-hover hover:text-accent transition-colors"
                                     Match="@(item.Link == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" href="@item.Link"
-                                    target="@item.Target">
+                                    target="@item.Target" rel="@(item.Target == "_blank" ? "noopener noreferrer" : null)">
                                     <div class="flex items-center justify-between">
                                         <span>@((MarkupString)item.Name)</span>
                                         @if (item.Icon != null)
@@ -112,7 +112,7 @@
 <div class="h-16 w-full"></div>
 
 @* MOBILE MENU CONTAINER *@
-<div id="mobile-menu-container" class="hidden fixed inset-0 z-50">
+<div id="mobile-menu-container" class="hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Site navigation">
 
     <div id="mobile-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity opacity-100">
     </div>
@@ -144,7 +144,7 @@
                 <NavLink
                     class="block rounded-lg px-3 py-3 text-base font-semibold leading-7 text-text-main hover:bg-accent-dim hover:text-accent transition-colors"
                     href="@item.Link" Match="@(item.Link == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)"
-                    target="@item.Target">
+                    target="@item.Target" rel="@(item.Target == "_blank" ? "noopener noreferrer" : null)">
                     <div class="flex items-center gap-3">
                         @((MarkupString)item.Name)
                         <Svg Icon="item.Icon" />
@@ -205,16 +205,50 @@
     const toggleBtn = document.querySelector('#toggle-button');
     const closeBtn = document.querySelector('#close-mobile-menu-button');
 
+    const focusableSelector = 'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const getFocusableElements = () => {
+        if (!menuContainer) return [];
+        return Array.from(menuContainer.querySelectorAll(focusableSelector))
+            .filter(el => !el.hasAttribute('hidden') && !el.closest('.hidden'));
+    };
+
+    const handleFocusTrap = (e) => {
+        if (e.key !== 'Tab' || menuContainer.classList.contains('hidden')) return;
+        const focusables = getFocusableElements();
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+            if (document.activeElement === first || !menuContainer.contains(document.activeElement)) {
+                e.preventDefault();
+                last.focus();
+            }
+        } else {
+            if (document.activeElement === last || !menuContainer.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    };
+
     const openMobileMenu = () => {
         menuContainer.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        document.addEventListener('keydown', handleFocusTrap);
+        if (closeBtn) closeBtn.focus();
     };
 
     const closeMobileMenu = () => {
+        const wasOpen = !menuContainer.classList.contains('hidden');
         menuContainer.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', handleFocusTrap);
+        if (wasOpen && toggleBtn) toggleBtn.focus();
     };
 
     const toggleMobileMenu = () => {
@@ -268,7 +302,6 @@
         if (e.key === 'Escape') {
             if (!menuContainer.classList.contains('hidden')) {
                 closeMobileMenu();
-                toggleBtn.focus();
             }
             if (desktopMenu && !desktopMenu.classList.contains('hidden')) {
                 setDropdownOpen(false);

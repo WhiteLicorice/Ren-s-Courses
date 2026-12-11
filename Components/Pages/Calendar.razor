@@ -7,7 +7,7 @@
 @inject CalendarEventProvider EventProvider
 @inject CourseContentProvider ContentProvider
 
-<div class="mx-auto max-w-[1400px] py-10 sm:py-16 px-4">
+<div class="mx-auto max-w-[1400px] py-10 sm:py-16">
 
     @* --- HEADER SECTION --- *@
     <div class="text-center mb-8">
@@ -21,11 +21,11 @@
             @_localTermEndInclusive.ToString("MMM d, yyyy").
         </p>
 
-        <div class="mt-8 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-8 mb-8 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 
         <div id="cal-reset-btn" class="flex justify-center mb-6" style="display: none;">
             <button type="button" onclick="clearCalendarFilter()"
-                    class="inline-flex items-center gap-2 text-sm text-text-dim hover:text-accent transition-colors group bg-transparent border-none cursor-pointer">
+                    class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3 py-2 text-sm text-text-dim hover:text-accent transition-colors group bg-transparent border-none cursor-pointer">
                 <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
                      stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -51,7 +51,7 @@
     <div
         class="flex items-center justify-between bg-surface border border-border-muted rounded-t-lg p-4 border-b-0 max-w-full mx-auto shadow-lg relative z-20">
         <button type="button" onclick="changeMonth(-1)" aria-label="Previous month"
-                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
+                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30 disabled:opacity-40 disabled:cursor-not-allowed">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                  class="h-6 w-6 text-text-dim group-hover:text-accent transition-colors" viewBox="0 0 20 20"
                  fill="currentColor">
@@ -62,12 +62,13 @@
         </button>
 
         <h2 id="month-label"
+            aria-live="polite"
             class="text-center font-bold text-text-main font-mono text-xl md:text-2xl tracking-tight uppercase drop-shadow-md">
             Loading...
         </h2>
 
         <button type="button" onclick="changeMonth(1)" aria-label="Next month"
-                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
+                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30 disabled:opacity-40 disabled:cursor-not-allowed">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                  class="h-6 w-6 text-text-dim group-hover:text-accent transition-colors" viewBox="0 0 20 20"
                  fill="currentColor">
@@ -129,7 +130,7 @@
                                         {
                                             <button type="button"
                                                     onclick="openEventPopoverFromData(this)"
-                                                    class="show-more-btn text-[10px] text-accent hover:text-accent-hover font-semibold cursor-pointer transition-colors"
+                                                    class="show-more-btn inline-flex items-center min-h-[24px] px-1.5 py-0.5 text-[10px] text-accent hover:text-text-main hover:underline font-semibold cursor-pointer transition-colors"
                                                     data-cell="@cell.CellId"
                                                     data-overflow="@cell.OverflowJson"
                                                     data-events="@cell.EventsJson"
@@ -194,7 +195,7 @@
                                 </div>
 
                                 @* Events Column *@
-                                <div class="flex-grow flex flex-col gap-2 pt-1">
+                                <div class="grow flex flex-col gap-2 pt-1">
                                     @if (!entry.Events.Any())
                                     {
                                         <span class="text-xs text-text-dim italic">No events scheduled.</span>
@@ -244,7 +245,7 @@
             <span id="calendar-popover-title" class="text-[11px] font-bold text-text-main font-mono uppercase tracking-wide"></span>
             <button type="button"
                     onclick="closeEventPopover()"
-                    class="min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1.5 text-text-dim hover:text-text-main transition-colors ml-2 flex-shrink-0"
+                    class="min-w-[28px] min-h-[28px] inline-flex items-center justify-center p-1.5 text-text-dim hover:text-text-main transition-colors ml-2 shrink-0"
                     aria-label="Close popover">
                 <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

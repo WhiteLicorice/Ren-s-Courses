@@ -14,17 +14,17 @@
 @* --- VIEW 1: HOME PAGE --- *@
 @if (string.IsNullOrWhiteSpace(FileName))
 {
-    <div class="py-10 sm:py-16 text-center">
+    <div class="mx-auto max-w-5xl py-10 sm:py-16 text-center">
         <h1
             class="text-3xl font-extrabold tracking-tight text-text-main sm:text-6xl mb-6 font-mono relative z-10 break-all max-w-full no-select">
-            <span class="text-accent animate-pulse">>></span>
+            <span class="text-accent animate-pulse" aria-hidden="true">>></span>
             <span class="glitch-target inline-block" data-text="Welcome_Traveler_">Welcome_Traveler</span>
             <span class="animate-pulse">_</span>
         </h1>
         <p class="mt-4 text-base sm:text-lg leading-7 text-text-dim max-w-2xl mx-auto">
             Materials for A.Y. @_academicYearLabel.
         </p>
-        <div class="mt-10 mb-10 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-10 mb-10 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 
         <div class="text-left max-w-5xl mx-auto">
             <CourseFilter Tags="@_allTags"
@@ -57,7 +57,7 @@
 }
 
 @* CONTAINER: Full width to allow sidebar to reach edges *@
-<div class="w-full px-4">
+<div class="w-full">
 
     @* PERFECT CENTER GRID STRATEGY:
        1. Mobile/Tablet/Laptop (< xl): Single centered column. Sidebar hidden.
@@ -219,15 +219,15 @@
                 <details class="group bg-surface border border-border-muted rounded-lg overflow-hidden">
                     <summary
                         class="flex items-center justify-between p-4 cursor-pointer list-none text-text-dim font-mono text-sm font-bold focus-visible:outline-offset-[-2px]">
-                        <span><span class="text-accent mr-2">>></span>Table of Contents</span>
-                        <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
+                        <span><span class="text-accent mr-2" aria-hidden="true">>></span>Table of Contents</span>
+                        <svg aria-hidden="true" class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
                             </path>
                         </svg>
                     </summary>
                     <div class="p-4 pt-0 border-t border-border-muted/50">
-                        <nav id="mobile-toc-content" class="mt-2"></nav>
+                        <nav id="mobile-toc-content" aria-label="Mobile table of contents" class="mt-2"></nav>
                     </div>
                 </details>
             </div>
@@ -244,7 +244,7 @@
             <div class="border-t border-border-muted pt-8 pb-12">
                 <a href=""
                     class="group inline-flex items-center min-h-[44px] sm:min-h-0 gap-2 text-sm font-medium text-text-dim hover:text-accent transition-colors">
-                    <span>&larr;</span> Home
+                    <span aria-hidden="true">&larr;</span> Home
                 </a>
             </div>
 
@@ -254,7 +254,7 @@
         <aside class="hidden xl:block relative">
             <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
                 @* TOC Container *@
-                <nav id="toc-content"></nav>
+                <nav id="toc-content" aria-label="Table of contents"></nav>
             </div>
         </aside>
 
@@ -265,7 +265,7 @@
 <button id="scroll-btn" type="button" tabindex="-1" aria-hidden="true"
     class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full bg-accent/90 text-accent-contrast shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
     aria-label="Scroll to top">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
         <path fill-rule="evenodd"
             d="M11.47 2.47a.75.75 0 011.06 0l7.5 7.5a.75.75 0 11-1.06 1.06l-6.22-6.22V21a.75.75 0 01-1.5 0V4.81l-6.22 6.22a.75.75 0 11-1.06-1.06l7.5-7.5z"
             clip-rule="evenodd" />
