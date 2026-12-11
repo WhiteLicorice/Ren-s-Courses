@@ -1371,6 +1371,113 @@ Body
             self.assertIn("broken-post.md", stderr_buf.getvalue())
             self.assertFalse(Path(output_dir, "feed.xml").exists())
 
+    def test_parse_date_default_tz_utc_treats_naive_inputs_as_utc(self):
+        parsed_iso = generate_feed.parse_date(
+            "2026-05-26T08:30:00",
+            default_tz=datetime.timezone.utc,
+        )
+        parsed_date_only = generate_feed.parse_date(
+            "2026-05-26",
+            default_tz=datetime.timezone.utc,
+        )
+        parsed_native = generate_feed.parse_date(
+            datetime.datetime(2026, 5, 26, 8, 30, 0),
+            default_tz=datetime.timezone.utc,
+        )
+
+        self.assertEqual(
+            datetime.datetime(2026, 5, 26, 8, 30, 0, tzinfo=datetime.timezone.utc),
+            parsed_iso,
+        )
+        self.assertEqual(
+            datetime.datetime(2026, 5, 26, 0, 0, 0, tzinfo=datetime.timezone.utc),
+            parsed_date_only,
+        )
+        self.assertEqual(
+            datetime.datetime(2026, 5, 26, 8, 30, 0, tzinfo=datetime.timezone.utc),
+            parsed_native,
+        )
+
+    def test_get_current_time_parses_naive_timestamp_as_utc(self):
+        with mock.patch.dict(
+            os.environ,
+            {"STATIC_GEN_TIME": "2026-05-26T08:30:00"},
+            clear=False,
+        ):
+            parsed = generate_feed.get_current_time()
+        self.assertEqual(
+            datetime.datetime(2026, 5, 26, 8, 30, 0, tzinfo=datetime.timezone.utc),
+            parsed,
+        )
+
+    def test_invalid_published_on_non_draft_raises_runtime_error(self):
+        import io
+        for label, published_line in (
+            ("invalid-string", "published: not-a-date"),
+            ("empty-value", "published:"),
+            ("integer-value", "published: 12345"),
+        ):
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+                    self._write_post(
+                        content_dir,
+                        "bad-published.md",
+                        f"""---
+title: Bad Published Post
+{published_line}
+tags:
+  - fixture-course-a
+lead: Non-draft with invalid published value.
+---
+Body
+""",
+                    )
+                    stderr_buf = io.StringIO()
+                    with mock.patch("sys.stderr", stderr_buf):
+                        with self.assertRaises(RuntimeError) as ctx:
+                            self._run_generate_feed(
+                                content_dir,
+                                output_dir,
+                                static_gen_time="2026-05-25T23:20:01Z",
+                                term_start="2026-01-19",
+                                term_end="2026-05-26",
+                                active_courses="fixture-course-a",
+                            )
+                    self.assertIn("bad-published.md", str(ctx.exception))
+                    self.assertIn("bad-published.md", stderr_buf.getvalue())
+                    self.assertFalse(Path(output_dir, "feed.xml").exists())
+
+    def test_invalid_published_on_draft_is_ignored(self):
+        import io
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "draft-bad-published.md",
+                """---
+title: Draft With Bad Published
+published: not-a-date
+isDraft: true
+tags:
+  - fixture-course-a
+lead: Drafts should not fail validation on published.
+---
+Body
+""",
+            )
+            stderr_buf = io.StringIO()
+            with mock.patch("sys.stderr", stderr_buf):
+                self._run_generate_feed(
+                    content_dir,
+                    output_dir,
+                    static_gen_time="2026-05-25T23:20:01Z",
+                    term_start="2026-01-19",
+                    term_end="2026-05-26",
+                    active_courses="fixture-course-a",
+                )
+            self.assertEqual("", stderr_buf.getvalue())
+            feed_xml = Path(output_dir, "feed.xml").read_text(encoding="utf-8")
+            self.assertNotIn("Draft With Bad Published", feed_xml)
+
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:
         Path(content_dir, file_name).write_text(content, encoding="utf-8")

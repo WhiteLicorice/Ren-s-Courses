@@ -13,6 +13,8 @@ on:
         options: [auto, force]
         default: force
 
+permissions: {}
+
 # A late platform run and an external dispatch must not deploy at the same
 # time. A pending run replaces an older pending one, so only the newest queued
 # check survives. A running job is not cancelled.
@@ -42,6 +44,7 @@ jobs:
   # most events, so it is not the primary trigger.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
@@ -117,8 +120,9 @@ jobs:
     needs: check
     if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write 
+      contents: write
     steps:
       # OPTIMIZATION: Shallow fetch (fetch-depth: 1) speeds up checkout
       - name: Checkout repository
@@ -262,7 +266,7 @@ jobs:
 
       - name: Minify Netlify Output
         run: |
-          npx html-minifier-terser \
+          npx --no-install html-minifier-terser \
             --input-dir "${WEBAPP_PATH}output" \
             --output-dir "${WEBAPP_PATH}output" \
             --file-ext html \
@@ -325,7 +329,7 @@ jobs:
 
       - name: Minify GitHub Output
         run: |
-          npx html-minifier-terser \
+          npx --no-install html-minifier-terser \
             --input-dir "${WEBAPP_PATH}output" \
             --output-dir "${WEBAPP_PATH}output" \
             --file-ext html \
