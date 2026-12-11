@@ -326,10 +326,10 @@ function buildWidgetMarkup(fixture, index = 0) {
             </header>
             <div class="diagram-controls flex flex-wrap justify-between items-center gap-2 border-b border-border-muted px-5 py-3 sm:px-6"
                 data-diagram-controls hidden>
-                <button type="button" data-diagram-action="previous">Previous</button>
+                <button type="button" data-diagram-action="previous" class="rounded border border-border-muted min-h-[44px] sm:min-h-0 px-3 py-2 font-mono text-xs text-text-main transition-colors hover:border-accent hover:text-accent">Previous</button>
                 <output class="min-w-24 text-center font-mono text-xs text-text-dim" data-diagram-status
                     aria-live="polite">Step 1 of ${fixture.steps.length}</output>
-                <button type="button" data-diagram-action="next">Next</button>
+                <button type="button" data-diagram-action="next" class="rounded border border-border-muted min-h-[44px] sm:min-h-0 px-3 py-2 font-mono text-xs text-text-main transition-colors hover:border-accent hover:text-accent">Next</button>
             </div>
             <div class="p-5 sm:p-6">${steps}</div>
         </section>`;

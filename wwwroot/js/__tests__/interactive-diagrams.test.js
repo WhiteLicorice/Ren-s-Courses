@@ -1189,3 +1189,30 @@ test('scrolling past a pending widget renders it', async () => {
 
     expect(widget.dataset.diagramInitialized).toBe('true');
 });
+
+describe('diagram fixture parity contract (B-028)', () => {
+    test('fixture control classes match InteractiveDiagram.razor production classes', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const { DIAGRAM_FIXTURES, buildWidgetMarkup } = require('../../../tests/fixtures/diagram-fixtures');
+        const razor = fs.readFileSync(
+            path.join(__dirname, '../../../Components/InteractiveDiagram.razor'),
+            'utf8'
+        );
+        const extractActionClass = (html, action) => {
+            const re = new RegExp(`<button[^>]*data-diagram-action="${action}"[^>]*class="([^"]+)"`, 's');
+            const m = html.match(re);
+            return m ? m[1].replace(/\s+/g, ' ').trim() : null;
+        };
+        const fixtureKey = Object.keys(DIAGRAM_FIXTURES)[0];
+        const fixtureHtml = buildWidgetMarkup(DIAGRAM_FIXTURES[fixtureKey], 0);
+
+        const prodPrev = extractActionClass(razor, 'previous');
+        const prodNext = extractActionClass(razor, 'next');
+        expect(prodPrev).toBeTruthy();
+        expect(prodNext).toBeTruthy();
+        expect(extractActionClass(fixtureHtml, 'previous')).toBe(prodPrev);
+        expect(extractActionClass(fixtureHtml, 'next')).toBe(prodNext);
+        expect(prodPrev).toContain('min-h-[44px]');
+    });
+});

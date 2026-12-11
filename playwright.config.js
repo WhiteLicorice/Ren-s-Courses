@@ -83,6 +83,11 @@ module.exports = defineConfig({
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
+    {
+      name: 'mobile-chromium',
+      grep: /@mobile/,
+      use: { ...devices['Pixel 5'] },
+    },
     ...(process.platform === 'win32' ? [{
       name: 'msedge',
       use: {
