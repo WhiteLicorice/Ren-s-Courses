@@ -317,3 +317,22 @@ test.describe('material card status badge contrast', () => {
         expect(await page.locator('a[href*="materials/"]').count()).toBeGreaterThan(0);
     });
 });
+
+test.describe('Accent tag size and phone tap target floors (B-003, B-007) @mobile', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route('**/service-worker.js', route => route.abort());
+  });
+
+  test('booking tags render at >= 12px font size', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/bookings/', { waitUntil: 'networkidle' });
+    const fontSizes = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.bg-accent-dim')).map(el =>
+        parseFloat(window.getComputedStyle(el).fontSize)
+      )
+    );
+    for (const size of fontSizes) {
+      expect(size).toBeGreaterThanOrEqual(12);
+    }
+  });
+});

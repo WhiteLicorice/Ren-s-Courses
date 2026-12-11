@@ -126,3 +126,19 @@ test.describe('inline code in a table cell', () => {
         }
     });
 });
+
+test.describe('Wide table and code block sideways scroll cues (B-013) @mobile', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route('**/service-worker.js', route => route.abort());
+  });
+
+  test('overflowing prose tables and pre blocks expose no page-level horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+  });
+});

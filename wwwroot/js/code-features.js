@@ -83,4 +83,43 @@ window.addCodeFeatures = () => {
 
         wrapper.appendChild(btn);
     });
+
+    window.initOverflowScrollCues();
+};
+
+/**
+ * SIDEWAYS SCROLL OVERFLOW CUES (B-013)
+ * Mirrors the data-overflow-left / data-overflow-right attribute pattern used
+ * by interactive-diagrams.js for wide .prose tables and code blocks.
+ */
+window.initOverflowScrollCues = () => {
+    const updateCues = (el) => {
+        const overflow = el.scrollWidth - el.clientWidth;
+        if (overflow <= 1) {
+            el.removeAttribute('data-overflow-left');
+            el.removeAttribute('data-overflow-right');
+            return;
+        }
+        const atLeft = el.scrollLeft <= 1;
+        const atRight = el.scrollLeft >= overflow - 1;
+        if (atLeft) el.removeAttribute('data-overflow-left');
+        else el.setAttribute('data-overflow-left', 'true');
+        if (atRight) el.removeAttribute('data-overflow-right');
+        else el.setAttribute('data-overflow-right', 'true');
+    };
+
+    const targets = document.querySelectorAll('.prose table, .prose pre:not([data-diagram-source])');
+    targets.forEach(el => {
+        updateCues(el);
+        if (el.dataset.overflowCuesBound === 'true') return;
+        el.dataset.overflowCuesBound = 'true';
+        el.addEventListener('scroll', () => updateCues(el), { passive: true });
+    });
+
+    if (!window.__overflowScrollCuesResizeBound) {
+        window.__overflowScrollCuesResizeBound = true;
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.prose table, .prose pre:not([data-diagram-source])').forEach(updateCues);
+        }, { passive: true });
+    }
 };
