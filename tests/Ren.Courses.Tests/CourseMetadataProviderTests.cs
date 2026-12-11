@@ -187,6 +187,24 @@ public class CourseMetadataProviderTests
     }
 
     [Fact]
+    public void GetBaseCourseKey_StripsMultiSegmentComponentSuffixes()
+    {
+        Assert.Equal("fixture-124", CourseMetadataProvider.GetBaseCourseKey("fixture-124-studio-workshop"));
+        Assert.Equal("fixture-124", CourseMetadataProvider.GetBaseCourseKey("fixture-124-lec-lab-tutorial"));
+        Assert.Equal("fixture-197-gdd", CourseMetadataProvider.GetBaseCourseKey("fixture-197-gdd-lab"));
+        Assert.Equal("FIXTURE 124", CourseMetadataProvider.FormatCourseCode("fixture-124-studio-workshop"));
+
+        var ordered = CourseMetadataProvider.BuildOrderedFilterTags([
+            "fixture-124-studio-workshop",
+            "fixture-124-lec",
+        ]);
+
+        Assert.Equal(
+            ["fixture-124", "fixture-124-lec", "fixture-124-studio-workshop"],
+            ordered);
+    }
+
+    [Fact]
     public void FilterCourseKeys_IncludesEffectiveKeyAndBaseTagWithoutDuplicates()
     {
         Assert.Equal(

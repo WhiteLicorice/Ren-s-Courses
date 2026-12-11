@@ -34,11 +34,6 @@ public class CourseMetadataProvider
 
     private readonly Dictionary<string, CourseMetadataFrontMatter> _metadata;
 
-    public CourseMetadataProvider()
-        : this(ResolveDefaultCoursesDirectory())
-    {
-    }
-
     public CourseMetadataProvider(string coursesDirectory)
     {
         _metadata = LoadMetadata(coursesDirectory);
@@ -89,8 +84,9 @@ public class CourseMetadataProvider
     }
 
     /// <summary>
-    /// Strips a known component suffix (such as <c>-lec</c> or <c>-lab</c>) to recover
-    /// the bare base course key (e.g. <c>cmsc-124-lab</c> -> <c>cmsc-124</c>).
+    /// Strips one or more trailing known component suffixes (such as <c>-lec</c>, <c>-lab</c>,
+    /// or multi-segment <c>-studio-workshop</c>) to recover the bare base course key
+    /// (e.g. <c>cmsc-124-lab</c> -> <c>cmsc-124</c>).
     /// Leaves untyped keys such as <c>cmsc-197-gdd</c> unchanged.
     /// </summary>
     public static string GetBaseCourseKey(string? courseKey)
@@ -100,17 +96,24 @@ public class CourseMetadataProvider
             return string.Empty;
         }
 
-        var trimmed = courseKey.Trim();
-        foreach (var (suffix, _, _) in KnownComponentSuffixes)
+        var current = courseKey.Trim();
+        bool stripped;
+        do
         {
-            if (trimmed.Length > suffix.Length
-                && trimmed.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            stripped = false;
+            foreach (var (suffix, _, _) in KnownComponentSuffixes)
             {
-                return trimmed[..^suffix.Length];
+                if (current.Length > suffix.Length
+                    && current.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    current = current[..^suffix.Length];
+                    stripped = true;
+                    break;
+                }
             }
-        }
+        } while (stripped);
 
-        return trimmed;
+        return current;
     }
 
     /// <summary>
@@ -260,26 +263,6 @@ public class CourseMetadataProvider
             "Laboratory" => 1,
             _ => 2
         };
-    }
-
-    private static string ResolveDefaultCoursesDirectory()
-    {
-        var direct = Path.Combine(WebsiteKeys.ContentRoot, "Courses");
-        if (Directory.Exists(direct))
-        {
-            return direct;
-        }
-
-        if (!Path.IsPathRooted(WebsiteKeys.ContentRoot))
-        {
-            var binCandidate = Path.Combine(AppContext.BaseDirectory, WebsiteKeys.ContentRoot, "Courses");
-            if (Directory.Exists(binCandidate))
-            {
-                return binCandidate;
-            }
-        }
-
-        return direct;
     }
 
     private static Dictionary<string, CourseMetadataFrontMatter> LoadMetadata(string coursesDirectory)

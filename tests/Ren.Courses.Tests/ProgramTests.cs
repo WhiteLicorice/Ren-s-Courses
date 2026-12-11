@@ -2,6 +2,7 @@ using Microsoft.Extensions.FileProviders;
 
 namespace Ren.Courses.Tests;
 
+[Collection("BuildTimeProvider")]
 public class ProgramTests
 {
     [Fact]

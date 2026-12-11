@@ -190,14 +190,21 @@ public class FAQContentProviderTests
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesPostBeforeTerm()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-a", new DateTime(2025, 6, 1));
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-a", new DateTime(2025, 6, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------
@@ -206,14 +213,21 @@ public class FAQContentProviderTests
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesFuturePost()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-a", new DateTime(2026, 9, 1));
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-a", new DateTime(2026, 9, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------
@@ -264,14 +278,21 @@ public class FAQContentProviderTests
     [Fact]
     public void GetVisiblePosts_InactiveCourseTag_ShowcaseMode_Visible()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-c", new DateTime(2026, 3, 1));
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-c", new DateTime(2026, 3, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------

@@ -425,10 +425,6 @@ public static class WebsiteKeys
     // visible (inactive course, future release, or out-of-window untagged post).
     // Listing and tag pages are untouched. Mirrors CourseContentProvider.GetVisiblePosts.
     internal static void PrepareArticlePages(
-        BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService) =>
-        PrepareArticlePages(svc, contentService, Materials.SourcePath);
-
-    internal static void PrepareArticlePages(
         BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService,
         string materialsDirectory)
     {

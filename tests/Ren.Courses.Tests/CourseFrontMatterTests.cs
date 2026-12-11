@@ -317,12 +317,12 @@ public class CourseFrontMatterTests
     [Fact]
     public void Type_DefaultsToNull_WhenOmitted()
     {
-        var fm = new CourseFrontMatter { Tags = ["cmsc-197-gdd"] };
+        var fm = new CourseFrontMatter { Tags = ["fixture-197-gdd"] };
 
         Assert.Null(fm.Type);
-        Assert.Equal("cmsc-197-gdd", fm.GetBaseCourse());
-        Assert.Equal("cmsc-197-gdd", fm.GetPrimaryCourse());
-        Assert.Equal(["cmsc-197-gdd"], fm.GetCourseKeys().ToList());
+        Assert.Equal("fixture-197-gdd", fm.GetBaseCourse());
+        Assert.Equal("fixture-197-gdd", fm.GetPrimaryCourse());
+        Assert.Equal(["fixture-197-gdd"], fm.GetCourseKeys().ToList());
     }
 
     [Theory]
@@ -345,11 +345,11 @@ public class CourseFrontMatterTests
     }
 
     [Theory]
-    [InlineData("cmsc-124", null, "cmsc-124", "cmsc-124")]
-    [InlineData("cmsc-124", "Lecture", "cmsc-124", "cmsc-124-lec")]
-    [InlineData("cmsc-124", "Laboratory", "cmsc-124", "cmsc-124-lab")]
-    [InlineData("cmsc-124", "Recitation", "cmsc-124", "cmsc-124-recitation")]
-    [InlineData("cmsc-197-gdd", null, "cmsc-197-gdd", "cmsc-197-gdd")]
+    [InlineData("fixture-124", null, "fixture-124", "fixture-124")]
+    [InlineData("fixture-124", "Lecture", "fixture-124", "fixture-124-lec")]
+    [InlineData("fixture-124", "Laboratory", "fixture-124", "fixture-124-lab")]
+    [InlineData("fixture-124", "Recitation", "fixture-124", "fixture-124-recitation")]
+    [InlineData("fixture-197-gdd", null, "fixture-197-gdd", "fixture-197-gdd")]
     public void GetPrimaryCourse_And_GetBaseCourse_ReflectTypeField(
         string rawTag,
         string? courseType,
@@ -372,9 +372,9 @@ public class CourseFrontMatterTests
     {
         const string yaml = """
             ---
-            title: CMSC 124 Lab 1
+            title: Fixture 124 Lab 1
             published: 2026-08-15
-            tags: [cmsc-124]
+            tags: [fixture-124]
             type: Laboratory
             ---
             Lab body.
@@ -384,27 +384,27 @@ public class CourseFrontMatterTests
         var fm = post.FrontMatter;
 
         Assert.Equal("Laboratory", fm.Type);
-        Assert.Equal("cmsc-124", fm.GetBaseCourse());
-        Assert.Equal("cmsc-124-lab", fm.GetPrimaryCourse());
+        Assert.Equal("fixture-124", fm.GetBaseCourse());
+        Assert.Equal("fixture-124-lab", fm.GetPrimaryCourse());
     }
 
     [Fact]
     public void BuildTimeProvider_IsCourseActive_MatchesEffectiveKeyAndBareBaseTag()
     {
-        var selective = BuildTimeProvider.ParseActiveCourses("cmsc-124-lec,cmsc-124-lab,cmsc-131-lab");
+        var selective = BuildTimeProvider.ParseActiveCourses("fixture-124-lec,fixture-124-lab,fixture-131-lab");
 
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Lecture", selective));
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Laboratory", selective));
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Laboratory", selective));
-        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Lecture", selective));
-        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Recitation", selective));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], "Lecture", selective));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], "Laboratory", selective));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-131"], "Laboratory", selective));
+        Assert.False(BuildTimeProvider.IsCourseActive(["fixture-131"], "Lecture", selective));
+        Assert.False(BuildTimeProvider.IsCourseActive(["fixture-124"], "Recitation", selective));
 
-        var bareCourse = BuildTimeProvider.ParseActiveCourses("cmsc-124");
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Lecture", bareCourse));
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Laboratory", bareCourse));
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], "Recitation", bareCourse));
-        Assert.True(BuildTimeProvider.IsCourseActive(["cmsc-124"], null, bareCourse));
-        Assert.False(BuildTimeProvider.IsCourseActive(["cmsc-131"], "Laboratory", bareCourse));
+        var bareCourse = BuildTimeProvider.ParseActiveCourses("fixture-124");
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], "Lecture", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], "Laboratory", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], "Recitation", bareCourse));
+        Assert.True(BuildTimeProvider.IsCourseActive(["fixture-124"], null, bareCourse));
+        Assert.False(BuildTimeProvider.IsCourseActive(["fixture-131"], "Laboratory", bareCourse));
     }
 
     [Theory]

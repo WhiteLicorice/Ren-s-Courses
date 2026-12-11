@@ -56,14 +56,21 @@ public class BookingContentProviderTests
     [Fact]
     public void GetVisiblePosts_InactiveCourseTag_ShowcaseMode_Included()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
 
-        var result = provider.GetVisiblePosts(new[] { booking });
+            var result = provider.GetVisiblePosts(new[] { booking });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(booking, result);
+            Assert.Contains(booking, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------
