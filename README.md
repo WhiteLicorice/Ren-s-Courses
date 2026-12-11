@@ -239,7 +239,7 @@ One template ships, at `Dependencies/RensMarkdownTemplates/templates/default/tem
 - **Institutional branding.** UPV and DPSM logos, the division masthead, a maroon title, compact sans-serif typography, a running header, and UPV-colored footer bars.
 - **A general-material fallback.** Without syllabus variables, the title block shows the title, subtitle, full author name, publication date, and deadline.
 - **Formal syllabus mode.** `documentType`, `courseCode`, `academicTerm`, `meetingSchedule`, and `venue` activate the compact OBE title and institutional typography.
-- **Wide tables and landscape sections.** `wide-table.lua` switches a section to landscape only when requested explicitly with `<!-- landscape-start -->` / `<!-- landscape-end -->` markers or a `::: {.study-schedule}` fenced Div, keeping portrait tables and matrices upright by default.
+- **Wide tables and landscape sections.** `wide-table.lua` separates page rotation from table styling. A `<!-- landscape-start -->` and `<!-- landscape-end -->` pair turns the pages between them landscape, and nothing else rotates a page. A `::: {.study-schedule}` fenced Div styles its 6- or 7-column tables in the OBE form's ruled, shaded, repeating-header layout without rotating the page.
 
 The two logo assets live beside `template.latex`. The generator copies template image assets into an isolated work directory before Tectonic runs. Every file in the template directory is part of the PDF fingerprint, so changing either logo invalidates the affected PDFs.
 
@@ -253,7 +253,7 @@ templates/
 │   ├── template.latex       ← shipped default
 │   ├── code-block.lua       ← Pandoc Lua filter (code block styling)
 │   ├── page-break.lua       ← Markdown page-break marker
-│   ├── wide-table.lua       ← automatic and explicit landscape tables
+│   ├── wide-table.lua       ← explicit landscape sections and study-schedule table styling
 │   ├── upv-seal.png
 │   └── dpsm-logo.png
 └── my-custom/
@@ -321,9 +321,9 @@ Google Apps Script imposes a 6-minute execution limit, a 100 KB per-key cache ce
 
 **Header mapping.** Gradebook columns match by semantic header name, so "Student Number", "Student No.", and "SN" all reach the same field. Any column without an underscore prefix counts as a grade column. An instructor can add assessment columns without touching the code.
 
-**Rendering.** A wide gradebook splits into groups of 4 columns, each with its own repeated header row. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
+**Rendering.** Assessment scores render inside a responsive `<dl class="score-grid">` definition list of label-value pairs rather than a wide horizontal table. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
 
-**Frontend.** The interface syncs with the 17-theme switcher via `localStorage` and the system preference, provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
+**Frontend.** The interface syncs with the 17-theme switcher via `localStorage` (defaulting to `rens-courses-dark`), provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
 
 ## Material Mailer
 

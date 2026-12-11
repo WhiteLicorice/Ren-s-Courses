@@ -19,14 +19,14 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 17 suites, 326 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 404 tests (398 passed, 6 skipped without depot) | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 90 tests | Yes |
+| JS | `npm test` | 17 suites, 350+ tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 399+ tests (6 skipped without depot) | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 97+ tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate has 17 suites and 326 tests, the .NET gate has 404 tests (398 passed and 6 skipped without the material depot), and the Python gate has 90 tests in `.github/utils/` plus 11 board-validator tests in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 17 suites (350+ tests), the .NET gate runs 399+ tests (with 6 material-depot tests skipped when the private depot is absent), and the Python gate runs 97+ tests in `.github/utils/` plus 11 board-validator tests covering 54 backlog records in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -95,7 +95,7 @@ npx jest --coverage       # with coverage
 | `scroll-button.js` | The click scrolls to the top, and the absent button is a no-op |
 | `showcase-filter.js` | Multi-select School Year and Course chip filtering, live cross-filtered counts, empty state, reset, collapse/expand all, `data-initial-course` deep links, and idempotent init |
 | `submission-menu.js` | Dropdown state, outside-click dismissal, Escape, and idempotent setup |
-| `theme.js` | `switchPrismTheme`, `data-theme`, `localStorage`, the theme-color meta tag, and the system preference fallback |
+| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile select sync, legacy `dark`/`light` migration, and the `rens-courses-dark` default fallback |
 | `site.js` | Offline status and lifecycle, through `offline-status.test.js` and `offline-lifecycle.test.js` |
 | `Offline/service-worker.template.js` | Snapshot install, incremental update copy, validation, repair, and navigation fallback, through `service-worker.test.js` |
 
@@ -111,7 +111,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 90 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 97+ tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v
@@ -221,7 +221,7 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | `badge-contrast.spec.js` | The status badge on material cards at 360px, 390px, and 430px with touch emulation. Expired, due today, and future measure at least 4.5 to 1 in the light and dark themes, on `/` and on a course page |
 | `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes, `hover: none` and `pointer: coarse` media queries, mobile menu with 44px grouped theme select, and 44px offline tooltip toggle |
 | `navigation.spec.js` | Desktop navigation with 7 menu entries and the scroll hide-and-show, plus the mobile overlay |
-| `theme.spec.js` | The light and dark toggle, `localStorage`, the Prism CSS swap, the icon state, and persistence |
+| `theme.spec.js` | The 17-theme grouped `#theme-select` switcher (4 optgroups), `rens-courses-dark` default, `localStorage` persistence and legacy `light` migration, Prism CSS and `theme-color` sync, semantic token resolution, and the 44px mobile switcher target |
 | `edge-cases.spec.js` | `/null`, missing articles, offline snapshots, repair, and every major route checked for JS errors |
 | `fixture-site.spec.js` | Guards: the server under test is the fixture site, and it publishes no live article, course, or PDF |
 
