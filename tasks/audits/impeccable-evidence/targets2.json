@@ -1,0 +1,1833 @@
+{
+  "home": {
+    "total": 65,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-124",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-131",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd",
+        "w": 119.6,
+        "h": 26,
+        "baseW": 119.6,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-124",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-131",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd",
+        "w": 119.6,
+        "h": 26,
+        "baseW": 119.6,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "materials": {
+    "total": 11,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "course": {
+    "total": 25,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.inline-flex.items-center.gap-2",
+        "text": "All Materials",
+        "w": 104.9,
+        "h": 20,
+        "baseW": 104.9,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.px-6.py-2.rounded",
+        "text": "View Other Materials",
+        "w": 189.7,
+        "h": 38,
+        "baseW": 189.7,
+        "baseH": 38,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.inline-flex.items-center.gap-2",
+        "text": "All Materials",
+        "w": 104.9,
+        "h": 20,
+        "baseW": 104.9,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.px-6.py-2.rounded",
+        "text": "View Other Materials",
+        "w": 189.7,
+        "h": 38,
+        "baseW": 189.7,
+        "baseH": 38,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "calendar": {
+    "total": 60,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-124",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-131",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd",
+        "w": 119.6,
+        "h": 26,
+        "baseW": 119.6,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.group.p-2.rounded-md",
+        "text": "",
+        "w": 42,
+        "h": 42,
+        "baseW": 42,
+        "baseH": 42,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.group.p-2.rounded-md",
+        "text": "",
+        "w": 42,
+        "h": 42,
+        "baseW": 42,
+        "baseH": 42,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-124",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-131",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.filter-btn.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd",
+        "w": 119.6,
+        "h": 26,
+        "baseW": 119.6,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.group.p-2.rounded-md",
+        "text": "",
+        "w": 42,
+        "h": 42,
+        "baseW": 42,
+        "baseH": 42,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.group.p-2.rounded-md",
+        "text": "",
+        "w": 42,
+        "h": 42,
+        "baseW": 42,
+        "baseH": 42,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "faqs": {
+    "total": 10,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "When is the deadline for laboratory activi",
+        "w": 220.6,
+        "h": 42,
+        "baseW": 220.6,
+        "baseH": 42,
+        "overlay": false,
+        "inline": true
+      },
+      {
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "How do I defend stale laboratory activitie",
+        "w": 287.8,
+        "h": 42,
+        "baseW": 287.8,
+        "baseH": 42,
+        "overlay": false,
+        "inline": true
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125",
+        "w": 90.8,
+        "h": 26,
+        "baseW": 90.8,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "bookings": {
+    "total": 10,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "act3": {
+    "total": 13,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124",
+        "w": 84.7,
+        "h": 26,
+        "baseW": 84.7,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124",
+        "w": 84.7,
+        "h": 26,
+        "baseW": 84.7,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "lab": {
+    "total": 31,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124",
+        "w": 84.7,
+        "h": 26,
+        "baseW": 84.7,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a",
+        "text": "template",
+        "w": 66.6,
+        "h": 20,
+        "baseW": 66.6,
+        "baseH": 20,
+        "overlay": false,
+        "inline": true
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124",
+        "w": 84.7,
+        "h": 26,
+        "baseW": 84.7,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "button.copy-button",
+        "text": "Copy code",
+        "w": 32,
+        "h": 32,
+        "baseW": 32,
+        "baseH": 32,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  },
+  "ps": {
+    "total": 13,
+    "under": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-125",
+        "w": 84.3,
+        "h": 26,
+        "baseW": 84.3,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a",
+        "text": "in this sheet",
+        "w": 92.4,
+        "h": 20,
+        "baseW": 92.4,
+        "baseH": 20,
+        "overlay": false,
+        "inline": true
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "underGenuine": [
+      {
+        "sel": "a.-m-1.5.p-1.5",
+        "text": "Ren's Courses",
+        "w": 153.4,
+        "h": 40,
+        "baseW": 153.4,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-125",
+        "w": 84.3,
+        "h": 26,
+        "baseW": 84.3,
+        "baseH": 26,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.flex.flex-col.sm:flex-row",
+        "text": "Ren",
+        "w": 25.2,
+        "h": 44,
+        "baseW": 25.2,
+        "baseH": 44,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.mt-1.flex",
+        "text": "Download",
+        "w": 91.1,
+        "h": 23,
+        "baseW": 91.1,
+        "baseH": 23,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.group.flex.items-center",
+        "text": "← Home",
+        "w": 296,
+        "h": 20,
+        "baseW": 296,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.text-text-dim.hover:text-accent.transition-all",
+        "text": "GitHub Repository",
+        "w": 40,
+        "h": 40,
+        "baseW": 40,
+        "baseH": 40,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice",
+        "w": 109.2,
+        "h": 18,
+        "baseW": 109.2,
+        "baseH": 18,
+        "overlay": false,
+        "inline": false
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "w": 193.2,
+        "h": 20,
+        "baseW": 193.2,
+        "baseH": 20,
+        "overlay": false,
+        "inline": false
+      }
+    ],
+    "pairs": [
+      {
+        "a": "button#offline-status-badge.offline-status-control Offline Mode saves this site and its cours",
+        "b": "a.-m-1.5.p-1.5 Ren's Courses",
+        "gap": 0
+      },
+      {
+        "a": "a.hover:text-accent.transition-colors.duration-300 WhiteLicorice",
+        "b": "a.hover:text-accent.transition-colors.duration-300 Powered by BlazorStatic",
+        "gap": 5
+      }
+    ]
+  }
+}

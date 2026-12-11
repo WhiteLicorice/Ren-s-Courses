@@ -1,0 +1,785 @@
+[
+  {
+    "width": 360,
+    "initial": {
+      "pageScrollY": 2519,
+      "docHeight": 11032,
+      "innerWidth": 360,
+      "widgets": [
+        {
+          "title": "One token record, built from characters",
+          "initialized": "true",
+          "controlsHidden": false,
+          "controls": {
+            "w": 294,
+            "h": 103,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 4,
+            "wraps": true
+          },
+          "previous": {
+            "w": 83.6,
+            "h": 34,
+            "x": 53,
+            "y": 390.9,
+            "offsetTop": 12,
+            "text": "Previous",
+            "disabled": true
+          },
+          "status": {
+            "w": 96,
+            "h": 16,
+            "x": 144.6,
+            "y": 399.9,
+            "offsetTop": 21,
+            "text": "Step 1 of 3",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 54.8,
+            "h": 34,
+            "x": 248.6,
+            "y": 390.9,
+            "offsetTop": 12,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 111,
+            "h": 36,
+            "x": 133.2,
+            "y": 432.9,
+            "offsetTop": 54,
+            "text": "Speed 0.5×1×1.5×2×3×",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 67,
+            "h": 36,
+            "x": 177.2,
+            "y": 432.9,
+            "offsetTop": 0,
+            "text": "0.5×1×1.5×2×3×",
+            "disabled": false
+          },
+          "play": {
+            "w": 54.8,
+            "h": 34,
+            "x": 252.2,
+            "y": 433.9,
+            "offsetTop": 55,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": "pan",
+          "viewport": {
+            "clientWidth": 254,
+            "scrollWidth": 639,
+            "scrollLeft": 0,
+            "overflow": 385
+          },
+          "labelStats": {
+            "labels": 15,
+            "viewBoxWidth": 730.140625,
+            "stageWidth": 639,
+            "scale": 0.875,
+            "minComputedPx": 16,
+            "minPaintedPx": 14
+          }
+        },
+        {
+          "title": "The scanner cursor moves forward",
+          "initialized": "loading",
+          "controlsHidden": true,
+          "controls": {
+            "w": 0,
+            "h": 0,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 1,
+            "wraps": false
+          },
+          "previous": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Previous",
+            "disabled": false
+          },
+          "status": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Step 1 of 4",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Speed",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "",
+            "disabled": false
+          },
+          "play": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": null,
+          "viewport": {
+            "clientWidth": 254,
+            "scrollWidth": 254,
+            "scrollLeft": 0,
+            "overflow": 0
+          },
+          "labelStats": null
+        }
+      ]
+    },
+    "panInfo": {
+      "overflow": 385,
+      "layout": "pan",
+      "title": "One token record, built from characters"
+    },
+    "touch": {
+      "before": {
+        "scrollLeft": 0,
+        "pageY": 2809
+      },
+      "after": {
+        "scrollLeft": 125,
+        "pageY": 2809
+      },
+      "panned": 125,
+      "pageMoved": 0
+    },
+    "stepMove": {
+      "before": {
+        "pageY": 2605,
+        "docH": 11032,
+        "widgetTop": 123,
+        "status": "Step 1 of 3"
+      },
+      "after": {
+        "pageY": 2605,
+        "docH": 11008,
+        "widgetTop": 123,
+        "status": "Step 2 of 3"
+      },
+      "pageMoved": 0,
+      "widgetMoved": 0
+    },
+    "textMentions": [
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      },
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      }
+    ],
+    "ariaLive": [
+      {
+        "tag": "BUTTON",
+        "cls": "offline-status-control",
+        "live": "off",
+        "text": "Offline Mode saves this site and its course files for use without internet, so k"
+      },
+      {
+        "tag": "DIV",
+        "cls": "sr-only",
+        "live": "polite",
+        "text": "Offline Mode: Offline Mode saves this site and its course files for use without "
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 2 of 3"
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 1 of 4"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "initial": {
+      "pageScrollY": 2329,
+      "docHeight": 10278,
+      "innerWidth": 390,
+      "widgets": [
+        {
+          "title": "One token record, built from characters",
+          "initialized": "true",
+          "controlsHidden": false,
+          "controls": {
+            "w": 324,
+            "h": 103,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 4,
+            "wraps": true
+          },
+          "previous": {
+            "w": 83.6,
+            "h": 34,
+            "x": 53,
+            "y": 402.5,
+            "offsetTop": 12,
+            "text": "Previous",
+            "disabled": true
+          },
+          "status": {
+            "w": 96,
+            "h": 16,
+            "x": 144.6,
+            "y": 411.5,
+            "offsetTop": 21,
+            "text": "Step 1 of 3",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 54.8,
+            "h": 34,
+            "x": 248.6,
+            "y": 402.5,
+            "offsetTop": 12,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 111,
+            "h": 36,
+            "x": 163.2,
+            "y": 444.5,
+            "offsetTop": 54,
+            "text": "Speed 0.5×1×1.5×2×3×",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 67,
+            "h": 36,
+            "x": 207.2,
+            "y": 444.5,
+            "offsetTop": 0,
+            "text": "0.5×1×1.5×2×3×",
+            "disabled": false
+          },
+          "play": {
+            "w": 54.8,
+            "h": 34,
+            "x": 282.2,
+            "y": 445.5,
+            "offsetTop": 55,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": "pan",
+          "viewport": {
+            "clientWidth": 284,
+            "scrollWidth": 639,
+            "scrollLeft": 0,
+            "overflow": 355
+          },
+          "labelStats": {
+            "labels": 15,
+            "viewBoxWidth": 730.140625,
+            "stageWidth": 639,
+            "scale": 0.875,
+            "minComputedPx": 16,
+            "minPaintedPx": 14
+          }
+        },
+        {
+          "title": "The scanner cursor moves forward",
+          "initialized": "loading",
+          "controlsHidden": true,
+          "controls": {
+            "w": 0,
+            "h": 0,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 1,
+            "wraps": false
+          },
+          "previous": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Previous",
+            "disabled": false
+          },
+          "status": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Step 1 of 4",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Speed",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "",
+            "disabled": false
+          },
+          "play": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": null,
+          "viewport": {
+            "clientWidth": 284,
+            "scrollWidth": 284,
+            "scrollLeft": 0,
+            "overflow": 0
+          },
+          "labelStats": null
+        }
+      ]
+    },
+    "panInfo": {
+      "overflow": 355,
+      "layout": "pan",
+      "title": "One token record, built from characters"
+    },
+    "touch": {
+      "before": {
+        "scrollLeft": 0,
+        "pageY": 2607
+      },
+      "after": {
+        "scrollLeft": 125,
+        "pageY": 2607
+      },
+      "panned": 125,
+      "pageMoved": 0
+    },
+    "stepMove": {
+      "before": {
+        "pageY": 2415,
+        "docH": 10278,
+        "widgetTop": 135,
+        "status": "Step 1 of 3"
+      },
+      "after": {
+        "pageY": 2415,
+        "docH": 10278,
+        "widgetTop": 135,
+        "status": "Step 2 of 3"
+      },
+      "pageMoved": 0,
+      "widgetMoved": 0
+    },
+    "textMentions": [
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      },
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      }
+    ],
+    "ariaLive": [
+      {
+        "tag": "BUTTON",
+        "cls": "offline-status-control",
+        "live": "off",
+        "text": "Offline Mode saves this site and its course files for use without internet, so k"
+      },
+      {
+        "tag": "DIV",
+        "cls": "sr-only",
+        "live": "polite",
+        "text": "Offline Mode: Offline Mode saves this site and its course files for use without "
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 2 of 3"
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 1 of 4"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 430,
+    "initial": {
+      "pageScrollY": 2133,
+      "docHeight": 9402,
+      "innerWidth": 430,
+      "widgets": [
+        {
+          "title": "One token record, built from characters",
+          "initialized": "true",
+          "controlsHidden": false,
+          "controls": {
+            "w": 364,
+            "h": 103,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 4,
+            "wraps": true
+          },
+          "previous": {
+            "w": 83.6,
+            "h": 34,
+            "x": 53,
+            "y": 402.5,
+            "offsetTop": 12,
+            "text": "Previous",
+            "disabled": true
+          },
+          "status": {
+            "w": 96,
+            "h": 16,
+            "x": 144.6,
+            "y": 411.5,
+            "offsetTop": 21,
+            "text": "Step 1 of 3",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 54.8,
+            "h": 34,
+            "x": 248.6,
+            "y": 402.5,
+            "offsetTop": 12,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 111,
+            "h": 36,
+            "x": 203.2,
+            "y": 444.5,
+            "offsetTop": 54,
+            "text": "Speed 0.5×1×1.5×2×3×",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 67,
+            "h": 36,
+            "x": 247.2,
+            "y": 444.5,
+            "offsetTop": 0,
+            "text": "0.5×1×1.5×2×3×",
+            "disabled": false
+          },
+          "play": {
+            "w": 54.8,
+            "h": 34,
+            "x": 322.2,
+            "y": 445.5,
+            "offsetTop": 55,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": "pan",
+          "viewport": {
+            "clientWidth": 324,
+            "scrollWidth": 639,
+            "scrollLeft": 0,
+            "overflow": 315
+          },
+          "labelStats": {
+            "labels": 15,
+            "viewBoxWidth": 730.140625,
+            "stageWidth": 639,
+            "scale": 0.875,
+            "minComputedPx": 16,
+            "minPaintedPx": 14
+          }
+        },
+        {
+          "title": "The scanner cursor moves forward",
+          "initialized": "loading",
+          "controlsHidden": true,
+          "controls": {
+            "w": 0,
+            "h": 0,
+            "flexWrap": "wrap",
+            "gap": "8px",
+            "padding": "12px 20px",
+            "childCount": 5,
+            "distinctRowTops": 1,
+            "wraps": false
+          },
+          "previous": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Previous",
+            "disabled": false
+          },
+          "status": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Step 1 of 4",
+            "disabled": null,
+            "ariaLive": "polite",
+            "tag": "OUTPUT"
+          },
+          "next": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Next",
+            "disabled": false
+          },
+          "speedLabel": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Speed",
+            "disabled": null
+          },
+          "speedSelect": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "",
+            "disabled": false
+          },
+          "play": {
+            "w": 0,
+            "h": 0,
+            "x": 0,
+            "y": 0,
+            "offsetTop": 0,
+            "text": "Play",
+            "disabled": false
+          },
+          "layout": null,
+          "viewport": {
+            "clientWidth": 324,
+            "scrollWidth": 324,
+            "scrollLeft": 0,
+            "overflow": 0
+          },
+          "labelStats": null
+        }
+      ]
+    },
+    "panInfo": {
+      "overflow": 315,
+      "layout": "pan",
+      "title": "One token record, built from characters"
+    },
+    "touch": {
+      "before": {
+        "scrollLeft": 0,
+        "pageY": 2411
+      },
+      "after": {
+        "scrollLeft": 125,
+        "pageY": 2411
+      },
+      "panned": 125,
+      "pageMoved": 0
+    },
+    "stepMove": {
+      "before": {
+        "pageY": 2211,
+        "docH": 9402,
+        "widgetTop": 143,
+        "status": "Step 1 of 3"
+      },
+      "after": {
+        "pageY": 2211,
+        "docH": 9378,
+        "widgetTop": 143,
+        "status": "Step 2 of 3"
+      },
+      "pageMoved": 0,
+      "widgetMoved": 0
+    },
+    "textMentions": [
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      },
+      {
+        "text": "Speed",
+        "tag": "LABEL",
+        "cls": "ml-auto flex items-center gap-2 font-mono text-xs text-text-dim",
+        "inDiagram": true
+      },
+      {
+        "text": "Play",
+        "tag": "BUTTON",
+        "cls": "rounded border border-accent/50 px-3 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-white",
+        "inDiagram": true
+      }
+    ],
+    "ariaLive": [
+      {
+        "tag": "BUTTON",
+        "cls": "offline-status-control",
+        "live": "off",
+        "text": "Offline Mode saves this site and its course files for use without internet, so k"
+      },
+      {
+        "tag": "DIV",
+        "cls": "sr-only",
+        "live": "polite",
+        "text": "Offline Mode: Offline Mode saves this site and its course files for use without "
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 2 of 3"
+      },
+      {
+        "tag": "OUTPUT",
+        "cls": "min-w-24 text-center font-mono text-xs text-text-dim",
+        "live": "polite",
+        "text": "Step 1 of 4"
+      }
+    ],
+    "errors": []
+  }
+]

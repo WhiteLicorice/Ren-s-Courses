@@ -1,3 +1,15 @@
 [submodule "Dependencies/RensMarkdownTemplates"]
 	path = Dependencies/RensMarkdownTemplates
 	url = https://github.com/WhiteLicorice/RensMarkdownTemplates.git
+[submodule ".vendored/impeccable"]
+	path = .vendored/impeccable
+	url = https://github.com/pbakaus/impeccable.git
+	shallow = true
+[submodule ".vendored/ponytail"]
+	path = .vendored/ponytail
+	url = https://github.com/DietrichGebert/ponytail.git
+	shallow = true
+[submodule ".vendored/humanizer"]
+	path = .vendored/humanizer
+	url = https://github.com/blader/humanizer.git
+	shallow = true

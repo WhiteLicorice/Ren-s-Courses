@@ -1,0 +1,257 @@
+[
+  {
+    "width": 360,
+    "before": {
+      "w": 294,
+      "h": 103,
+      "gap": "8px",
+      "padding": "12px 20px",
+      "wrap": "wrap",
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 390.9
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 399.9
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 390.9
+        },
+        {
+          "tag": "LABEL",
+          "text": "Speed 0.5×1×1.5×2×3×",
+          "w": 111,
+          "h": 36,
+          "top": 432.9
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Play",
+          "w": 54.8,
+          "h": 34,
+          "top": 433.9
+        }
+      ]
+    },
+    "after": {
+      "w": 294,
+      "h": 59,
+      "clientW": 294,
+      "contentW": 254,
+      "need": 250.4,
+      "spare": 3.6,
+      "rows": 2,
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 390.9,
+          "left": 53,
+          "right": 136.6
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 399.9,
+          "left": 144.6,
+          "right": 240.6
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 390.9,
+          "left": 248.6,
+          "right": 303.4
+        }
+      ]
+    }
+  },
+  {
+    "width": 390,
+    "before": {
+      "w": 324,
+      "h": 103,
+      "gap": "8px",
+      "padding": "12px 20px",
+      "wrap": "wrap",
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 402.5
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 411.5
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 402.5
+        },
+        {
+          "tag": "LABEL",
+          "text": "Speed 0.5×1×1.5×2×3×",
+          "w": 111,
+          "h": 36,
+          "top": 444.5
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Play",
+          "w": 54.8,
+          "h": 34,
+          "top": 445.5
+        }
+      ]
+    },
+    "after": {
+      "w": 324,
+      "h": 59,
+      "clientW": 324,
+      "contentW": 284,
+      "need": 250.4,
+      "spare": 33.6,
+      "rows": 2,
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 402.5,
+          "left": 53,
+          "right": 136.6
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 411.5,
+          "left": 144.6,
+          "right": 240.6
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 402.5,
+          "left": 248.6,
+          "right": 303.4
+        }
+      ]
+    }
+  },
+  {
+    "width": 430,
+    "before": {
+      "w": 364,
+      "h": 103,
+      "gap": "8px",
+      "padding": "12px 20px",
+      "wrap": "wrap",
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 402.5
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 411.5
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 402.5
+        },
+        {
+          "tag": "LABEL",
+          "text": "Speed 0.5×1×1.5×2×3×",
+          "w": 111,
+          "h": 36,
+          "top": 444.5
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Play",
+          "w": 54.8,
+          "h": 34,
+          "top": 445.5
+        }
+      ]
+    },
+    "after": {
+      "w": 364,
+      "h": 59,
+      "clientW": 364,
+      "contentW": 324,
+      "need": 250.4,
+      "spare": 73.6,
+      "rows": 2,
+      "children": [
+        {
+          "tag": "BUTTON",
+          "text": "Previous",
+          "w": 83.6,
+          "h": 34,
+          "top": 402.5,
+          "left": 53,
+          "right": 136.6
+        },
+        {
+          "tag": "OUTPUT",
+          "text": "Step 1 of 3",
+          "w": 96,
+          "h": 16,
+          "top": 411.5,
+          "left": 144.6,
+          "right": 240.6
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Next",
+          "w": 54.8,
+          "h": 34,
+          "top": 402.5,
+          "left": 248.6,
+          "right": 303.4
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,4660 @@
+[
+  {
+    "page": "home",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "span.text-accent.animate-pulse",
+        "text": ">>",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 0.507,
+        "fg": "rgb(128, 43, 46)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 30,
+        "bigText": true,
+        "ratio": 2.08,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-197-gdd",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      }
+    ],
+    "total": 91,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-131"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 24, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 9"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 21, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 8"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 18, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Lab 2"
+      }
+    ]
+  },
+  {
+    "page": "materials",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.5,
+        "fg": "rgb(81, 88, 96)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 2.4,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.5,
+        "fg": "rgb(81, 88, 96)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 2.4,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.5,
+        "fg": "rgb(81, 88, 96)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 2.4,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.5,
+        "fg": "rgb(81, 88, 96)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 2.4,
+        "need": 4.5
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 5,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "16"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "7"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "15"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "16"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Browse materials by courses and "
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-124"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-131"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-197-gdd"
+      }
+    ]
+  },
+  {
+    "page": "course",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 18",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 14",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 10",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 07",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 03",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Aug 24",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Dec 04",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(46, 28, 37)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.21,
+        "need": 4.5
+      }
+    ],
+    "total": 27,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 24, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 9"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 21, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 8"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 18, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Lab 2"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Dec 09"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 17, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 7"
+      }
+    ]
+  },
+  {
+    "page": "calendar",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 1,
+    "smallest": [
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      }
+    ]
+  },
+  {
+    "page": "faqs",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 1,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 12,
+        "sel": "p.text-xs.font-mono.text-text-dim",
+        "text": ">>Questions"
+      },
+      {
+        "px": 12,
+        "sel": "span.text-accent.mr-2",
+        "text": ">>"
+      },
+      {
+        "px": 14,
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "When is the deadline for laborat"
+      },
+      {
+        "px": 14,
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "How do I defend stale laboratory"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Frequently asked questions, grou"
+      },
+      {
+        "px": 20,
+        "sel": "div.text-xl.font-bold.text-text-main",
+        "text": "Ren's Courses"
+      },
+      {
+        "px": 24,
+        "sel": "a",
+        "text": "Android will become a locked-dow"
+      },
+      {
+        "px": 24,
+        "sel": "span",
+        "text": "51d 4h 33m 9s"
+      },
+      {
+        "px": 24,
+        "sel": "h2.text-2xl.font-bold.font-mono",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 24,
+        "sel": "span.text-accent",
+        "text": "#"
+      },
+      {
+        "px": 30,
+        "sel": "h1.text-3xl.font-bold.tracking-tight",
+        "text": "./FAQs"
+      }
+    ]
+  },
+  {
+    "page": "bookings",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 0.5,
+        "fg": "rgb(131, 48, 51)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.01,
+        "need": 3
+      },
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 0.5,
+        "fg": "rgb(131, 48, 51)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.01,
+        "need": 3
+      },
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 0.5,
+        "fg": "rgb(131, 48, 51)",
+        "bg": "rgb(22, 27, 34)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.01,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-124",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-125",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-131",
+        "color": "rgb(239, 68, 68)",
+        "opacity": 1,
+        "fg": "rgb(239, 68, 68)",
+        "bg": "rgb(44, 31, 38)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.19,
+        "need": 4.5
+      }
+    ],
+    "total": 7,
+    "smallest": [
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-125"
+      },
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-131"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book progress reports or laborat"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book appointments for progress r"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book progress reports or laborat"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Book appointments for Ren's Cour"
+      },
+      {
+        "px": 20,
+        "sel": "div.text-xl.font-bold.text-text-main",
+        "text": "Ren's Courses"
+      },
+      {
+        "px": 20,
+        "sel": "h3.text-xl.font-bold.text-text-main",
+        "text": "#CMSC 124 Laboratory"
+      }
+    ]
+  },
+  {
+    "page": "act3",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 1,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "p.mb-2.font-mono.text-xs",
+        "text": "Step 1"
+      },
+      {
+        "px": 12,
+        "sel": "p.mb-2.font-mono.text-xs",
+        "text": "Step 1"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "_"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "_"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "IDENTIFIER"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "while"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "WHILE"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "NUMBER"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "<"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "="
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "LESS_EQUAL"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "<="
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "LESS"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "="
+      }
+    ]
+  },
+  {
+    "page": "lab",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 1,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 13,
+        "sel": "code.language-kotlin",
+        "text": "var myVariable = 4"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.keyword",
+        "text": "var"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.operator",
+        "text": "="
+      },
+      {
+        "px": 13,
+        "sel": "span.token.number",
+        "text": "4"
+      },
+      {
+        "px": 13,
+        "sel": "code.language-kotlin",
+        "text": "var | myVariable | = | 4"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.keyword",
+        "text": "var"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.operator",
+        "text": "="
+      },
+      {
+        "px": 13,
+        "sel": "span.token.number",
+        "text": "4"
+      },
+      {
+        "px": 13,
+        "sel": "code.language-bash",
+        "text": "./run --tokenize tests/lab1/keyw"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.parameter.variable",
+        "text": "--tokenize"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.punctuation",
+        "text": "{"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.property",
+        "text": "\"ext\""
+      },
+      {
+        "px": 13,
+        "sel": "span.token.operator",
+        "text": ":"
+      },
+      {
+        "px": 13,
+        "sel": "span.token.string",
+        "text": "\".mylang\""
+      }
+    ]
+  },
+  {
+    "page": "ps",
+    "theme": "dark",
+    "violations": [
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(139, 148, 158)",
+        "opacity": 0.75,
+        "fg": "rgb(108, 115, 124)",
+        "bg": "rgb(13, 17, 23)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.95,
+        "need": 4.5
+      }
+    ],
+    "total": 1,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-125"
+      },
+      {
+        "px": 14,
+        "sel": "span.font-medium",
+        "text": "Ren"
+      },
+      {
+        "px": 14,
+        "sel": "time",
+        "text": "February 16, 2026"
+      },
+      {
+        "px": 14,
+        "sel": "span.border-b.border-accent/30.pb-0.5",
+        "text": "Download"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Criteria"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Excellent (90–100%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Good (75–89%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Fair (60–74%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Poor (0–59%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Technical Accuracy (30%)"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "All OS concepts correct; mechani"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Core concepts correct; minor ina"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Some correct concepts; significa"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Fundamental misunderstanding; in"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Depth of Analysis (25%)"
+      }
+    ]
+  },
+  {
+    "page": "home",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 33m 3s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "Due: Sep 25",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Sep 25",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-accent.animate-pulse",
+        "text": ">>",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 0.507,
+        "fg": "rgb(231, 143, 149)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 30,
+        "bigText": true,
+        "ratio": 2.4,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 18",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 16",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 14",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 10",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 09",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 09",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 07",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 03",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Aug 26",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Aug 26",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Aug 24",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Apr 20",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: May 21",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: May 01",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Mar 26",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Apr 01",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: May 21",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Mar 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Feb 27",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: May 21",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: May 21",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Jan 30",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Dec 04",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 27",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 27",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      }
+    ],
+    "total": 99,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-131"
+      },
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-197-gdd"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 24, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 9"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 21, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 8"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 18, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Lab 2"
+      }
+    ]
+  },
+  {
+    "page": "materials",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 33m 2s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.5,
+        "fg": "rgb(174, 179, 184)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 1.98,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.5,
+        "fg": "rgb(174, 179, 184)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 1.98,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.5,
+        "fg": "rgb(174, 179, 184)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 1.98,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.5,
+        "fg": "rgb(174, 179, 184)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 16,
+        "bigText": false,
+        "ratio": 1.98,
+        "need": 4.5
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      }
+    ],
+    "total": 7,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "16"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "7"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "15"
+      },
+      {
+        "px": 12,
+        "sel": "span.flex.items-center.justify-center",
+        "text": "16"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Browse materials by courses and "
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-124"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-131"
+      },
+      {
+        "px": 16,
+        "sel": "span.text-text-dim.opacity-50.mr-1",
+        "text": "#"
+      },
+      {
+        "px": 16,
+        "sel": "span.font-mono.font-medium.text-text-dim",
+        "text": "#cmsc-197-gdd"
+      }
+    ]
+  },
+  {
+    "page": "course",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 33m 1s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "Due: Sep 25",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Sep 25",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Due: Dec 09",
+        "color": "oklch(0.723 0.219 149.579)",
+        "opacity": 1,
+        "fg": "rgb(0, 201, 80)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 1.91,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 18",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 14",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 10",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 07",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 03",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Aug 24",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Sep 02",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Dec 04",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "span",
+        "text": "Exp: Nov 28",
+        "color": "oklch(0.637 0.237 25.331)",
+        "opacity": 1,
+        "fg": "rgb(251, 44, 54)",
+        "bg": "rgb(247, 227, 231)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 3.1,
+        "need": 4.5
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 12,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      }
+    ],
+    "total": 34,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 24, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 9"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 21, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 8"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Sep 25"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 18, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Lab 2"
+      },
+      {
+        "px": 12,
+        "sel": "span",
+        "text": "Due: Dec 09"
+      },
+      {
+        "px": 12,
+        "sel": "time.text-text-dim",
+        "text": "Sep 17, 2026"
+      },
+      {
+        "px": 12,
+        "sel": "span.font-mono.text-accent.bg-accent-dim",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "div.text-xs.font-mono.text-text-dim",
+        "text": "// CMSC 124 Activity 7"
+      }
+    ]
+  },
+  {
+    "page": "calendar",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 33m 0s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress",
+        "color": "oklch(0.554 0.135 66.442)",
+        "opacity": 0.75,
+        "fg": "rgb(186, 132, 56)",
+        "bg": "rgb(245, 241, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Defense",
+        "color": "oklch(0.527 0.154 150.069)",
+        "opacity": 0.75,
+        "fg": "rgb(55, 158, 99)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.9,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Defense",
+        "color": "oklch(0.527 0.154 150.069)",
+        "opacity": 0.75,
+        "fg": "rgb(55, 158, 99)",
+        "bg": "rgb(221, 243, 232)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 2.9,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline",
+        "color": "oklch(0.553 0.195 38.402)",
+        "opacity": 0.75,
+        "fg": "rgb(213, 98, 56)",
+        "bg": "rgb(247, 233, 225)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 110, 233)",
+        "bg": "rgb(223, 226, 241)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.48,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      },
+      {
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release",
+        "color": "oklch(0.488 0.243 264.376)",
+        "opacity": 0.75,
+        "fg": "rgb(71, 112, 235)",
+        "bg": "rgb(225, 236, 251)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 3.68,
+        "need": 4.5
+      }
+    ],
+    "total": 80,
+    "smallest": [
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Deadline"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Progress"
+      },
+      {
+        "px": 10,
+        "sel": "span.text-[10px].opacity-75.block",
+        "text": "Release"
+      }
+    ]
+  },
+  {
+    "page": "faqs",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 32m 59s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      }
+    ],
+    "total": 3,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "button.course-filter-chip.cursor-pointer.rounded",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 12,
+        "sel": "p.text-xs.font-mono.text-text-dim",
+        "text": ">>Questions"
+      },
+      {
+        "px": 12,
+        "sel": "span.text-accent.mr-2",
+        "text": ">>"
+      },
+      {
+        "px": 14,
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "When is the deadline for laborat"
+      },
+      {
+        "px": 14,
+        "sel": "a.text-sm.text-text-dim.hover:text-accent",
+        "text": "How do I defend stale laboratory"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Frequently asked questions, grou"
+      },
+      {
+        "px": 20,
+        "sel": "div.text-xl.font-bold.text-text-main",
+        "text": "Ren's Courses"
+      },
+      {
+        "px": 24,
+        "sel": "a",
+        "text": "Android will become a locked-dow"
+      },
+      {
+        "px": 24,
+        "sel": "span",
+        "text": "51d 4h 32m 59s"
+      },
+      {
+        "px": 24,
+        "sel": "h2.text-2xl.font-bold.font-mono",
+        "text": "#cmsc-125"
+      },
+      {
+        "px": 24,
+        "sel": "span.text-accent",
+        "text": "#"
+      },
+      {
+        "px": 30,
+        "sel": "h1.text-3xl.font-bold.tracking-tight",
+        "text": "./FAQs"
+      }
+    ]
+  },
+  {
+    "page": "bookings",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 32m 58s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 0.5,
+        "fg": "rgb(227, 141, 148)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.32,
+        "need": 3
+      },
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 0.5,
+        "fg": "rgb(227, 141, 148)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.32,
+        "need": 3
+      },
+      {
+        "sel": "span.text-accent.opacity-50.group-hover:opacity-100",
+        "text": "#",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 0.5,
+        "fg": "rgb(227, 141, 148)",
+        "bg": "rgb(246, 248, 250)",
+        "bgImage": null,
+        "px": 20,
+        "bigText": true,
+        "ratio": 2.32,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-124",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-125",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      },
+      {
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-131",
+        "color": "rgb(207, 34, 46)",
+        "opacity": 1,
+        "fg": "rgb(207, 34, 46)",
+        "bg": "rgb(242, 226, 230)",
+        "bgImage": null,
+        "px": 10,
+        "bigText": false,
+        "ratio": 4.28,
+        "need": 4.5
+      }
+    ],
+    "total": 9,
+    "smallest": [
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-125"
+      },
+      {
+        "px": 10,
+        "sel": "span.font-mono.text-[10px].text-accent",
+        "text": "cmsc-131"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book progress reports or laborat"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book appointments for progress r"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "p.text-sm.text-text-dim.leading-relaxed",
+        "text": "Book progress reports or laborat"
+      },
+      {
+        "px": 14,
+        "sel": "span",
+        "text": "Book Now"
+      },
+      {
+        "px": 14,
+        "sel": "div",
+        "text": "© 2026 WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "WhiteLicorice"
+      },
+      {
+        "px": 14,
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic"
+      },
+      {
+        "px": 16,
+        "sel": "p.text-text-dim.max-w-2xl.mx-auto",
+        "text": "Book appointments for Ren's Cour"
+      },
+      {
+        "px": 20,
+        "sel": "div.text-xl.font-bold.text-text-main",
+        "text": "Ren's Courses"
+      },
+      {
+        "px": 20,
+        "sel": "h3.text-xl.font-bold.text-text-main",
+        "text": "#CMSC 124 Laboratory"
+      }
+    ]
+  },
+  {
+    "page": "act3",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 32m 57s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      }
+    ],
+    "total": 3,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 12,
+        "sel": "p.mb-2.font-mono.text-xs",
+        "text": "Step 1"
+      },
+      {
+        "px": 12,
+        "sel": "p.mb-2.font-mono.text-xs",
+        "text": "Step 1"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "_"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "_"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "IDENTIFIER"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "while"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "WHILE"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "NUMBER"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "<"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "="
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "LESS_EQUAL"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "<="
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "LESS"
+      },
+      {
+        "px": 12.25,
+        "sel": "code",
+        "text": "="
+      }
+    ]
+  },
+  {
+    "page": "lab",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 32m 56s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span.token.string",
+        "text": "\".mylang\"",
+        "color": "rgb(80, 161, 79)",
+        "opacity": 1,
+        "fg": "rgb(80, 161, 79)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.07,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.string",
+        "text": "\"--tokenize\"",
+        "color": "rgb(80, 161, 79)",
+        "opacity": 1,
+        "fg": "rgb(80, 161, 79)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.07,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.string",
+        "text": "\"sidecar\"",
+        "color": "rgb(80, 161, 79)",
+        "opacity": 1,
+        "fg": "rgb(80, 161, 79)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.07,
+        "need": 4.5
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.property",
+        "text": "\"ext\"",
+        "color": "rgb(228, 86, 73)",
+        "opacity": 1,
+        "fg": "rgb(228, 86, 73)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.51,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.property",
+        "text": "\"flag\"",
+        "color": "rgb(228, 86, 73)",
+        "opacity": 1,
+        "fg": "rgb(228, 86, 73)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.51,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.property",
+        "text": "\"mode\"",
+        "color": "rgb(228, 86, 73)",
+        "opacity": 1,
+        "fg": "rgb(228, 86, 73)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.51,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.operator",
+        "text": "=",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.operator",
+        "text": "=",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.parameter.variable",
+        "text": "--tokenize",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.function",
+        "text": "curl",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.parameter.variable",
+        "text": "-sSL",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.parameter.variable",
+        "text": "-o",
+        "color": "rgb(64, 120, 242)",
+        "opacity": 1,
+        "fg": "rgb(64, 120, 242)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.88,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.number",
+        "text": "4",
+        "color": "rgb(183, 107, 1)",
+        "opacity": 1,
+        "fg": "rgb(183, 107, 1)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.93,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.number",
+        "text": "4",
+        "color": "rgb(183, 107, 1)",
+        "opacity": 1,
+        "fg": "rgb(183, 107, 1)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.93,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.key.atrule",
+        "text": "run",
+        "color": "rgb(183, 107, 1)",
+        "opacity": 1,
+        "fg": "rgb(183, 107, 1)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.93,
+        "need": 4.5
+      },
+      {
+        "sel": "span.token.key.atrule",
+        "text": "run",
+        "color": "rgb(183, 107, 1)",
+        "opacity": 1,
+        "fg": "rgb(183, 107, 1)",
+        "bg": "rgb(250, 250, 250)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.93,
+        "need": 4.5
+      }
+    ],
+    "total": 19,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-124"
+      },
+      {
+        "px": 14,
+        "sel": "span.font-medium",
+        "text": "Ren"
+      },
+      {
+        "px": 14,
+        "sel": "time",
+        "text": "September 4, 2026"
+      },
+      {
+        "px": 14,
+        "sel": "span.border-b.border-accent/30.pb-0.5",
+        "text": "Download"
+      },
+      {
+        "px": 14,
+        "sel": "code",
+        "text": "./run"
+      },
+      {
+        "px": 14,
+        "sel": "code.language-kotlin",
+        "text": "var myVariable = 4"
+      },
+      {
+        "px": 14,
+        "sel": "span.token.keyword",
+        "text": "var"
+      },
+      {
+        "px": 14,
+        "sel": "span.token.operator",
+        "text": "="
+      },
+      {
+        "px": 14,
+        "sel": "span.token.number",
+        "text": "4"
+      },
+      {
+        "px": 14,
+        "sel": "code.language-kotlin",
+        "text": "var | myVariable | = | 4"
+      },
+      {
+        "px": 14,
+        "sel": "span.token.keyword",
+        "text": "var"
+      },
+      {
+        "px": 14,
+        "sel": "span.token.operator",
+        "text": "="
+      },
+      {
+        "px": 14,
+        "sel": "span.token.number",
+        "text": "4"
+      },
+      {
+        "px": 14,
+        "sel": "code",
+        "text": "var"
+      },
+      {
+        "px": 14,
+        "sel": "code",
+        "text": "myVariable"
+      }
+    ]
+  },
+  {
+    "page": "ps",
+    "theme": "light",
+    "violations": [
+      {
+        "sel": "a",
+        "text": "Android will become a locked-down platfo",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "span",
+        "text": "51d 4h 32m 55s",
+        "color": "rgb(255, 255, 255)",
+        "opacity": 1,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": "linear-gradient(rgb(211, 47, 47) 0%, rgb(183, 28, 28) 100%)",
+        "px": 24,
+        "bigText": true,
+        "ratio": 1,
+        "need": 3
+      },
+      {
+        "sel": "a.hover:text-accent.transition-colors.duration-300",
+        "text": "Powered by BlazorStatic",
+        "color": "rgb(101, 109, 118)",
+        "opacity": 0.75,
+        "fg": "rgb(140, 146, 152)",
+        "bg": "rgb(255, 255, 255)",
+        "bgImage": null,
+        "px": 14,
+        "bigText": false,
+        "ratio": 3.14,
+        "need": 4.5
+      }
+    ],
+    "total": 3,
+    "smallest": [
+      {
+        "px": 12,
+        "sel": "a.rounded.border.border-accent/50",
+        "text": "cmsc-125"
+      },
+      {
+        "px": 14,
+        "sel": "span.font-medium",
+        "text": "Ren"
+      },
+      {
+        "px": 14,
+        "sel": "time",
+        "text": "February 16, 2026"
+      },
+      {
+        "px": 14,
+        "sel": "span.border-b.border-accent/30.pb-0.5",
+        "text": "Download"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Criteria"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Excellent (90–100%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Good (75–89%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Fair (60–74%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Poor (0–59%)"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Technical Accuracy (30%)"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "All OS concepts correct; mechani"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Core concepts correct; minor ina"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Some correct concepts; significa"
+      },
+      {
+        "px": 14,
+        "sel": "td",
+        "text": "Fundamental misunderstanding; in"
+      },
+      {
+        "px": 14,
+        "sel": "strong",
+        "text": "Depth of Analysis (25%)"
+      }
+    ]
+  }
+]

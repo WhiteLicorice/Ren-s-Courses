@@ -1,0 +1,46 @@
+# B-043 — Harden client JS guards, deterministic footer year, and dead code cleanup
+
+**Status:** TODO
+**Severity:** Should fix
+**Source:** Ponytail + Impeccable audits of 2026-12-11 at commit 04e2d00 (Ponytail #9–#12, Impeccable N-15–N-18)
+**Depends on:** —
+
+## Impact
+
+Malformed URL hashes break TOC ScrollSpy (`toc.js:196`); unguarded `localStorage` breaks theme init in restricted contexts (`App.razor:52`, `theme.js:54-56`); `MainLayout.razor:33` uses wall-clock `DateTime.Now.Year` instead of `BuildTimeProvider.LocalNow.Year`; hidden `#scroll-btn` remains keyboard-focusable; copy-code button lacks SR feedback; and dead `animate-fade-in` / `BlogPostStorageAddress` clutter the codebase.
+
+## Evidence
+
+- `wwwroot/js/toc.js:196`, `wwwroot/js/theme.js:54-56`, `Components/App.razor:52`
+- `Components/Layout/MainLayout.razor:33`, `Program.cs:300`
+- `Components/Pages/Blog.razor:262-270`, `wwwroot/js/scroll-button.js:24-36`, `wwwroot/js/code-features.js:47-65`
+- `Models/SiteThemeRegistry.cs:26-27` (`theme-color` alignment with `--bg-base`)
+
+## Expected behavior
+
+All client guards handle malformed hashes and storage errors gracefully; footer year is deterministic in PHT; `#scroll-btn` and copy button are keyboard/SR accessible; `theme-color` matches `--bg-base`; and dead code is removed.
+
+## Acceptance criteria
+
+- Wrap `decodeURIComponent` and `localStorage` calls in `try/catch`.
+- Use `BuildTimeProvider.LocalNow.Year` in `MainLayout.razor:33`.
+- Manage `tabindex` on `#scroll-btn` and add SR copy feedback in `code-features.js`.
+- Align `SiteThemeRegistry.cs` `ThemeColor` with `--bg-base` and remove `BlogPostStorageAddress` / dead `animate-fade-in`.
+- Add Jest and bUnit tests for each guard.
+
+## Verify
+
+- `npm test`
+- `dotnet test`
+
+## Out of scope
+
+Interactive diagram layout changes.
+
+## Started
+
+—
+
+## Outcome
+
+—

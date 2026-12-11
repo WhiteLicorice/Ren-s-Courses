@@ -1,0 +1,39 @@
+# B-039 — Remove or pin third-party keepandroidopen.org script
+
+**Status:** TODO
+**Severity:** Must fix
+**Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Finding #5)
+**Depends on:** —
+
+## Impact
+
+Every online page load executes unpinned remote JavaScript from `keepandroidopen.org` with no SRI `integrity` hash and no CSP header, exposing the site origin and offline Cache Storage to third-party compromise.
+
+## Evidence
+
+- `wwwroot/js/site.js:405-413`: `loadAndroidBanner()` injects `<script async src="https://keepandroidopen.org/banner.js?id=header&hidebutton=off">` without `integrity` or `crossOrigin`.
+
+## Expected behavior
+
+The site executes no unpinned third-party JavaScript; the banner is either self-hosted statically, vendored locally, or removed per owner preference.
+
+## Acceptance criteria
+
+- Replace or remove the unpinned remote script injection in `wwwroot/js/site.js`.
+- Update `wwwroot/js/__tests__/` to verify no unpinned external script tag is injected.
+
+## Verify
+
+- `npm test`
+
+## Out of scope
+
+Full Netlify CSP header rollout.
+
+## Started
+
+—
+
+## Outcome
+
+—

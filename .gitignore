@@ -1,8 +1,10 @@
 # Ignore staging folder for assessment
 .assessment
 
-# Ignore Claude Code working directory for chores and other grunt work
-.claude
+# Ignore local Claude Code artifacts while tracking vendored .claude/skills/
+.claude/*
+!.claude/skills/
+!.claude/skills/**
 
 # Content is a checkout of the private material depot at build time.
 # Only .gitkeep is tracked so that the folder exists in a fresh clone.
@@ -526,3 +528,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Orchestration scratch and git worktrees
+.claygo/
