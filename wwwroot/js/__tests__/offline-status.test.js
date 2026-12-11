@@ -9,6 +9,10 @@ const navMenuSource = fs.readFileSync(
     path.join(__dirname, '../../../Components/Layout/NavMenu.razor'),
     'utf8'
 );
+const siteCssSource = fs.readFileSync(
+    path.join(__dirname, '../../css/site.css'),
+    'utf8'
+);
 
 let tooltipController = null;
 
@@ -108,14 +112,19 @@ test('does not duplicate state announcements', () => {
 });
 
 describe('NavMenu offline tooltip markup (B-040 / B-009)', () => {
-    test('NavMenu.razor emits data-offline-tooltip, disclosure ARIA attributes, >=44px target CSS, and offline-tooltip.js', () => {
+    test('NavMenu.razor emits data-offline-tooltip, disclosure ARIA attributes, and offline-tooltip.js without inline <style>, while site.css enforces >=44px target CSS', () => {
         expect(navMenuSource).toMatch(/id="offline-status-tooltip"[^>]*data-offline-tooltip[^>]*role="tooltip"/);
         expect(navMenuSource).toMatch(/id="offline-status-badge"[^>]*type="button"/);
+        expect(navMenuSource).toMatch(/id="offline-status-badge"[^>]*class="[^"]*\boffline-status-control\b[^"]*"/);
         expect(navMenuSource).toContain('aria-controls="offline-status-tooltip"');
         expect(navMenuSource).toContain('aria-expanded="false"');
-        expect(navMenuSource).toContain('min-width: 2.75rem');
-        expect(navMenuSource).toContain('min-height: 2.75rem');
         expect(navMenuSource).toContain('js/offline-tooltip.js');
+        expect(navMenuSource).not.toMatch(/<style[\s>]/i);
+
+        const controlRuleMatch = siteCssSource.match(/\.offline-status-control\s*\{[^}]*\}/);
+        expect(controlRuleMatch).not.toBeNull();
+        expect(controlRuleMatch[0]).toContain('min-width: 2.75rem');
+        expect(controlRuleMatch[0]).toContain('min-height: 2.75rem');
     });
 });
 
