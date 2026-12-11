@@ -60,6 +60,24 @@ public static class BuildTimeProvider
         return set;
     }
 
+    // Internal for direct unit testing via InternalsVisibleTo.
+    internal static bool TryParseStaticGenTime(string? raw, out DateTime utcTime)
+    {
+        if (!string.IsNullOrEmpty(raw) &&
+            DateTime.TryParse(
+                raw,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                out var parsedDate))
+        {
+            utcTime = parsedDate;
+            return true;
+        }
+
+        utcTime = default;
+        return false;
+    }
+
     static BuildTimeProvider()
     {
         Console.WriteLine("--------------------------------------------------");
@@ -78,8 +96,7 @@ public static class BuildTimeProvider
         var staticGenTime = Environment.GetEnvironmentVariable("STATIC_GEN_TIME");
         Console.WriteLine($"[BuildTimeProvider] Raw STATIC_GEN_TIME env var: '{staticGenTime ?? "NULL"}'");
 
-        if (!string.IsNullOrEmpty(staticGenTime) &&
-            DateTime.TryParse(staticGenTime, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var parsedDate))
+        if (TryParseStaticGenTime(staticGenTime, out var parsedDate))
         {
             _frozenTime = parsedDate;
             Console.WriteLine($"[BuildTimeProvider] SUCCESS: Time frozen at {_frozenTime:O}");

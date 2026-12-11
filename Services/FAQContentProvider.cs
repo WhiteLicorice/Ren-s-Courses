@@ -34,7 +34,7 @@ public class FAQContentProvider
 
         return sourcePosts.Where(p =>
             showcaseMode || IsVisibleOutsideShowcase(p.FrontMatter, localNow, localTermStart, localTermEnd)
-        ).OrderBy(p => p.FrontMatter.Published);
+        ).OrderBy(p => EffectivePublished(p.FrontMatter, localNow));
     }
 
     // Tagged FAQs are course-scoped: visible iff their course is active AND
@@ -43,13 +43,17 @@ public class FAQContentProvider
     private static bool IsVisibleOutsideShowcase(
         FAQFrontmatter fm, DateTime localNow, DateTime localTermStart, DateTime localTermEnd)
     {
-        if (fm.Published > localNow)
+        var published = EffectivePublished(fm, localNow);
+        if (published > localNow)
             return false;
-        if (fm.Published < localTermStart
-            || fm.Published >= localTermEnd)
+        if (published < localTermStart
+            || published >= localTermEnd)
             return false;
         return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
+
+    private static DateTime EffectivePublished(FAQFrontmatter fm, DateTime localNow) =>
+        fm.Published == default ? localNow : fm.Published;
 
     public List<string> GetAllTags()
         => GetAllTags(GetVisiblePosts());

@@ -115,4 +115,20 @@ public class FAQFrontmatterTests
         Assert.Equal("How is attendance tracked?", post.FrontMatter.Question);
         Assert.Contains("fixture-course-b", post.FrontMatter.Tags);
     }
+
+    [Fact]
+    public void ParseFrontMatter_OmittedPublished_UsesDefaultNotWallClock()
+    {
+        const string yaml = """
+            ---
+            question: "What happens when published is omitted?"
+            tags: [fixture-course-a]
+            ---
+            Body text.
+            """;
+
+        var post = new EphemeralPost<FAQFrontmatter>(yaml);
+
+        Assert.Equal(default(DateTime), post.FrontMatter.Published);
+    }
 }

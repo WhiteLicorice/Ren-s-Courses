@@ -1,3 +1,7 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using BlazorStatic;
+using BlazorStatic.Services;
 using Microsoft.Extensions.FileProviders;
 
 namespace Ren.Courses.Tests;
@@ -240,6 +244,89 @@ public class ProgramTests
             var path = Path.Combine(root, folder);
             Assert.True(Directory.Exists(path), $"Missing fixture folder {path}");
             Assert.NotEmpty(Directory.GetFiles(path, "*.md", SearchOption.AllDirectories));
+        }
+    }
+
+    [Fact]
+    public void PrepareArticlePages_relative_materials_directory_resolves_against_content_root_not_cwd()
+    {
+        using var contentFixture = new OutputFixture();
+        using var otherCwd = new OutputFixture();
+
+        var expectedMaterialsRoot = Path.GetFullPath(
+            Path.Combine(contentFixture.Root, SiteLayout.Production.MaterialsDirectory));
+        var imageFullPath = Path.Combine(expectedMaterialsRoot, "nested-unit", "diagram.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(imageFullPath)!);
+        File.WriteAllText(imageFullPath, "png");
+
+        var originalCwd = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = otherCwd.Root;
+
+            var resolved = Path.GetFullPath(
+                Path.Combine(contentFixture.Root, SiteLayout.Production.MaterialsDirectory));
+            Assert.Equal(expectedMaterialsRoot, resolved);
+            Assert.DoesNotContain(otherCwd.Root, resolved, StringComparison.OrdinalIgnoreCase);
+
+            var resolvedRelativeFixture = Path.GetFullPath(
+                Path.Combine(contentFixture.Root, SiteLayout.RelativeFixture.MaterialsDirectory));
+            Assert.Equal(Path.GetFullPath(SiteLayout.RelativeFixture.MaterialsDirectory), resolvedRelativeFixture);
+
+            var options = new BlazorStaticOptions();
+            options.PagesToGenerate.Add(new PageToGenerate(
+                "articles/nested-unit/fixture-lesson",
+                Path.Combine("articles", "nested-unit", "fixture-lesson.html"),
+                null));
+            options.ContentToCopyToOutput.Add(new ContentToCopy(
+                "Content/Materials/nested-unit/diagram.png",
+                "Content/Materials/nested-unit/diagram.png"));
+
+            var svc = (BlazorStaticService)RuntimeHelpers.GetUninitializedObject(typeof(BlazorStaticService));
+            var svcOptionsField = typeof(BlazorStaticService)
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .First(f => f.FieldType == typeof(BlazorStaticOptions));
+            svcOptionsField.SetValue(svc, options);
+
+            var contentSvc = (BlazorStaticContentService<CourseFrontMatter>)RuntimeHelpers.GetUninitializedObject(
+                typeof(BlazorStaticContentService<CourseFrontMatter>));
+            var contentOptions = new BlazorStaticContentOptions<CourseFrontMatter>
+            {
+                PageUrl = "articles",
+                ContentPath = "Content/Materials",
+            };
+            contentOptions.Tags.AddTagPagesFromPosts = false;
+            var contentOptionsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .First(f => f.FieldType == typeof(BlazorStaticContentOptions<CourseFrontMatter>));
+            contentOptionsField.SetValue(contentSvc, contentOptions);
+
+            var post = new Post<CourseFrontMatter>
+            {
+                Url = "nested-unit/fixture-lesson",
+                HtmlContent = $"<p><img src=\"{imageFullPath}\"></p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Fixture Lesson",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["fixture-course-a"],
+                },
+            };
+            var postsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+                .GetField("<Posts>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            postsField.SetValue(contentSvc, new List<Post<CourseFrontMatter>> { post });
+
+            WebsiteKeys.PrepareArticlePages(svc, contentSvc, resolved);
+
+            Assert.Equal("fixture-lesson", post.Url);
+            Assert.Contains("src=\"Content/Materials/nested-unit/diagram.png\"", post.HtmlContent);
+            Assert.Equal(
+                Path.Combine(contentFixture.Root, "Content", "Materials", "nested-unit", "diagram.png"),
+                options.ContentToCopyToOutput[0].SourcePath);
+        }
+        finally
+        {
+            Environment.CurrentDirectory = originalCwd;
         }
     }
 

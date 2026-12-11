@@ -296,6 +296,37 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
+    // 15. Omitted Published (default) resolves deterministically via LocalNow
+    // ----------------------------------------------------------------
+    [Fact]
+    public void GetVisiblePosts_OmittedPublished_UsesFrozenLocalNowDeterministically()
+    {
+        var provider = CreateEmptyProvider();
+        var omitted = new Post<FAQFrontmatter>
+        {
+            FrontMatter = new FAQFrontmatter
+            {
+                Question = "Omitted published date",
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "faq-omitted",
+            HtmlContent = "<p>Answer</p>",
+        };
+        var earlier = MakeFaqPost("fixture-course-a", new DateTime(2026, 2, 1));
+
+        // Inside term window: omitted Published resolves to frozen LocalNow (2026-03-15 18:00 PHT)
+        var inTerm = provider.GetVisiblePosts(new[] { omitted, earlier }).ToList();
+        Assert.Equal(2, inTerm.Count);
+        Assert.Same(earlier, inTerm[0]);
+        Assert.Same(omitted, inTerm[1]);
+
+        // Before term start: omitted Published resolves to localNow < localTermStart -> excluded
+        var beforeTermUtc = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+        var preTerm = provider.GetVisiblePosts(new[] { omitted }, false, beforeTermUtc).ToList();
+        Assert.Empty(preTerm);
+    }
+
+    // ----------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------
 

@@ -199,7 +199,7 @@ public static class OfflineBundleGenerator
             if (manifestUrl is null) continue;
 
             AddAsset(manifestUrl, outputRoot, assets);
-            var manifestPath = GetAssetPath(manifestUrl, outputRoot);
+            if (!assets.TryGetValue(manifestUrl.Replace('\\', '/'), out var manifestPath)) continue;
             using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
             AddManifestArrayReferences(document.RootElement, "icons", manifestPath, outputRoot, assets);
             AddManifestArrayReferences(document.RootElement, "screenshots", manifestPath, outputRoot, assets);
@@ -354,12 +354,6 @@ public static class OfflineBundleGenerator
             throw new InvalidOperationException($"Missing local offline reference: {relativeUrl}");
 
         assets.TryAdd(relativeUrl.Replace('\\', '/'), fullPath);
-    }
-
-    private static string GetAssetPath(string relativeUrl, string outputRoot)
-    {
-        var path = relativeUrl.Split('?', 2)[0].Split('#', 2)[0];
-        return Path.GetFullPath(Path.Combine(outputRoot, path.Replace('/', Path.DirectorySeparatorChar)));
     }
 
     private static string CreateBuildId(

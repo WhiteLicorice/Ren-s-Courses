@@ -107,4 +107,27 @@ public class BuildTimeProviderTests
         Assert.Contains("fixture-course-a", result);
         Assert.Contains("FIXTURE-COURSE-A", result);
     }
+
+    // ----------------------------------------------------------------
+    // 10. Offset-less STATIC_GEN_TIME is parsed as UTC
+    // ----------------------------------------------------------------
+    [Fact]
+    public void TryParseStaticGenTime_WithoutOffset_ProducesUtcKind()
+    {
+        var ok = BuildTimeProvider.TryParseStaticGenTime("2026-03-15T10:00:00", out var parsed);
+
+        Assert.True(ok);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0, DateTimeKind.Utc), parsed);
+    }
+
+    [Fact]
+    public void TryParseStaticGenTime_WithExplicitOffset_ConvertsToUtcKind()
+    {
+        var ok = BuildTimeProvider.TryParseStaticGenTime("2026-03-15T18:00:00+08:00", out var parsed);
+
+        Assert.True(ok);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0, DateTimeKind.Utc), parsed);
+    }
 }

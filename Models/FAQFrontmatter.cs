@@ -11,5 +11,5 @@ public class FAQFrontmatter : IFrontMatter, IFrontMatterWithTags, ICourseTypedFr
     public string Answer { get; set; } = "";
     public List<string> Tags { get; set; } = new();
     public string? Type { get; set; }
-    public DateTime Published { get; set; } = DateTime.Now;
+    public DateTime Published { get; set; }
 }
