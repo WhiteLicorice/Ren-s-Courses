@@ -21,6 +21,13 @@ public class WebsiteKeysTests
         Assert.Equal($"css/site.css?v={expectedHash}", result);
     }
 
+    [Fact]
+    public void BlogLead_IsNonEmptyAndOmitsLegalBoilerplate()
+    {
+        Assert.False(string.IsNullOrWhiteSpace(WebsiteKeys.BlogLead));
+        Assert.DoesNotContain("All rights reserved", WebsiteKeys.BlogLead, StringComparison.OrdinalIgnoreCase);
+    }
+
     // ----------------------------------------------------------------
     // 1. RemovePostPages removes pages matching service PageUrl prefix
     // ----------------------------------------------------------------
@@ -33,7 +40,7 @@ public class WebsiteKeysTests
                 ("_disabled/post-1", "<p>body</p>"),
                 ("_disabled/post-2", "<p>body</p>"),
                 ("projects", "<p>listing</p>"),
-                ("projects/tag-cmsc-131", "<p>tag</p>"),
+                ("projects/tag-fixture-course-b", "<p>tag</p>"),
             ]);
 
         WebsiteKeys.RemovePostPages(svc, contentService);
@@ -42,7 +49,7 @@ public class WebsiteKeysTests
         Assert.DoesNotContain("_disabled/post-1", remaining);
         Assert.DoesNotContain("_disabled/post-2", remaining);
         Assert.Contains("projects", remaining);
-        Assert.Contains("projects/tag-cmsc-131", remaining);
+        Assert.Contains("projects/tag-fixture-course-b", remaining);
     }
 
     // ----------------------------------------------------------------
@@ -124,6 +131,7 @@ public class WebsiteKeysTests
             MakePost("inactive-post", "fixture-course-c"),
         });
 
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
         try
         {
@@ -131,7 +139,7 @@ public class WebsiteKeysTests
         }
         finally
         {
-            BuildTimeProvider.IsShowcaseMode = false;
+            BuildTimeProvider.IsShowcaseMode = previous;
         }
 
         var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
@@ -193,7 +201,7 @@ public class WebsiteKeysTests
             pageUrl: "articles",
             pages: [
                 ("materials", "<p>listing</p>"),
-                ("projects/cmsc-124", "<p>projects</p>"),
+                ("projects/fixture-course-a", "<p>projects</p>"),
                 ("articles/active-post", "<p>active</p>"),
             ]);
         SetPosts(contentService, new List<Post<CourseFrontMatter>>
@@ -226,6 +234,177 @@ public class WebsiteKeysTests
         Assert.DoesNotContain("my-prefix/post-1", remaining);
         Assert.Contains("other/post-2", remaining);
         Assert.Contains("listing", remaining);
+    }
+
+    // ================================================================
+    // AddEffectiveTagPages
+    // ================================================================
+
+    [Fact]
+    public void AddEffectiveTagPages_PrunesInactiveDraftAndFutureTagRoutes_AndAddsVisibleRoutes()
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [
+                ("materials", "<p>catalog</p>"),
+                ("materials/fixture-course-a", "<p>active umbrella</p>"),
+                ("materials/fixture-course-c", "<p>inactive tag</p>"),
+                ("materials/draft-course", "<p>draft tag</p>"),
+                ("materials/future-course", "<p>future tag</p>"),
+            ]);
+
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
+
+        SetPosts(contentService, new List<Post<CourseFrontMatter>>
+        {
+            new()
+            {
+                Url = "active-lab",
+                HtmlContent = "<p>active</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Active Lab",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["fixture-course-a"],
+                    Type = "Laboratory",
+                },
+            },
+            MakePost("inactive-post", "fixture-course-c"),
+            new()
+            {
+                Url = "draft-post",
+                HtmlContent = "<p>draft</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Draft",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["draft-course"],
+                    IsDraft = true,
+                },
+            },
+            new()
+            {
+                Url = "future-post",
+                HtmlContent = "<p>future</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Future",
+                    Published = new DateTime(2026, 4, 1),
+                    Tags = ["future-course"],
+                },
+            },
+        });
+
+        WebsiteKeys.AddEffectiveTagPages(svc, contentService);
+
+        var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
+        Assert.Contains("materials", remaining);
+        Assert.Contains("materials/fixture-course-a", remaining);
+        Assert.Contains("materials/fixture-course-a-lab", remaining);
+        Assert.DoesNotContain("materials/fixture-course-c", remaining);
+        Assert.DoesNotContain("materials/draft-course", remaining);
+        Assert.DoesNotContain("materials/future-course", remaining);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("css/does-not-exist.css")]
+    [InlineData("/etc/passwd")]
+    [InlineData("/css/site.css")]
+    [InlineData("../Program.cs")]
+    [InlineData("css/../../Program.cs")]
+    [InlineData("..")]
+    [InlineData(@"css\site.css")]
+    [InlineData("css/site.css?v=1")]
+    [InlineData("css/site.css#top")]
+    public void FindAsset_RejectsInvalidMissingRootedOrTraversalPaths(string? path)
+    {
+        Assert.Null(WebsiteKeys.FindAsset(path));
+    }
+
+    [Theory]
+    [InlineData("css/does-not-exist.css")]
+    [InlineData("/etc/passwd")]
+    [InlineData("../Program.cs")]
+    [InlineData("css/site.css?v=1")]
+    [InlineData(@"css\site.css")]
+    public void VersionedAsset_InvalidOrMissingPath_ReturnsOriginalPathUnchanged(string path)
+    {
+        Assert.Equal(path, WebsiteKeys.VersionedAsset(path));
+    }
+
+    [Theory]
+    [InlineData("../escape")]
+    [InlineData("/etc/passwd")]
+    [InlineData("fixture/nested")]
+    [InlineData(@"fixture\nested")]
+    [InlineData("fixture course")]
+    [InlineData("-fixture-course-a")]
+    [InlineData("fixture-course-a-")]
+    [InlineData("fixture.course")]
+    public void AddEffectiveTagPages_RejectsInvalidTraversalAndRootedTags(string badTag)
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [("materials", "<p>catalog</p>")]);
+
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
+
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            SetPosts(contentService, new List<Post<CourseFrontMatter>>
+            {
+                MakePost("bad-tag-post", badTag),
+            });
+
+            var ex = Assert.Throws<InvalidOperationException>(
+                () => WebsiteKeys.AddEffectiveTagPages(svc, contentService));
+            Assert.Contains(badTag, ex.Message);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void AddEffectiveTagPages_NormalizesCaseVariantTagsDeterministicallyToLowercase()
+    {
+        var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+            pageUrl: "articles",
+            pages: [("materials", "<p>catalog</p>")]);
+
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
+
+        SetPosts(contentService, new List<Post<CourseFrontMatter>>
+        {
+            MakePost("upper-post", "FIXTURE-COURSE-A"),
+            MakePost("lower-post", "fixture-course-a"),
+        });
+
+        WebsiteKeys.AddEffectiveTagPages(svc, contentService);
+
+        var tagUrls = svc.Options.PagesToGenerate
+            .Select(p => GetUrl(p))
+            .Where(u => u.StartsWith("materials/", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Equal(["materials/fixture-course-a"], tagUrls);
+    }
+
+    [Fact]
+    public void SiteLayout_CoursesDirectory_IsolatesRelativeFixture()
+    {
+        Assert.Equal(Path.Combine("Content", "Courses"), SiteLayout.Production.CoursesDirectory);
+        Assert.Equal(Path.Combine("tests/fixtures/site/Content", "Courses"), SiteLayout.EndToEndFixture.CoursesDirectory);
+        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "Content", "Courses"), SiteLayout.RelativeFixture.CoursesDirectory);
     }
 
     // ----------------------------------------------------------------
@@ -265,7 +444,6 @@ public class WebsiteKeysTests
         where T : class, IFrontMatter, new()
     {
         var svcAsm = typeof(BlazorStaticService).Assembly;
-        var contentSvcAsm = typeof(BlazorStaticContentService<>).Assembly;
         var optionsAsm = typeof(BlazorStaticOptions).Assembly;
 
         // --- Create BlazorStaticService ---
@@ -296,13 +474,13 @@ public class WebsiteKeysTests
             BindingFlags.Instance | BindingFlags.NonPublic)!;
         pagesField.SetValue(options, list);
 
-        // Link Options to svc — try find the backing field or property
+        // Link Options to svc by finding the backing field or property
         var svcOptionsField = svcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
             .FirstOrDefault(f => f.Name.Contains("Options") && f.FieldType == optionsType)
             ?? (FieldInfo?)svcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
                 .FirstOrDefault(f => f.FieldType == optionsType);
 
-        // Try setting via field; if not found, use the Options property directly
+        // Try setting via field. If not found, use the Options property directly
         // (BlazorStaticService might auto-create Options when accessed)
         if (svcOptionsField != null)
         {
@@ -314,14 +492,11 @@ public class WebsiteKeysTests
         var contentSvc = RuntimeHelpers.GetUninitializedObject(contentSvcType);
 
         // Create BlazorStaticContentOptions<T>
-        var genericOptType = contentSvcAsm.GetTypes()
-            .First(t => t.Name == "BlazorStaticContentOptions`1")
-            .MakeGenericType(typeof(T));
-
-        var contentOptions = RuntimeHelpers.GetUninitializedObject(genericOptType);
-
-        genericOptType.GetProperty("PageUrl")?.SetValue(contentOptions, pageUrl);
-        genericOptType.GetProperty("ContentPath")?.SetValue(contentOptions, "Content/Test");
+        var contentOptions = new BlazorStaticContentOptions<T>
+        {
+            PageUrl = pageUrl,
+            ContentPath = "Content/Test",
+        };
 
         var contentOptionsField = contentSvcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
             .FirstOrDefault(f => f.FieldType.IsGenericType &&

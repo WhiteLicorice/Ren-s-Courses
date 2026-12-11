@@ -10,7 +10,7 @@ const CALENDAR_FIXTURE_GROUPS = [
     tooltip: 'Fixture match event',
     eventType: 'Custom',
     url: null,
-    cssClass: 'bg-accent/10 text-accent border-accent',
+    cssClass: 'bg-accent-dim text-accent border-accent',
   },
   {
     tags: ['fixture-other'],
@@ -19,7 +19,7 @@ const CALENDAR_FIXTURE_GROUPS = [
     tooltip: 'Fixture other event',
     eventType: 'Custom',
     url: null,
-    cssClass: 'bg-accent/10 text-accent border-accent',
+    cssClass: 'bg-accent-dim text-accent border-accent',
   },
 ];
 
@@ -100,7 +100,7 @@ test.describe('Calendar Page (/calendar)', () => {
     });
     await page.goto('/calendar');
     await page.waitForLoadState('load');
-    // initCalendarNav is called by site.js on DOMContentLoaded;
+    // initCalendarNav is called by site.js on DOMContentLoaded,
     // wait until window.changeMonth is exposed by the closure inside it.
     await page.waitForFunction(() => typeof window.changeMonth === 'function');
   });
@@ -145,7 +145,7 @@ test.describe('Calendar Page (/calendar)', () => {
   test('next month button advances the month label', async ({ page }) => {
     // #month-label has CSS text-transform:uppercase, so innerText !== textContent.
     // Use innerText() throughout for a consistent comparison.
-    // Also: the static output starts at the LAST month — step back first so
+    // Also: the static output starts at the LAST month. Step back first so
     // changeMonth(1) is not a boundary no-op.
     await page.evaluate(() => window.changeMonth(-1));
 
@@ -168,7 +168,7 @@ test.describe('Calendar Page (/calendar)', () => {
   });
 
   test('prev then next returns to the initial month', async ({ page }) => {
-    // Use innerText() — label has text-transform:uppercase so innerText !== textContent.
+    // Use innerText() because the label has text-transform:uppercase so innerText !== textContent.
     const label = page.locator('#month-label');
     const initialMonth = await label.innerText();
 
@@ -202,15 +202,14 @@ test.describe('Calendar Page (/calendar)', () => {
       }
     });
 
-    // Use innerText() — label has text-transform:uppercase so innerText !== textContent.
+    // Use innerText() because the label has text-transform:uppercase so innerText !== textContent.
     const labelAtLimit = await label.innerText();
 
-    // One more click must leave the label unchanged.
-    await prevBtn.click();
-    await page.waitForFunction(
-      (expected) => document.getElementById('month-label')?.innerText === expected,
-      labelAtLimit
-    );
+    // At the first month, prevBtn is disabled and calling changeMonth(-1) is a no-op.
+    await expect(prevBtn).toBeDisabled();
+    await page.evaluate(() => {
+      if (typeof window.changeMonth === 'function') window.changeMonth(-1);
+    });
     expect(await label.innerText()).toBe(labelAtLimit);
   });
 
@@ -291,9 +290,8 @@ test.describe('Calendar Page (/calendar)', () => {
     await showMoreBtn.click();
 
     const popover = page.locator('#calendar-popover');
-    // Use string (not regex) — regex \bhidden\b also matches overflow-hidden which
-    // is a permanent CSS utility class on the popover.
-    await expect(popover).not.toHaveClass('hidden');
+    // Match standalone hidden class token so overflow-hidden does not false-match.
+    await expect(popover).not.toHaveClass(/(?:^|\s)hidden(?:\s|$)/);
     await expect(popover).toBeVisible();
   });
 
@@ -548,7 +546,7 @@ test.describe('Calendar agenda readability (/calendar, touch)', () => {
     const reports = [];
     for (const viewport of AGENDA_VIEWPORTS) {
       await openCalendar(page, viewport);
-      for (const theme of ['light', 'dark']) {
+      for (const theme of ['rens-courses-light', 'rens-courses-dark']) {
         await selectTheme(page, theme);
         const report = await page.evaluate(measureAgendaLabels);
         reports.push({ viewport, theme, ...report });

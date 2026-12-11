@@ -33,7 +33,7 @@ window.generateTOC = () => {
 
     // Same-document URL with a fresh fragment. A bare '#id' would be resolved
     // against document.baseURI, and App.razor's <base href="/"> makes that the
-    // site root — which is how the article path used to get dropped.
+    // site root, which is how the article path used to get dropped.
     const hashUrl = (id) => `${window.location.pathname}${window.location.search}#${id}`;
 
     const bothContainers = [tocContainer, mobileTocContainer].filter(Boolean);
@@ -76,6 +76,28 @@ window.generateTOC = () => {
         }
     };
 
+    // Ensure every heading has a unique ID before building desktop/mobile TOC lists.
+    // Collect existing IDs first so generated IDs (e.g. mainTitle) never collide with body headings.
+    const usedIds = new Set();
+    headers.forEach(header => {
+        if (header.id) usedIds.add(header.id);
+    });
+    headers.forEach((header, index) => {
+        if (!header.id) {
+            const baseId = (header.innerText || header.textContent || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)/g, '') || `section-${index}`;
+            let candidate = baseId;
+            let suffix = 2;
+            while (usedIds.has(candidate) || document.getElementById(candidate)) {
+                candidate = `${baseId}-${suffix++}`;
+            }
+            header.id = candidate;
+            usedIds.add(candidate);
+        }
+    });
+
     // Helper: Builds the UL/LI structure. The mobile list is touch-first: a phone
     // has no hover, so it shows the full heading and gives each entry a tap target.
     // The desktop sidebar keeps its compact, truncated density.
@@ -91,22 +113,14 @@ window.generateTOC = () => {
         //tocHeader.innerText = 'On this page';
         //ul.appendChild(tocHeader);
 
-        headers.forEach((header, index) => {
-            // Generate ID if missing (required for anchor links)
-            if (!header.id) {
-                header.id = header.innerText
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/(^-|-$)/g, '');
-                if (!header.id) header.id = `section-${index}`;
-            }
+        headers.forEach((header) => {
 
             const li = document.createElement('li');
             const a = document.createElement('a');
 
-            // No href — avoids <base href> resolution and Blazor navigation interception,
+            // Omit href to avoid <base href> resolution and Blazor navigation interception,
             // both of which would push an unwanted history entry before our replaceState.
-            // data-target is the source of truth; click/keydown handlers use it directly.
+            // data-target is the source of truth. Click and keydown handlers use it directly.
             // role="link" restores the semantics an href-less anchor loses.
             a.setAttribute('tabindex', '0');
             a.setAttribute('role', 'link');
@@ -115,7 +129,7 @@ window.generateTOC = () => {
             // The desktop sidebar truncates at ~35 chars to prevent blowout, and
             // a 'title' tooltip still shows the full text on hover. The mobile list
             // wraps the full heading instead, because a phone cannot hover.
-            const rawText = header.innerText;
+            const rawText = header.innerText || header.textContent || '';
             if (mobile) {
                 a.innerText = rawText;
                 // 44px clears the 24px WCAG 2.5.8 minimum and the ticket's dense
@@ -146,7 +160,7 @@ window.generateTOC = () => {
                 a.style.paddingLeft = '24px';
             }
 
-            // Shared activate handler — used for both click and keyboard (Enter/Space).
+            // Shared activate handler used for both click and keyboard (Enter/Space).
             const activate = (e) => {
                 e.preventDefault();
                 if (header === mainTitle) {
@@ -159,12 +173,12 @@ window.generateTOC = () => {
                 // Collapse the mobile accordion so it stops covering the target.
                 const accordion = a.closest('details');
                 if (accordion) accordion.removeAttribute('open');
-                // replaceState (not pushState) — hash updates are not separate history entries.
+                // Use replaceState instead of pushState so hash updates are not separate history entries.
                 history.replaceState(null, '', hashUrl(header.id));
             };
 
             a.addEventListener('click', activate);
-            // Keyboard: Enter scrolls; Space scrolls (and prevents page-scroll default).
+            // Keyboard: Enter scrolls, and Space scrolls while preventing page-scroll default.
             a.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') activate(e);
             });
@@ -181,19 +195,28 @@ window.generateTOC = () => {
 
     // Markdown-authored [text](#heading) links render as href="#heading", which
     // <base href="/"> resolves to the site root. Rewriting to a path-absolute href
-    // keeps native fragment navigation on this page — and makes copy-link,
+    // keeps native fragment navigation on this page, and makes copy-link,
     // middle-click and open-in-new-tab point at the right article.
-    prose.querySelectorAll('a[href^="#"]').forEach(link => {
-        const fragment = link.getAttribute('href');
-        if (fragment.length <= 1) return; // bare '#'
-        link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
-    });
+    if (typeof window.rewriteProseAnchors === 'function') {
+        window.rewriteProseAnchors();
+    } else {
+        document.querySelectorAll('.prose a[href^="#"]').forEach(link => {
+            const fragment = link.getAttribute('href');
+            if (!fragment || fragment.length <= 1) return; // bare '#'
+            link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
+        });
+    }
 
     // Scroll to hash on load and on browser-driven hash changes (shared links, refresh, cross-page nav).
     // getElementById, not querySelector: heading ids come from Markdig and can contain
     // dots (e.g. 'build.sh-run'), which querySelector would read as a class selector.
     var scrollToHash = function () {
-        var id = decodeURIComponent(window.location.hash.slice(1));
+        var id = '';
+        try {
+            id = decodeURIComponent(window.location.hash.slice(1));
+        } catch (_) {
+            return;
+        }
         if (!id) return;
         var target = document.getElementById(id);
         if (target) {
@@ -204,7 +227,7 @@ window.generateTOC = () => {
     scrollToHash();
 
     // ScrollSpy: the last heading scrolled past the navbar line is the active one.
-    // A position check beats IntersectionObserver here — an observer band leaves
+    // A position check beats IntersectionObserver here because an observer band leaves
     // dead zones, so headings crossing it between samples were skipped entirely.
     const activeHeaderId = () => {
         // The last headings on a page can never reach the navbar line. The document

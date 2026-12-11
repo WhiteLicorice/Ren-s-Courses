@@ -1,13 +1,13 @@
 # B-038 — Wire calendar popover dismissal and fix case-insensitive course filtering
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Findings #3, #4, #8)
 **Depends on:** —
 
 ## Impact
 
-Calendar `+N more` overflow popovers cannot be dismissed via outside click or Escape; uppercase/mixed-case course tags hide all events when filtered; and dead `window.filterCalendar` plus raw `innerHTML` remain in `calendar.js`.
+Calendar `+N more` overflow popovers cannot be dismissed via outside click or Escape, uppercase/mixed-case course tags hide all events when filtered, and dead `window.filterCalendar` plus raw `innerHTML` remain in `calendar.js`.
 
 ## Evidence
 
@@ -17,7 +17,7 @@ Calendar `+N more` overflow popovers cannot be dismissed via outside click or Es
 
 ## Expected behavior
 
-Outside clicks and Escape dismiss `#calendar-popover`; course filtering matches tags case-insensitively; dead `filterCalendar` is removed; and filter header updates use `textContent`.
+Outside clicks and Escape dismiss `#calendar-popover`, course filtering matches tags case-insensitively, dead `filterCalendar` is removed, and filter header updates use `textContent`.
 
 ## Acceptance criteria
 
@@ -37,8 +37,8 @@ Calendar visual redesign.
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 
-—
+Merged `task/B-038` onto `staging` (`41f320e`): auto-wired idempotent `initCalendarExpansion`, normalized `tag-*` classes lowercase, replaced `innerHTML` with safe DOM nodes, and removed dead `window.filterCalendar`. 36/36 calendar Jest tests passing.

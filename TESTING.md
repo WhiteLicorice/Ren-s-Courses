@@ -2,7 +2,7 @@
 
 This file is the runbook for every gate in this repository. Read it before you run a suite. Each section gives the command to run, the count you should expect, and the false alarms that a full parallel run produces under load.
 
-The project has four gates. Three of them run in GitHub CI. The Playwright suite does not, so you must run it yourself before you ship or present.
+The project has six gates, plus the Windows Edge offline check. Five of them run in GitHub CI (four in `build-and-publish.yml`: JS, .NET, Python, and conflict markers, and all five including the task-board validator in `ci-verify.yml`). The Playwright suites do not, so you must run them yourself before you ship or present.
 
 ## Prerequisites
 
@@ -19,13 +19,15 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 12 suites, 223 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 42 tests | Yes |
-| End-to-end | `npm run test:e2e` | 352 tests | No |
+| JS | `npm test` | 18 suites, 396 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 487 tests (6 skipped without depot) | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 107 tests | Yes |
+| Task board | `python tasks/validate_board.py && python -m unittest tasks/test_validate_board.py` | 16 tests (76 records) | Yes (`ci-verify.yml`) |
+| Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
+| End-to-end | `npm run test:e2e` | 359 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-We measured the JS, .NET, Python, and end-to-end counts on 2026-11-11 on `master` after the B-004, B-005, B-006, B-008, and B-012 merges. The .NET gate now has 274 tests after term-window time coverage on 2026-11-16. The Python gate now has 42 tests after PHT midnight, case-insensitive release, and draft-key coverage. The Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (396 tests), the .NET gate runs 487 tests (481 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 76 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -68,7 +70,7 @@ var fm = post.FrontMatter;   // deserialized
 var md = post.RawMarkdown;   // "---\ntitle: Test\n..."
 ```
 
-Most tests need no file on disk. Three fixture files are the exception. The suites depend on all three. `tests/fixtures/diagram-fixtures.js` and `tests/Ren.Courses.Tests/DiagramFixtures.cs` hold the shared diagram matrix that Jest and Playwright both read. `tests/fixtures/toc-fixtures.js` holds the article page that `toc.spec.js` serves. No test may depend on a live material. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
+Most tests need no file on disk. Five fixture files are the exception. The suites depend on all five. `tests/fixtures/diagram-fixtures.js` and `tests/Ren.Courses.Tests/DiagramFixtures.cs` hold the shared diagram matrix that Jest and Playwright both read. `tests/fixtures/toc-fixtures.js` holds the article page that `toc.spec.js` serves. `tests/fixtures/table-code-fixtures.js` holds the table inline-code page that `table-code.spec.js` serves. `tests/fixtures/material-slugs.json` holds the shared slug table verified by both .NET and Python tests. No test may depend on a live material. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
 
 ## JS (Jest)
 
@@ -86,17 +88,19 @@ npx jest --coverage       # with coverage
 |---|---|
 | `toc.js` | `replaceState` rather than `pushState` on click, no-href links, keyboard activation, the `hashchange` listener, scroll on load, the position spy, the zero-height guard, diagram heading exclusion, and the desktop sidebar follow |
 | `faq.js` | `replaceState` on a quick-link click, `_openDetailsForHash`, and the `hashchange` listener |
-| `calendar.js` | `filterCalendar`, `filterCalendarMulti`, `toggleCalendarTag`, `clearCalendarFilter`, `initCalendarNav`, `changeMonth`, and the event popover |
+| `calendar.js` | `filterCalendarMulti`, `toggleCalendarTag`, `clearCalendarFilter`, `initCalendarNav`, `changeMonth`, and the event popover |
 | `course-filter.js` | `initCourseFilter` restore from `localStorage`, `toggleCourseFilter`, and `clearCourseFilter` |
-| `code-features.js` | Wrapping, the double-wrap guard, language labels, and the copy button |
+| `code-features.js` | Wrapping, the double-wrap guard, language labels, the copy button, and mobile horizontal-overflow cues and touch-target guards (`mobile-ergonomics.test.js`) |
 | `interactive-diagrams.js` | Lazy Mermaid loading, fit and narrow and pan selection, the 14px label floor, direction rewriting, height reservation, overflow cues, resize, theme handling, both fallback paths, and manual step navigation |
+| `keepandroidopen-banner.js` | Self-hosted banner script loading from `site.js`, `document.baseURI` resolution, offline and duplicate guards, and zero third-party network calls |
+| `offline-tooltip.js` | Offline status tooltip toggle, dismissal, and accessibility state, through `offline-status.test.js` |
 | `scroll-button.js` | The click scrolls to the top, and the absent button is a no-op |
+| `scrollbars.js` | Custom scrollbar drag state and duplicate-listener guards, through `scrollbars.test.js` |
+| `showcase-filter.js` | Multi-select School Year and Course chip filtering, live cross-filtered counts, empty state, reset, collapse/expand all, `data-initial-course` deep links, and idempotent init |
 | `submission-menu.js` | Dropdown state, outside-click dismissal, Escape, and idempotent setup |
-| `theme.js` | `switchPrismTheme`, `data-theme`, `localStorage`, the theme-color meta tag, and the system preference fallback |
-| `site.js` | Offline status and lifecycle, through `offline-status.test.js` and `offline-lifecycle.test.js` |
+| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile select sync, legacy `dark`/`light` migration, the `rens-courses-dark` default fallback, and WCAG AA contrast checks across all 17 themes (`theme-contrast.test.js`) |
+| `site.js` | Offline status and lifecycle (`offline-status.test.js`, `offline-lifecycle.test.js`), plus skip-to-main focus handling (`skip-to-main.test.js`) |
 | `Offline/service-worker.template.js` | Snapshot install, incremental update copy, validation, repair, and navigation fallback, through `service-worker.test.js` |
-
-`wwwroot/js/scrollbars.js` has no Jest suite. Playwright covers its behavior instead.
 
 `wwwroot/js/__tests__/setup.js` applies the `innerText` polyfill and the `IntersectionObserver` stub before every suite.
 
@@ -108,9 +112,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-`.github/utils/generate_feed.py` builds one RSS 2.0 feed per course at build time. It has 17 tests. They cover feed generation, date parsing, the term-end boundary, empty-feed output, showcase-mode skipping, the active-course gate, the draft key, and nested materials.
-
-`.github/utils/should_build.py` decides whether a dispatch or scheduled run needs a full build. It has 25 tests. They cover depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. They also confirm no repeat build on the same PHT day. The `check` job uses this gate. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 107 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v
@@ -122,7 +124,7 @@ Playwright runs against two pre-built fixture sites. A lightweight file server s
 
 No test reads a live material. The site generator builds the fixture content from `tests/fixtures/site/Content`. It writes `output-e2e/` with an absolute ContentPath and `output-e2e-relative/` with a relative one. The suite never reads `output/`, which holds the production site. [PLAYBOOK.md](./PLAYBOOK.md), section Test Fixtures, gives the rule and its guards.
 
-CI does not run this suite. The Playwright run takes too long for a GitHub runner, so CI runs the JS, .NET, and Python gates instead. Treat the end-to-end suite as the release gate you run locally.
+CI does not run this suite. The Playwright run takes too long for a GitHub runner, so CI runs the JS, .NET, Python, and conflict-marker gates instead (plus the task-board validator in `ci-verify.yml`). Treat the end-to-end suite as the release gate you run locally.
 
 ### Building the Fixture Site
 
@@ -170,7 +172,7 @@ Port 8081 belongs to the Playwright server. The builds do not touch it.
 
 The first build links `artifacts/e2e-site/pdf-toolchain` to the pinned toolchain in `artifacts/pdf-toolchain`. Without a production toolchain, the build downloads one.
 
-`SITE_PROFILE=e2e-relative` selects `SiteLayout.RelativeFixture`. It reads the fixture content through the relative `bin/Release/net9.0/Content` copy. It writes `output-e2e-relative/`. It uses `artifacts/e2e-site-relative` for the PDF cache and toolchain. The relative build deletes that bin content folder after the app exits. The normal fixture build deletes it before the run, and the production build copies the depot checkout under `Content/` into it. A later production build in the same worktree therefore cannot read fixture files.
+`SITE_PROFILE=e2e-relative` selects `SiteLayout.RelativeFixture`. Both `npm run build:e2e-site` and `npm run build:e2e-relative` work in a fresh clone with no private depot checkout in `Content/` (only `.gitkeep`), and neither reads private content. The relative profile reads the fixture content strictly through the staged `bin/Release/net9.0/Content` copy. During `UseBlazorStaticGenerator`, `Program.cs` temporarily sets the working directory to `AppContext.BaseDirectory` for `RelativeFixture` so BlazorStatic's `PhysicalFileProvider` resolves every relative `Content/*` path under `bin/` instead of the repo-root `Content/` folder, then restores the working directory immediately afterward. It writes `output-e2e-relative/` and uses `artifacts/e2e-site-relative` for the PDF cache and toolchain. The relative build deletes that bin content folder after the app exits. The normal fixture build deletes it before the run, and the production build copies the depot checkout under `Content/` into it. A later production build in the same worktree therefore cannot read fixture files.
 
 `relative-materials.spec.js` serves the relative output under `/` and `/Ren-s-Courses/` from its own Node server. The server rewrites `<base href="/">` to the prefix for HTML responses. The GitHub Pages workflow sets the base in `App.razor` before the build. This test exercises relative URL resolution under both bases, not the build-time base edit. The server listens on an OS-assigned loopback port, logs it, and closes in `afterAll`. It must not use 5000 or 8081. The first full run failed two Chromium worker checks while the server sent `Cache-Control: no-store`. Commit `f81583a` removed that header and set `Content-Length`. The reruns passed. The cause is inferred, not proven. A controlled comparison was not run. Do not send `Cache-Control: no-store`.
 
@@ -187,7 +189,7 @@ npx playwright install --with-deps chromium
 Then run the tests. `playwright.config.js` starts `npx serve output-e2e` on port 8081 for you. It does not use port 8080, where a leftover `serve output` would serve the production site.
 
 ```bash
-npm run test:e2e                                 # Chromium and Firefox
+npm run test:e2e                                 # Chromium, Firefox, and mobile Chromium
 npx playwright test tests/e2e/home.spec.js       # one spec
 npx playwright test --project=chromium           # one browser
 npx playwright show-report                       # the HTML report
@@ -218,12 +220,15 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | `table-code.spec.js` | An in-memory article on a synthetic route. Inline code in a table cell computes to 13px or more at 360px, 390px, and 430px. Paragraph inline code stays at 14px. The table stays inside its scroll box |
 | `toc.spec.js` | An in-memory article on a synthetic route. The outline without diagram headings, click navigation, the article path in the URL, the highlight, the at-bottom rule, navbar clearance, hash load, the scroll spy after a click, the sidebar follow, in-body fragment links, a guard that no test requests an `/articles/` route, the full heading and 44px tap height of the mobile list at 375px, and the unchanged truncation of the desktop sidebar at 1440px |
 | `badge-contrast.spec.js` | The status badge on material cards at 360px, 390px, and 430px with touch emulation. Expired, due today, and future measure at least 4.5 to 1 in the light and dark themes, on `/` and on a course page |
+| `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes, `hover: none` and `pointer: coarse` media queries, mobile menu with 44px grouped theme select, and 44px offline tooltip toggle |
 | `navigation.spec.js` | Desktop navigation with 7 menu entries and the scroll hide-and-show, plus the mobile overlay |
-| `theme.spec.js` | The light and dark toggle, `localStorage`, the Prism CSS swap, the icon state, and persistence |
+| `theme.spec.js` | The 17-theme grouped `#theme-select` switcher (4 optgroups), `rens-courses-dark` default, `localStorage` persistence and legacy `light` migration, Prism CSS and `theme-color` sync, semantic token resolution, and the 44px mobile switcher target |
 | `edge-cases.spec.js` | `/null`, missing articles, offline snapshots, repair, and every major route checked for JS errors |
 | `fixture-site.spec.js` | Guards: the server under test is the fixture site, and it publishes no live article, course, or PDF |
 
 ## What CI Runs
+
+`.github/workflows/ci-verify.yml` runs on pushes to `staging`, pull requests targeting `master` or `staging`, and manual dispatch. Its `verify` job checks out recursive submodules, runs `check_conflict_markers.sh`, installs Node dependencies with `npm ci`, runs the JS gate (`npm test`), builds the site in Release, runs the .NET gate, runs the `.github/utils/` Python suite, and runs `tasks/validate_board.py` plus `tasks/test_validate_board.py` without deploying.
 
 `.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. The order is:
 
@@ -231,19 +236,20 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 2. Stop when the check prints `build=false`. The heavy job does not start.
 3. Check out the repository with recursive submodules.
 4. Check out the private material depot into `Content`.
-5. Verify that `Content/Materials` holds a Markdown file.
-6. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
-7. Restore the PDF toolchain cache and the generated PDF cache.
-8. Run `npm ci`.
-9. Run the JS gate.
-10. Delete `Properties/launchSettings.json`, so no launch profile can force Development.
-11. Run the .NET gate in Release.
-12. Run the Python gate.
-13. Generate the per-course RSS feeds.
-14. Build for Netlify with `base href="/"`, then minify, stamp, finalize, and push to `netlify-pages`.
-15. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, then repeat and push to `gh-pages`.
+5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh . Content`).
+6. Verify that `Content/Materials` holds a Markdown file.
+7. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
+8. Restore the PDF toolchain cache and the generated PDF cache.
+9. Run `npm ci`.
+10. Run the JS gate.
+11. Delete `Properties/launchSettings.json`, so no launch profile can force Development.
+12. Run the .NET gate in Release.
+13. Run the Python gate.
+14. Generate the per-course RSS feeds.
+15. Build for Netlify with `base href="/"`, verify zero unavailable PDFs (`.github/utils/check_pdf_generation.py`), then minify, stamp, finalize, and push to `netlify-pages`.
+16. Build for GitHub Pages with `base href="/Ren-s-Courses/"`, verify zero unavailable PDFs, then repeat and push to `gh-pages`.
 
-Step 5 fails the run when the depot checkout is empty. No build then reads an empty `Content`.
+Step 6 fails the run when the depot checkout is empty. No build then reads an empty `Content`.
 
 The stamp writes `Build Time` and `Depot Commit` into `build-metadata.txt`. The `check` job reads both lines on the next dispatch. `Depot Commit` is the depot HEAD at build time.
 

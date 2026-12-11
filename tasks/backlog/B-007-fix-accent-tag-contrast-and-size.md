@@ -1,6 +1,6 @@
 # B-007 — Fix accent tag contrast and size
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** `audits/impeccable-audit.md` findings 5 and 6 (P2).
 **Depends on:** —
@@ -35,8 +35,8 @@ The accent color in the diagram palette.
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

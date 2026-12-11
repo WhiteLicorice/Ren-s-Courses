@@ -6,26 +6,28 @@
 @inject BlazorStaticContentService<FAQFrontmatter> faqService
 @inject FAQContentProvider FAQContentProvider
 
-<div class="mx-auto max-w-6xl py-10 sm:py-16 animate-fade-in">
+<PageTitle>FAQs | @WebsiteKeys.Title</PageTitle>
+
+<div class="mx-auto max-w-6xl py-10 sm:py-16">
 
     @* Header Section *@
     <div class="text-center mb-12">
         <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-            <span class="text-accent">./</span>FAQs
+            <span class="text-accent" aria-hidden="true">./</span>FAQs
         </h1>
         <p class="text-text-dim max-w-2xl mx-auto">
             Frequently asked questions, grouped by course.
         </p>
-        <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-12 mb-12 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
     </div>
 
     @if (!_visiblePosts.Any())
     {
-        <div class="text-center text-text-dim font-mono mt-12 opacity-50">No FAQs available.</div>
+        <div class="text-center text-text-dim font-mono mt-12">No FAQs available.</div>
     }
     else
     {
-        @* Course filter chip bar — shows all distinct tags *@
+        @* Course filter chip bar: shows all distinct tags *@
         <CourseFilter Tags="@_allTags" />
 
         @* One section per course group *@
@@ -33,44 +35,44 @@
         {
             @* data-course-tags includes all tags from every FAQ in this section
                so the filter chip for any secondary tag still shows the section. *@
-            <section data-course-tags="@string.Join(' ', group.Value.SelectMany(f => f.FrontMatter.Tags).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t))"
+            <section data-course-tags="@string.Join(' ', group.Value.SelectMany(f => CourseIdentity.GetFilterCourseKeys(f.FrontMatter.Tags, f.FrontMatter.Type)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t))"
                      class="mb-16">
 
                 @* Section heading *@
                 <h2 class="text-2xl font-bold font-mono text-text-main mb-6 pb-3 border-b border-border-muted">
-                    <span class="text-accent">#</span>@group.Key
+                    <span class="text-accent" aria-hidden="true">#</span>@group.Key
                 </h2>
 
                 @* Table of Contents *@
-                <nav class="mb-8 p-4 bg-surface border border-border-muted rounded-lg">
-                    <p class="text-xs font-mono text-text-dim mb-3 uppercase tracking-wider">
-                        <span class="text-accent mr-2">>></span>Questions
-                    </p>
-                    <ol class="list-decimal list-inside space-y-1.5">
+                <nav aria-label="@group.Key questions" class="mb-8 p-4 bg-surface border border-border-muted rounded-lg">
+                    <h3 class="text-xs font-mono text-text-dim mb-3 uppercase tracking-wider">
+                        <span class="text-accent mr-2" aria-hidden="true">>></span>Questions
+                    </h3>
+                    <ol class="list-decimal list-inside space-y-1">
                         @foreach (var faq in group.Value)
                         {
                             <li>
-                                <a href="javascript:void(0)"
-                                   data-faq-target="@SlugHelper.Slugify(faq.FrontMatter.Question)"
-                                   class="text-sm text-text-dim hover:text-accent transition-colors font-mono cursor-pointer">
+                                <button type="button"
+                                        data-faq-target="@SlugHelper.Slugify(faq.FrontMatter.Question)"
+                                        class="inline-flex items-center min-h-[44px] py-2 text-left text-sm text-text-dim hover:text-accent transition-colors font-mono cursor-pointer bg-transparent border-0">
                                     @faq.FrontMatter.Question
-                                </a>
+                                </button>
                             </li>
                         }
                     </ol>
                 </nav>
 
-                @* Accordion — one <details> per FAQ *@
+                @* Accordion: one <details> per FAQ *@
                 <div class="space-y-2">
                     @foreach (var faq in group.Value)
                     {
                         <details id="@SlugHelper.Slugify(faq.FrontMatter.Question)"
-                                 class="group bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
-                            <summary class="flex items-center justify-between p-4 cursor-pointer list-none select-none">
+                                 class="group scroll-mt-20 bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
+                            <summary class="flex items-center justify-between min-h-[44px] p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden select-none focus-visible:outline-offset-[-2px]">
                                 <span class="font-mono font-bold text-text-main text-sm leading-snug pr-4">
-                                    <span class="text-accent mr-2">Q.</span>@faq.FrontMatter.Question
+                                    <span class="text-accent mr-2" aria-hidden="true">Q.</span>@faq.FrontMatter.Question
                                 </span>
-                                <svg class="w-4 h-4 shrink-0 text-text-dim transition-transform group-open:rotate-180"
+                                <svg aria-hidden="true" class="w-4 h-4 shrink-0 text-text-dim transition-transform group-open:rotate-180"
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -86,6 +88,11 @@
 
             </section>
         }
+
+        <div class="hidden p-7 text-center border border-dashed border-border-muted rounded-xl bg-surface text-text-dim text-sm"
+             data-materials-empty role="status" hidden>
+            No FAQs match the selected course filters.
+        </div>
     }
 </div>
 
@@ -98,14 +105,12 @@
     {
         _visiblePosts = FAQContentProvider.GetVisiblePosts().ToList();
 
-        _allTags = _visiblePosts
-            .SelectMany(p => p.FrontMatter.Tags)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        _allTags = CourseMetadataProvider.BuildOrderedFilterTags(
+            _visiblePosts
+                .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)));
 
         _groupedFaqs = _visiblePosts
-            .GroupBy(p => p.FrontMatter.Tags.FirstOrDefault() ?? "general")
+            .GroupBy(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type).FirstOrDefault() ?? "general")
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 g => g.Key,

@@ -1,6 +1,6 @@
 # B-014 — Stop the diagram widget height from changing between steps
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** `audits/impeccable-audit.md` finding 16 (P3). The orchestrator raised the severity because existing code and documents claim the opposite.
 **Depends on:** B-001

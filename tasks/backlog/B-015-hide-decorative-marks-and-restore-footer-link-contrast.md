@@ -1,6 +1,6 @@
 # B-015 — Hide decorative marks from assistive technology and restore footer link contrast
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** `audits/impeccable-audit.md` findings 8 and 9 (P3).
 **Depends on:** —
@@ -30,8 +30,8 @@ Decorative marks carry `aria-hidden="true"`. The footer credit link measures 4.5
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

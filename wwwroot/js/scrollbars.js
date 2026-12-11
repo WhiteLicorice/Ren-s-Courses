@@ -8,6 +8,10 @@
  * matching scroll container until the pointer is released.
  */
 window.initScrollbarDrag = () => {
+    if (typeof window.__scrollbarDragCleanup === 'function') {
+        window.__scrollbarDragCleanup();
+    }
+
     const scrollableSelector = '.scrollbar-slim, .prose pre, .prose table, .diagram-viewport';
     const scrollbarEdge = 16;
     let activeScroller = null;
@@ -51,13 +55,23 @@ window.initScrollbarDrag = () => {
         activeScroller = null;
     };
 
-    document.addEventListener('pointerdown', event => {
+    const onPointerDown = event => {
         clearDrag();
         activeScroller = scrollerAt(event);
         activeScroller?.classList.add('scrollbar-dragging');
-    }, true);
+    };
 
+    document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointerup', clearDrag, true);
     document.addEventListener('pointercancel', clearDrag, true);
     window.addEventListener('blur', clearDrag);
+
+    window.__scrollbarDragCleanup = () => {
+        clearDrag();
+        document.removeEventListener('pointerdown', onPointerDown, true);
+        document.removeEventListener('pointerup', clearDrag, true);
+        document.removeEventListener('pointercancel', clearDrag, true);
+        window.removeEventListener('blur', clearDrag);
+        window.__scrollbarDragCleanup = null;
+    };
 };

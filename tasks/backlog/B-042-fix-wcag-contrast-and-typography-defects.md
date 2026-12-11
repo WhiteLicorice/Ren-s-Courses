@@ -1,13 +1,13 @@
 # B-042 — Fix remaining WCAG AA contrast and typography defects
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Impeccable audit of 2026-12-11 at commit 04e2d00 (Findings N-06, N-07, N-08, N-11, N-19)
 **Depends on:** —
 
 ## Impact
 
-Calendar weekend headers (`2.58:1`–`3.14:1`), light-mode calendar event badges (`4.31:1`–`4.42:1`), dark-mode white text on `--accent` (`3.76:1`), dimmed empty-state messages (`2.04:1`–`3.95:1`), `10px` Showcase year labels, and justified project abstracts fail WCAG AA readability standards.
+Calendar weekend headers (`2.58:1` to `3.14:1`), light-mode calendar event badges (`4.31:1` to `4.42:1`), dark-mode white text on `--accent` (`3.76:1`), dimmed empty-state messages (`2.04:1` to `3.95:1`), `10px` Showcase year labels, and justified project abstracts fail WCAG AA readability standards.
 
 ## Evidence
 
@@ -37,8 +37,8 @@ Accent tag contrast on `PostsList`/`Blog`/`Bookings` (tracked by `B-007`).
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

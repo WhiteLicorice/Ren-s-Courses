@@ -1,6 +1,6 @@
 # B-029 — Test the diagram live region per action and on manual scroll
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Codex review of B-001, 2026-11-11.
 **Depends on:** —

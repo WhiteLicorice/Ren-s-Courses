@@ -23,12 +23,14 @@ const { defineConfig, devices } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests/e2e',
 
-  // Run tests within each file in parallel; files themselves run in parallel too.
+  // Run tests within each file in parallel. Files themselves run in parallel too.
   fullyParallel: true,
 
-  // The global timeout is 60 seconds, not the 30-second default. B-002 owns
-  // the value, so keep it as it stands.
-  timeout: 60 * 1000,
+  // Use Playwright's 30-second default timeout (no global override). Measured
+  // on 2026-12-11 after playback tests were removed in B-001: the slowest
+  // passing test was the Firefox installed-PWA offline startup check in
+  // edge-cases.spec.js at 10.59s, followed by the Firefox eight-diagram
+  // palette coverage test in interactive-diagrams.spec.js at 10.30s.
 
   // Prevent accidentally committed .only calls from silently passing CI.
   forbidOnly: !!process.env.CI,
@@ -65,9 +67,9 @@ module.exports = defineConfig({
 
   // Serve the pre-built fixture site. Run `npm run build:e2e-site` first.
   webServer: {
-    command: 'npx serve@14 output-e2e --listen 8081 --no-clipboard',
+    command: 'npx --no-install serve output-e2e --listen 8081 --no-clipboard',
     url: 'http://localhost:8081',
-    // Reuse an already-running local server; always start fresh in CI.
+    // Reuse an already-running local server locally, and always start fresh in CI.
     reuseExistingServer: !process.env.CI,
     timeout: 30 * 1000,
     stdout: 'ignore',
@@ -77,14 +79,22 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/mobile.spec.js',
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'firefox',
+      testIgnore: '**/mobile.spec.js',
       use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'mobile-chromium',
+      grep: /@mobile/,
+      use: { ...devices['Pixel 5'] },
     },
     ...(process.platform === 'win32' ? [{
       name: 'msedge',
+      testIgnore: '**/mobile.spec.js',
       use: {
         ...devices['Desktop Chrome'],
         channel: 'msedge',

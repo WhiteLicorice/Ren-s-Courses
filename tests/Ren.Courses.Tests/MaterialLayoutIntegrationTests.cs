@@ -62,6 +62,20 @@ public class MaterialLayoutIntegrationTests
         Assert.Equal("course", PdfGeneratorService.MaterialSlugFor("course"));
     }
 
+    [Fact]
+    public void EdgeHyphenMaterial_IsRejectedBeforeSurfacesCanSplit()
+    {
+        using var temp = new TempDir();
+        var materials = Path.Combine(temp.Path, "Materials");
+        WriteMaterial(materials, "-lesson-");
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => MaterialLayout.ValidateUniqueSlugs(materials));
+
+        Assert.Contains("-lesson-.md", exception.Message);
+        Assert.Contains("allowed", exception.Message);
+    }
+
     private static Dictionary<string, string> LoadExpectedSlugs() =>
         JsonSerializer.Deserialize<Dictionary<string, string>>(
             File.ReadAllText(Path.Combine(

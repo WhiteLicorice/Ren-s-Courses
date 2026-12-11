@@ -6,49 +6,77 @@ namespace BlazorStaticMinimalBlog.Services;
 public class HolidaysProvider
 {
     private List<Holiday> _holidaysCache = new();
-    private readonly HttpClient? _httpClient;
     private const string TIMEZONE_STR = "PH";
 
     public HolidaysProvider() { }
 
-    // Internal for testing — allows injecting a mock HttpClient
-    internal HolidaysProvider(HttpClient? httpClient)
+    // Internal for testing: allows seeding synthetic holidays directly without HTTP I/O
+    internal HolidaysProvider(IEnumerable<Holiday> holidays)
     {
-        _httpClient = httpClient;
+        _holidaysCache = holidays.ToList();
     }
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync() =>
+        InitializeAsync(
+            BuildTimeProvider.LocalNow,
+            BuildTimeProvider.LocalTermStart,
+            BuildTimeProvider.LocalTermEnd);
+
+    internal static List<int> GetTargetYears(
+        DateTime localNow,
+        DateTime localTermStart,
+        DateTime localTermEnd)
     {
-        var startYear = BuildTimeProvider.UtcNow.Year;
-        var years = Enumerable.Range(startYear, 2).ToList();
+        var minYear = Math.Min(localNow.Year, localTermStart.Year);
+        var maxYear = Math.Max(localNow.Year + 1, localTermEnd.AddDays(-1).Year);
+        if (maxYear < minYear)
+            return [];
+        return Enumerable.Range(minYear, maxYear - minYear + 1).ToList();
+    }
+
+    internal async Task InitializeAsync(
+        DateTime localNow,
+        DateTime localTermStart,
+        DateTime localTermEnd,
+        HttpClient? httpClient = null)
+    {
+        var years = GetTargetYears(localNow, localTermStart, localTermEnd);
         var fetchedHolidays = new List<Holiday>();
 
-        using var client = _httpClient ?? CreateDefaultClient();
-
-        foreach (var year in years)
+        var ownsClient = httpClient is null;
+        var client = httpClient ?? CreateDefaultClient();
+        try
         {
-            try
+            foreach (var year in years)
             {
-                var json = await client.GetStringAsync($"https://date.nager.at/api/v3/PublicHolidays/{year}/{TIMEZONE_STR}");
-                var apiHolidays = JsonSerializer.Deserialize<List<NagerHoliday>>(json,
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                try
+                {
+                    var json = await client.GetStringAsync($"https://date.nager.at/api/v3/PublicHolidays/{year}/{TIMEZONE_STR}");
+                    var apiHolidays = JsonSerializer.Deserialize<List<NagerHoliday>>(json,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                if (apiHolidays != null && apiHolidays.Any())
-                {
-                    fetchedHolidays.AddRange(apiHolidays);
-                    Console.WriteLine($"[HolidaysProvider] Successfully fetched {apiHolidays.Count} {TIMEZONE_STR} holidays for {year}.");
+                    if (apiHolidays != null && apiHolidays.Any())
+                    {
+                        fetchedHolidays.AddRange(apiHolidays);
+                        Console.WriteLine($"[HolidaysProvider] Successfully fetched {apiHolidays.Count} {TIMEZONE_STR} holidays for {year}.");
+                    }
+                    else
+                    {
+                        throw new Exception("API returned empty list");
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    throw new Exception("API returned empty list");
+                    Console.WriteLine($"[HolidaysProvider] WARNING: Failed to fetch live {TIMEZONE_STR} holidays for {year}. Calculating fallbacks. Error: {ex.Message}");
+                    Console.Error.WriteLine($"[HolidaysProvider] *** FALLBACK ACTIVE: {TIMEZONE_STR} holidays for {year} may be incomplete. Redeploy to refresh. ***");
+                    fetchedHolidays.AddRange(CalculateFallbackHolidays(year));
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[HolidaysProvider] WARNING: Failed to fetch live {TIMEZONE_STR} holidays for {year}. Calculating fallbacks. Error: {ex.Message}");
-                Console.Error.WriteLine($"[HolidaysProvider] *** FALLBACK ACTIVE: {TIMEZONE_STR} holidays for {year} may be incomplete. Redeploy to refresh. ***");
-                fetchedHolidays.AddRange(CalculateFallbackHolidays(year));
-            }
+        }
+        finally
+        {
+            if (ownsClient)
+                client.Dispose();
         }
 
         _holidaysCache = fetchedHolidays;
@@ -57,11 +85,12 @@ public class HolidaysProvider
     public IEnumerable<Holiday> GetHolidaysForRange(DateTime start, DateTime end)
     {
         return _holidaysCache
-            .Where(h => h.Date >= start && h.Date <= end)
-            .OrderBy(h => h.Date);
+            .Where(h => h.Date >= start && h.Date < end)
+            .OrderBy(h => h.Date)
+            .ThenBy(h => h.Name, StringComparer.Ordinal);
     }
 
-    // Internal for testing — direct access to fallback logic
+    // Internal for testing: direct access to fallback logic
     internal List<Holiday> CalculateFallbackHolidays(int year)
     {
         var holidays = new List<Holiday>();

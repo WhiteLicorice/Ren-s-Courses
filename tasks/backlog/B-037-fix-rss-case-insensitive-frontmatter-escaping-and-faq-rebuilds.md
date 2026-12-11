@@ -1,13 +1,13 @@
 # B-037 — Fix RSS case-insensitive frontmatter, XML escaping, and intraday FAQ rebuilds
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Findings #2, #6, #7, #12)
 **Depends on:** —
 
 ## Impact
 
-Materials with capitalized YAML keys like `Published:` or `Tags:` are silently dropped from RSS feeds; unescaped tag characters emit invalid XML; mixed-case tags split or overwrite `feed-<tag>.xml`; and intraday FAQ releases wait up to 23 hours for midnight rebuilds.
+Materials with capitalized YAML keys like `Published:` or `Tags:` are silently dropped from RSS feeds, unescaped tag characters emit invalid XML, mixed-case tags split or overwrite `feed-<tag>.xml`, and intraday FAQ releases wait up to 23 hours for midnight rebuilds.
 
 ## Evidence
 
@@ -36,8 +36,8 @@ Changing RSS feed URL structure (tracked by `B-031`).
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 
-—
+Merged `task/B-037` onto `staging` (`653e33f`): normalized frontmatter/tags case-insensitively, escaped RSS XML, removed unreachable `pub_date > end`, and scanned `Content/FAQs` in `should_build.py`. 54/54 Python tests passing.

@@ -339,7 +339,7 @@ public class CourseContentProviderTests
     /// Creates a <see cref="CourseContentProvider"/> backed by a service
     /// whose <c>Posts</c> list is empty. Only the pure filtering overload
     /// <see cref="CourseContentProvider.GetVisiblePosts(IEnumerable{Post{CourseFrontMatter}})"/>
-    /// is exercised by the callers; the no-arg overload works but returns nothing.
+    /// is exercised by the callers, while the no-arg overload works but returns nothing.
     /// </summary>
     // ================================================================
     // Showcase Mode Tests
@@ -348,178 +348,218 @@ public class CourseContentProviderTests
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesPostBeforeTermStart()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-
-        var post = new Post<CourseFrontMatter>
+        try
         {
-            FrontMatter = new CourseFrontMatter
+            var provider = CreateEmptyProvider();
+
+            var post = new Post<CourseFrontMatter>
             {
-                Title = "Pre-Term Post",
-                Published = new DateTime(2025, 8, 1), // before termStart
-                Tags = new List<string>(),
-            },
-            Url = "pre-term",
-            HtmlContent = "<p>Pre-Term</p>",
-        };
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Pre-Term Post",
+                    Published = new DateTime(2025, 8, 1), // before termStart
+                    Tags = new List<string>(),
+                },
+                Url = "pre-term",
+                HtmlContent = "<p>Pre-Term</p>",
+            };
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesPostAfterTermEnd()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-
-        var post = new Post<CourseFrontMatter>
+        try
         {
-            FrontMatter = new CourseFrontMatter
+            var provider = CreateEmptyProvider();
+
+            var post = new Post<CourseFrontMatter>
             {
-                Title = "Post-Term Post",
-                Published = new DateTime(2026, 8, 1), // after termEnd
-                Tags = new List<string>(),
-            },
-            Url = "post-term",
-            HtmlContent = "<p>Post-Term</p>",
-        };
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Post-Term Post",
+                    Published = new DateTime(2026, 8, 1), // after termEnd
+                    Tags = new List<string>(),
+                },
+                Url = "post-term",
+                HtmlContent = "<p>Post-Term</p>",
+            };
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesFuturePublishedPost()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-
-        var post = new Post<CourseFrontMatter>
+        try
         {
-            FrontMatter = new CourseFrontMatter
+            var provider = CreateEmptyProvider();
+
+            var post = new Post<CourseFrontMatter>
             {
-                Title = "Future Post",
-                Published = new DateTime(2026, 9, 1), // > LocalNow
-                Tags = new List<string>(),
-            },
-            Url = "future",
-            HtmlContent = "<p>Future</p>",
-        };
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Future Post",
+                    Published = new DateTime(2026, 9, 1), // > LocalNow
+                    Tags = new List<string>(),
+                },
+                Url = "future",
+                HtmlContent = "<p>Future</p>",
+            };
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_StillExcludesDraft()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-
-        var draft = new Post<CourseFrontMatter>
+        try
         {
-            FrontMatter = new CourseFrontMatter
-            {
-                Title = "Draft",
-                Published = new DateTime(2025, 1, 1),
-                IsDraft = true,
-                Tags = new List<string>(),
-            },
-            Url = "draft",
-            HtmlContent = "<p>Draft</p>",
-        };
+            var provider = CreateEmptyProvider();
 
-        var result = provider.GetVisiblePosts(new[] { draft });
-
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.DoesNotContain(draft, result);
-    }
-
-    [Fact]
-    public void GetVisiblePosts_ShowcaseMode_StillExcludesHiddenTag()
-    {
-        BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        provider.GlobalHiddenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "private" };
-
-        var post = new Post<CourseFrontMatter>
-        {
-            FrontMatter = new CourseFrontMatter
-            {
-                Title = "Hidden",
-                Published = new DateTime(2025, 1, 1),
-                Tags = new List<string> { "private" },
-            },
-            Url = "hidden",
-            HtmlContent = "<p>Hidden</p>",
-        };
-
-        var result = provider.GetVisiblePosts(new[] { post });
-
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.DoesNotContain(post, result);
-    }
-
-    [Fact]
-    public void GetVisiblePosts_ShowcaseMode_NoArgOverloadReturnsAllNonDraft()
-    {
-        BuildTimeProvider.IsShowcaseMode = true;
-
-        var posts = new List<Post<CourseFrontMatter>>
-        {
-            new()
-            {
-                FrontMatter = new CourseFrontMatter
-                {
-                    Title = "Pre-Term",
-                    Published = new DateTime(2025, 1, 1),
-                    Tags = new List<string>(),
-                },
-                Url = "pre",
-                HtmlContent = "<p>Pre</p>",
-            },
-            new()
-            {
-                FrontMatter = new CourseFrontMatter
-                {
-                    Title = "Future",
-                    Published = new DateTime(2026, 9, 1),
-                    Tags = new List<string>(),
-                },
-                Url = "fut",
-                HtmlContent = "<p>Fut</p>",
-            },
-            new()
+            var draft = new Post<CourseFrontMatter>
             {
                 FrontMatter = new CourseFrontMatter
                 {
                     Title = "Draft",
-                    Published = new DateTime(2026, 3, 1),
+                    Published = new DateTime(2025, 1, 1),
                     IsDraft = true,
                     Tags = new List<string>(),
                 },
                 Url = "draft",
                 HtmlContent = "<p>Draft</p>",
-            },
-        };
+            };
 
-        var service = CreateServiceWithPosts(posts);
-        var provider = new CourseContentProvider(service);
-        var result = provider.GetVisiblePosts().ToList();
+            var result = provider.GetVisiblePosts(new[] { draft });
 
-        BuildTimeProvider.IsShowcaseMode = false;
+            Assert.DoesNotContain(draft, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
 
-        Assert.Equal(2, result.Count);
-        Assert.Contains(result, p => p.FrontMatter.Title == "Pre-Term");
-        Assert.Contains(result, p => p.FrontMatter.Title == "Future");
-        Assert.DoesNotContain(result, p => p.FrontMatter.Title == "Draft");
+    [Fact]
+    public void GetVisiblePosts_ShowcaseMode_StillExcludesHiddenTag()
+    {
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            var provider = CreateEmptyProvider();
+            provider.GlobalHiddenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "private" };
+
+            var post = new Post<CourseFrontMatter>
+            {
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Hidden",
+                    Published = new DateTime(2025, 1, 1),
+                    Tags = new List<string> { "private" },
+                },
+                Url = "hidden",
+                HtmlContent = "<p>Hidden</p>",
+            };
+
+            var result = provider.GetVisiblePosts(new[] { post });
+
+            Assert.DoesNotContain(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void GetVisiblePosts_ShowcaseMode_NoArgOverloadReturnsAllNonDraft()
+    {
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            var posts = new List<Post<CourseFrontMatter>>
+            {
+                new()
+                {
+                    FrontMatter = new CourseFrontMatter
+                    {
+                        Title = "Pre-Term",
+                        Published = new DateTime(2025, 1, 1),
+                        Tags = new List<string>(),
+                    },
+                    Url = "pre",
+                    HtmlContent = "<p>Pre</p>",
+                },
+                new()
+                {
+                    FrontMatter = new CourseFrontMatter
+                    {
+                        Title = "Future",
+                        Published = new DateTime(2026, 9, 1),
+                        Tags = new List<string>(),
+                    },
+                    Url = "fut",
+                    HtmlContent = "<p>Fut</p>",
+                },
+                new()
+                {
+                    FrontMatter = new CourseFrontMatter
+                    {
+                        Title = "Draft",
+                        Published = new DateTime(2026, 3, 1),
+                        IsDraft = true,
+                        Tags = new List<string>(),
+                    },
+                    Url = "draft",
+                    HtmlContent = "<p>Draft</p>",
+                },
+            };
+
+            var service = CreateServiceWithPosts(posts);
+            var provider = new CourseContentProvider(service);
+            var result = provider.GetVisiblePosts().ToList();
+
+            Assert.Equal(2, result.Count);
+            Assert.Contains(result, p => p.FrontMatter.Title == "Pre-Term");
+            Assert.Contains(result, p => p.FrontMatter.Title == "Future");
+            Assert.DoesNotContain(result, p => p.FrontMatter.Title == "Draft");
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ================================================================
@@ -657,25 +697,89 @@ public class CourseContentProviderTests
     [Fact]
     public void GetVisiblePosts_InactiveCourseTag_ShowcaseMode_Visible()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            var provider = CreateEmptyProvider();
+
+            var post = new Post<CourseFrontMatter>
+            {
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Inactive Showcase Post",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = new List<string> { "fixture-course-c" },
+                },
+                Url = "inactive-showcase",
+                HtmlContent = "<p>Showcase</p>",
+            };
+
+            var result = provider.GetVisiblePosts(new[] { post });
+
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void GetVisiblePosts_PostWithWhitespacePaddedHiddenTag_Excluded()
+    {
         var provider = CreateEmptyProvider();
+        provider.GlobalHiddenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "hidden-tag" };
 
         var post = new Post<CourseFrontMatter>
         {
             FrontMatter = new CourseFrontMatter
             {
-                Title = "Inactive Showcase Post",
+                Title = "Padded Hidden Tag Post",
                 Published = new DateTime(2026, 3, 1),
-                Tags = new List<string> { "fixture-course-c" },
+                Type = "Lecture",
+                Tags = new List<string> { "  hidden-tag  " },
             },
-            Url = "inactive-showcase",
-            HtmlContent = "<p>Showcase</p>",
+            Url = "padded-hidden-tag-post",
+            HtmlContent = "<p>Hidden</p>",
         };
 
-        var result = provider.GetVisiblePosts(new[] { post });
+        var result = provider.GetVisiblePosts(new[] { post }, showcaseMode: true);
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+        Assert.DoesNotContain(post, result);
+    }
+
+    [Fact]
+    public void GetVisiblePosts_SamePublishedDate_BreaksTiesDeterministicallyByOrdinalUrl()
+    {
+        var provider = CreateEmptyProvider();
+        var published = new DateTime(2026, 3, 1);
+        var postB = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Second",
+                Published = published,
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "z-post",
+            HtmlContent = "<p>Z</p>",
+        };
+        var postA = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "First",
+                Published = published,
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "a-post",
+            HtmlContent = "<p>A</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { postB, postA }).ToList();
+
+        Assert.Equal(["a-post", "z-post"], result.Select(p => p.Url).ToList());
     }
 
     private static CourseContentProvider CreateEmptyProvider()

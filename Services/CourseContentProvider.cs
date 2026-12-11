@@ -23,7 +23,7 @@ public class CourseContentProvider
     public IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts(IEnumerable<Post<CourseFrontMatter>> sourcePosts)
         => GetVisiblePosts(sourcePosts, BuildTimeProvider.IsShowcaseMode);
 
-    // Pure filtering function — showcaseMode bypasses term window + future check
+    // Pure filtering function: showcaseMode bypasses term window and future check
     internal IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts(
         IEnumerable<Post<CourseFrontMatter>> sourcePosts, bool showcaseMode)
     {
@@ -34,9 +34,13 @@ public class CourseContentProvider
 
         return sourcePosts.Where(p =>
             !p.FrontMatter.IsDraft
-            && !p.FrontMatter.Tags.Any(t => GlobalHiddenTags.Contains(t))
+            && !(p.FrontMatter.Tags?.Any(t => t is not null && GlobalHiddenTags.Contains(t.Trim())) ?? false)
+            && !p.FrontMatter.GetCourseKeys().Any(t => GlobalHiddenTags.Contains(t))
             && (showcaseMode || IsVisibleOutsideShowcase(p.FrontMatter, localTermStart, localTermEnd))
-        ).OrderByDescending(p => p.FrontMatter.Published);
+        )
+        .OrderByDescending(p => p.FrontMatter.Published)
+        .ThenBy(p => p.Url, StringComparer.Ordinal)
+        .ThenBy(p => p.FrontMatter.Title, StringComparer.Ordinal);
     }
 
     // Tagged posts are course-scoped: visible iff their course is active AND
@@ -50,7 +54,7 @@ public class CourseContentProvider
         if (fm.Published < localTermStart
             || fm.Published >= localTermEnd)
             return false;
-        return !fm.Tags.Any() || BuildTimeProvider.IsCourseActive(fm.Tags);
+        return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     public List<string> GetAllTags()
@@ -61,9 +65,9 @@ public class CourseContentProvider
     public List<string> GetAllTags(IEnumerable<Post<CourseFrontMatter>> filteredPosts)
     {
         return filteredPosts
-            .SelectMany(p => p.FrontMatter.Tags)
-            .Distinct()
-            .OrderBy(t => t)
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 }

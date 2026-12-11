@@ -7,9 +7,9 @@
 pre[class*="language-"],
 code[class*="language-"] {
     color: #c9d1d9;
-    font-size: 13px;
+    font-size: 0.875rem;
     text-shadow: none;
-    font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+    font-family: var(--font-mono);
     direction: ltr;
     text-align: left;
     white-space: pre;
@@ -27,25 +27,17 @@ code[class*="language-"] {
 
 pre[class*="language-"]::selection,
 code[class*="language-"]::selection,
-pre[class*="language-"]::mozselection,
-code[class*="language-"]::mozselection {
+pre[class*="language-"]::-moz-selection,
+code[class*="language-"]::-moz-selection {
     text-shadow: none;
     background: #234879;
-}
-
-@media print {
-
-    pre[class*="language-"],
-    code[class*="language-"] {
-        text-shadow: none;
-    }
 }
 
 pre[class*="language-"] {
     padding: 1em;
     margin: .5em 0;
     overflow: auto;
-    background: #161b22;
+    background: var(--code-bg);
 }
 
 :not(pre)>code[class*="language-"] {
@@ -88,7 +80,7 @@ pre[class*="language-"]>code[class*="language-"] {
 .token.prolog,
 .token.doctype,
 .token.cdata {
-    color: #8b949e;
+    color: #98a1ab;
 }
 
 .token.punctuation {
@@ -120,7 +112,6 @@ pre[class*="language-"]>code[class*="language-"] {
 .language-css .token.string,
 .style .token.string {
     color: #a5d6ff;
-    background: #161b22;
 }
 
 .token.atrule,
@@ -150,4 +141,66 @@ pre[class*="language-"]>code[class*="language-"] {
 
 .token.entity {
     cursor: help;
+}
+
+@media print {
+    pre[class*="language-"],
+    code[class*="language-"] {
+        color: #1f2328;
+        text-shadow: none;
+    }
+
+    pre[class*="language-"],
+    :not(pre) > code[class*="language-"] {
+        background: #f6f8fa;
+        color: #1f2328;
+    }
+
+    .token.comment,
+    .token.prolog,
+    .token.doctype,
+    .token.cdata {
+        color: #57606a;
+    }
+
+    .token.punctuation {
+        color: #1f2328;
+    }
+
+    .token.property,
+    .token.tag,
+    .token.boolean,
+    .token.number,
+    .token.constant,
+    .token.symbol,
+    .token.deleted,
+    .token.operator,
+    .token.entity,
+    .token.url,
+    .language-css .token.string,
+    .style .token.string {
+        color: #0550ae;
+    }
+
+    .token.selector,
+    .token.attr-name,
+    .token.string,
+    .token.char,
+    .token.builtin,
+    .token.inserted {
+        color: #0a3069;
+    }
+
+    .token.atrule,
+    .token.attr-value,
+    .token.keyword,
+    .token.regex,
+    .token.important,
+    .token.variable {
+        color: #953800;
+    }
+
+    .token.function {
+        color: #6639ba;
+    }
 }

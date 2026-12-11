@@ -22,7 +22,7 @@ internal static class MaterialLayout
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex AllowedSlug = new(
-        @"^[A-Za-z0-9][A-Za-z0-9_-]*\z",
+        @"^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\z",
         RegexOptions.Compiled);
 
     /// <summary>
@@ -36,18 +36,20 @@ internal static class MaterialLayout
     }
 
     /// <summary>
-    /// The normalized slug for a raw path relative to the materials directory,
-    /// without its extension. It is the generator's rule, so the preflight and the
-    /// PDF manifest key cannot diverge.
+    /// The canonical slug for a raw path relative to the materials directory,
+    /// without its extension. It uses the generator's route segment (one trailing
+    /// <c>/index</c> removed, then the last segment) without trimming edge hyphens,
+    /// so the allowlist rejects leading or trailing hyphens before the page URL,
+    /// feed link, GUID, PDF name, and duplicate key can diverge.
     /// </summary>
     internal static string RawPathSlug(string relativePathWithoutExtension) =>
-        PdfGeneratorService.MaterialSlugFor(relativePathWithoutExtension);
+        PdfGeneratorService.MaterialRouteUrlFor(relativePathWithoutExtension);
 
     /// <summary>
-    /// Two materials that share a file name would share one article URL and one PDF
-    /// name. Fail the build and name both paths instead of letting one win silently.
-    /// The comparison matches the generator: one <c>/index</c> removal, edge hyphens
-    /// trimmed, and case ignored.
+    /// Validates every material slug against the publishing allowlist and rejects
+    /// case-insensitive duplicates. Because the allowlist forbids leading and
+    /// trailing hyphens on the raw route segment, the page URL, feed link, GUID,
+    /// PDF name, and duplicate key agree for every accepted material.
     /// </summary>
     internal static void ValidateUniqueSlugs(string materialsDirectory)
     {
@@ -55,6 +57,7 @@ internal static class MaterialLayout
 
         var entries = Directory
             .EnumerateFiles(materialsDirectory, "*.md", SearchOption.AllDirectories)
+            .OrderBy(file => file, StringComparer.Ordinal)
             .Select(file => (Path: file, Slug: RawPathSlug(
                 RelativeWithoutExtension(materialsDirectory, file))))
             .ToList();
@@ -87,7 +90,7 @@ internal static class MaterialLayout
     {
         if (AllowedSlug.IsMatch(slug)) return null;
 
-        return $"the slug '{slug}' is outside the allowed set. Use only letters, digits, underscore, and hyphen, and start with a letter or digit";
+        return $"the slug '{slug}' is outside the allowed set. Use only letters, digits, underscore, and hyphen, and start and end with a letter or digit";
     }
 
     internal static void Normalize(
@@ -144,7 +147,7 @@ internal static class MaterialLayout
 
             var relative = Path.GetRelativePath(
                 materialsRoot, source.Replace('/', Path.DirectorySeparatorChar));
-            if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+            if (IsOutsideRoot(relative))
                 return match.Value;
 
             var published = PublishedMediaPrefix + relative.Replace('\\', '/');
@@ -169,7 +172,7 @@ internal static class MaterialLayout
             if (Path.IsPathRooted(copy.TargetPath))
             {
                 var relative = Path.GetRelativePath(materialsRoot, copy.SourcePath);
-                if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+                if (IsOutsideRoot(relative))
                     continue;
 
                 copies[i] = new ContentToCopy(
@@ -187,6 +190,11 @@ internal static class MaterialLayout
             }
         }
     }
+
+    private static bool IsOutsideRoot(string relative) =>
+        Path.IsPathRooted(relative)
+        || relative.Equals("..", StringComparison.Ordinal)
+        || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
 
     private static string RelativeWithoutExtension(string root, string file) =>
         Path.ChangeExtension(Path.GetRelativePath(root, file), null)!.Replace('\\', '/');

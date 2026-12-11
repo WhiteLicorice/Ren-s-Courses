@@ -6,6 +6,7 @@
  */
 document.addEventListener("DOMContentLoaded", () => {
     if (window.addCodeFeatures) window.addCodeFeatures();
+    rewriteProseAnchors();
     if (window.generateTOC) window.generateTOC();
     if (window.initScrollbarDrag) window.initScrollbarDrag();
     if (window.initScrollButton) window.initScrollButton();
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.initFaqToc) window.initFaqToc();
     if (window.initInteractiveDiagrams) window.initInteractiveDiagrams();
     if (window.initSubmissionMenus) window.initSubmissionMenus();
+    initSkipToMain();
     initOfflineBadge();
     void registerOfflineWorker();
     window.addEventListener('load', () => setTimeout(loadAndroidBanner, 0), { once: true });
@@ -27,6 +29,36 @@ function normalizeCleanPageUrl() {
 }
 
 normalizeCleanPageUrl();
+
+function initSkipToMain() {
+    document.querySelectorAll('a[href="#main"]').forEach(link => {
+        if (link.dataset.skipMainBound === 'true') return;
+        link.dataset.skipMainBound = 'true';
+        link.addEventListener('click', event => {
+            const main = document.getElementById('main');
+            if (!main) return;
+            event.preventDefault();
+            if (!main.hasAttribute('tabindex')) {
+                main.setAttribute('tabindex', '-1');
+            }
+            if (typeof main.focus === 'function') {
+                main.focus();
+            }
+        });
+    });
+}
+
+window.initSkipToMain = initSkipToMain;
+
+function rewriteProseAnchors() {
+    document.querySelectorAll('.prose a[href^="#"]').forEach(link => {
+        const fragment = link.getAttribute('href');
+        if (!fragment || fragment.length <= 1) return; // bare '#'
+        link.setAttribute('href', `${window.location.pathname}${window.location.search}${fragment}`);
+    });
+}
+
+window.rewriteProseAnchors = rewriteProseAnchors;
 
 const OFFLINE_STATUS_TIMEOUT = 10000;
 const OFFLINE_REPAIR_TIMEOUT = 120000;
@@ -47,25 +79,29 @@ let offlineStatus = {
 
 const OFFLINE_STATE_COPY = {
     ready: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, and no action is needed.',
+        label: 'Offline status: ready',
+        blurb: 'Offline mode is ready. This site and its course files are saved for use without internet.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>'
     },
     updating: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, so keep this page open while it updates them.',
+        label: 'Offline status: updating',
+        blurb: 'Updating offline files. Keep this page open while course files finish saving.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="m4.93 4.93 2.83 2.83"></path><path d="m16.24 16.24 2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="m4.93 19.07 2.83-2.83"></path><path d="m16.24 7.76 2.83-2.83"></path></svg>'
     },
     error: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, but the latest update failed, so select this icon to retry.',
+        label: 'Offline status: update failed',
+        blurb: 'Offline update failed. Select this button to retry saving course files.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     },
     unsupported: {
-        blurb: 'Offline Mode saves this site and its course files for use without internet, but this browser cannot use it, so use a current browser.',
+        label: 'Offline status: unavailable',
+        blurb: 'Offline mode is unavailable in this browser. Use a current browser to save files offline.',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>'
     }
 };
 
 function conciseOfflineDetail(status) {
-    return typeof status.detail === 'string' && status.detail.trim()
+    return typeof status?.detail === 'string' && status.detail.trim()
         ? status.detail.trim()
         : 'Offline content is not complete';
 }
@@ -103,13 +139,14 @@ function updateOfflineStatus(status, token = null) {
     const icon = badge.querySelector('[data-offline-icon]');
     if (icon) icon.innerHTML = copy.icon;
 
-    const tooltip = badge.querySelector('[data-offline-tooltip]');
+    const tooltip = badge.parentElement?.querySelector('[data-offline-tooltip]')
+        || document.querySelector('#offline-status-tooltip');
     if (tooltip) tooltip.textContent = copy.blurb;
 
-    badge.setAttribute('aria-label', copy.blurb);
+    badge.setAttribute('aria-label', copy.label);
     badge.setAttribute('aria-describedby', tooltip?.id || 'offline-status-tooltip');
-    badge.setAttribute(
-        'aria-disabled', state === 'updating' || nextStatus.errorCode === 'unsupported' ? 'true' : 'false');
+    badge.setAttribute('aria-busy', state === 'updating' ? 'true' : 'false');
+    badge.removeAttribute('aria-disabled');
     badge.removeAttribute('title');
 
     const liveRegion = document.querySelector('[data-offline-live-region]');
@@ -262,9 +299,16 @@ async function waitForOfflineInstallation(registration, token, retryStarted = fa
     if (!retryStarted && installationStatus?.state === 'error') return installationStatus;
 
     const terminal = observeOfflineWorker(worker);
-    const timeout = new Promise(resolve => setTimeout(
-        () => resolve('timeout'), OFFLINE_INSTALL_TIMEOUT));
-    const state = await Promise.race([terminal, timeout]);
+    let timeoutId;
+    const timeout = new Promise(resolve => {
+        timeoutId = setTimeout(() => resolve('timeout'), OFFLINE_INSTALL_TIMEOUT);
+    });
+    let state;
+    try {
+        state = await Promise.race([terminal, timeout]);
+    } finally {
+        clearTimeout(timeoutId);
+    }
     if (state === 'activated') {
         return requestOfflineStatus(registration, registration.active || worker, token);
     }
@@ -402,12 +446,14 @@ function initOfflineBadge() {
     updateOfflineStatus(offlineStatus);
 }
 
+const ANDROID_BANNER_SCRIPT_URL = 'js/keepandroidopen-banner.js?id=header&hidebutton=off';
+
 function loadAndroidBanner() {
     if (!navigator.onLine || document.querySelector('script[data-android-banner]')) return;
     const script = document.createElement('script');
     script.async = true;
     script.dataset.androidBanner = 'true';
-    script.src = 'https://keepandroidopen.org/banner.js?id=header&hidebutton=off';
+    script.src = new URL(ANDROID_BANNER_SCRIPT_URL, document.baseURI).href;
     script.addEventListener('error', () => {});
     document.body.appendChild(script);
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using BlazorStaticMinimalBlog.Models;
 
@@ -56,7 +57,7 @@ public class CalendarViewModel
             var month = monthDates[i];
             months.Add(new MonthData(
                 month,
-                month.ToString("MMMM yyyy"),
+                month.ToString("MMMM yyyy", CultureInfo.InvariantCulture),
                 i == currentIdx,
                 BuildWeeks(month, localNow, lookup),
                 BuildMobileEntries(month, localNow, lookup)
@@ -77,7 +78,11 @@ public class CalendarViewModel
             list.Add(evt);
         }
         foreach (var key in lookup.Keys.ToList())
-            lookup[key] = lookup[key].OrderBy(e => e.Type).ToList();
+            lookup[key] = lookup[key]
+                .OrderBy(e => e.Type)
+                .ThenBy(e => e.Title, StringComparer.Ordinal)
+                .ThenBy(e => e.Url, StringComparer.Ordinal)
+                .ToList();
         return lookup;
     }
 
@@ -125,7 +130,7 @@ public class CalendarViewModel
                 overflow,
                 $"cell-{month.Year}-{month.Month}-{day}",
                 overflow.Count > 0 ? SerializeOverflow(overflow) : "[]",
-                date.ToString("dddd, MMMM d"),
+                date.ToString("dddd, MMMM d", CultureInfo.InvariantCulture),
                 SerializeEvents(events)
             ));
         }

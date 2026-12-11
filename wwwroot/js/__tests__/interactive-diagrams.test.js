@@ -146,11 +146,17 @@ beforeEach(() => {
         configurable: true,
         get() {
             if (!this.matches?.('[data-diagram-step]')) return 0;
+            if (this.hidden) return 0;
             const viewport = this.querySelector('[data-diagram-viewport]');
             const stageHeight = px(viewport?.style.height);
             const sourceLength = this.querySelector('[data-diagram-source]')?.textContent.length ?? 0;
-            const proseLength = Math.max(0, this.textContent.length - sourceLength);
-            return Math.round(stageHeight + 80 + proseLength / 4);
+            const hint = this.querySelector('[data-diagram-scroll-hint]');
+            const hintLength = hint?.textContent.length ?? 0;
+            const hintHeight = hint && !hint.hidden ? 28 : 0;
+            const proseLength = Math.max(0, this.textContent.length - sourceLength - hintLength);
+            const naturalHeight = Math.round(stageHeight + 80 + proseLength / 4 + hintHeight);
+            const minHeight = px(this.style.minHeight);
+            return Math.max(naturalHeight, minHeight);
         }
     });
 
@@ -321,6 +327,145 @@ test('reserves one stable widget height across steps of different shapes', async
     expect(steps.map(step => px(step.viewport.style.height))).toEqual([600, 600, 600]);
 });
 
+/**
+ * Synthetic 4-step fixture with varied description lengths where only steps 1
+ * and 3 overflow horizontally (showing the scroll hint), mirroring the real
+ * phone failure mode without touching course materials.
+ */
+function mountMixedOverflowSteps() {
+    const fixture = {
+        title: 'Mixed overflow walkthrough',
+        description: 'Some steps overflow and show a scroll hint while others fit.',
+        narrowDirection: '',
+        steps: [
+            {
+                title: 'Wide chain one',
+                description: 'Longer explanation for the first wide step that requires sideways scrolling on a phone viewport.',
+                mermaid: 'flowchart LR\n    A["Alpha"] --> B["Beta"]\n    B --> C["Gamma"]\n    C --> D["Delta"]\n    D --> E["Epsilon"]'
+            },
+            {
+                title: 'Compact step two',
+                description: 'Short explanation.',
+                mermaid: 'flowchart LR\n    A["Alpha"]'
+            },
+            {
+                title: 'Wide chain three',
+                description: 'Another detailed explanation for the third wide step that also overflows horizontally on narrow screens.',
+                mermaid: 'flowchart LR\n    A["Alpha"] --> B["Beta"]\n    B --> C["Gamma"]\n    C --> D["Delta"]\n    D --> E["Epsilon"]\n    E --> F["Zeta"]'
+            },
+            {
+                title: 'Compact step four',
+                description: 'Brief wrap-up.',
+                mermaid: 'flowchart LR\n    A["Alpha"]'
+            }
+        ]
+    };
+    document.body.innerHTML = `<div class="prose">${buildWidgetMarkup(fixture, 0)}</div>`;
+}
+
+test.each([360, 390, 430])(
+    'keeps identical step height at %ipx when only some steps show the scroll hint (B-014)',
+    async (width) => {
+        availableWidth = width;
+        mountMixedOverflowSteps();
+        await window.initInteractiveDiagrams(createMermaid());
+
+        const steps = stepsOf(widgets()[0]);
+        // Guard the fixture: steps 1 and 3 overflow (hint visible), steps 2 and 4 fit (hint hidden).
+        expect(steps.map(step => step.hint.hidden)).toEqual([false, true, false, true]);
+
+        const heights = [steps[0].element.offsetHeight];
+        for (let i = 1; i < steps.length; i++) {
+            control('next').click();
+            heights.push(steps[i].element.offsetHeight);
+        }
+        for (let i = steps.length - 2; i >= 0; i--) {
+            control('previous').click();
+            heights.push(steps[i].element.offsetHeight);
+        }
+
+        expect(new Set(heights).size).toBe(1);
+        expect(heights[0]).toBe(px(steps[0].element.style.minHeight));
+    }
+);
+
+test('recalculates reserved step height cleanly across pan and fit resize transitions (B-014)', async () => {
+    availableWidth = 1200;
+    mountMixedOverflowSteps();
+    await window.initInteractiveDiagrams(createMermaid());
+
+    const steps = stepsOf(widgets()[0]);
+    expect(steps.every(step => step.hint.hidden)).toBe(true);
+    const fitHeight = steps[0].element.offsetHeight;
+    expect(fitHeight).toBeGreaterThan(0);
+
+    // Narrow to phone width so overflowing steps reveal their scroll hint.
+    availableWidth = 360;
+    resizeObservers.forEach(observer => observer.trigger());
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await Promise.resolve();
+
+    expect(steps.map(step => step.hint.hidden)).toEqual([false, true, false, true]);
+    const narrowHeights = [steps[0].element.offsetHeight];
+    for (let i = 1; i < steps.length; i++) {
+        control('next').click();
+        narrowHeights.push(steps[i].element.offsetHeight);
+    }
+    expect(new Set(narrowHeights).size).toBe(1);
+    expect(narrowHeights[0]).toBe(px(steps[0].element.style.minHeight));
+
+    // Widen back to fit mode: hints hide again and height remains uniform across steps.
+    availableWidth = 1200;
+    resizeObservers.forEach(observer => observer.trigger());
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await Promise.resolve();
+
+    expect(steps.every(step => step.hint.hidden)).toBe(true);
+    const wideHeights = [steps[steps.length - 1].element.offsetHeight];
+    for (let i = steps.length - 2; i >= 0; i--) {
+        control('previous').click();
+        wideHeights.push(steps[i].element.offsetHeight);
+    }
+    expect(new Set(wideHeights).size).toBe(1);
+    expect(wideHeights[0]).toBe(fitHeight);
+});
+
+test('re-reserves step height after web fonts finish loading (B-014)', async () => {
+    let resolveFonts;
+    const previousFonts = document.fonts;
+    Object.defineProperty(document, 'fonts', {
+        configurable: true,
+        value: { ready: new Promise(resolve => { resolveFonts = resolve; }) }
+    });
+
+    try {
+        availableWidth = 360;
+        mountMixedOverflowSteps();
+        await window.initInteractiveDiagrams(createMermaid());
+
+        const steps = stepsOf(widgets()[0]);
+        const initialMin = px(steps[0].element.style.minHeight);
+
+        // Simulate font swap wrapping extra text on a hidden step.
+        const extra = document.createElement('p');
+        extra.textContent = 'Additional wrapped text after web font metrics settle.'.repeat(3);
+        steps[2].element.appendChild(extra);
+
+        resolveFonts();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const updatedMin = px(steps[0].element.style.minHeight);
+        expect(updatedMin).toBeGreaterThan(initialMin);
+        expect(steps.map(step => px(step.element.style.minHeight))).toEqual([
+            updatedMin, updatedMin, updatedMin, updatedMin
+        ]);
+    } finally {
+        if (previousFonts === undefined) delete document.fonts;
+        else Object.defineProperty(document, 'fonts', { configurable: true, value: previousFonts });
+    }
+});
+
 test('overrides Mermaid intrinsic width caps so the SVG fills its stage', async () => {
     mount('alreadyVerticalFlowchart');
     const mermaid = createMermaid();
@@ -401,7 +546,7 @@ test('the scroll instruction and focus target appear only while the diagram over
     await window.initInteractiveDiagrams(mermaid);
 
     const steps = stepsOf(widgets()[0]);
-    // Step 1 needs 746px inside a 640px viewport; steps 2 and 3 fit.
+    // Step 1 needs 746px inside a 640px viewport, while steps 2 and 3 fit.
     expect(steps[0].hint.hidden).toBe(false);
     expect(steps[0].viewport.getAttribute('tabindex')).toBe('0');
     expect(steps[0].viewport.getAttribute('aria-describedby')).toBe(steps[0].hint.id);
@@ -486,22 +631,121 @@ test('a single-step diagram renders with Previous and Next disabled', async () =
     expect(control('next', widget).disabled).toBe(true);
 });
 
-test('each manual step change updates the live region once', async () => {
-    mount('wideTokenStream');
+test('each manual step change updates the live region once and manual scroll writes nothing (B-029)', async () => {
+    availableWidth = 360;
+    mountMixedOverflowSteps();
     await window.initInteractiveDiagrams(createMermaid());
 
+    const steps = stepsOf(widgets()[0]);
     const status = document.querySelector('[data-diagram-status]');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(statusText()).toBe('Step 1 of 4');
+    expect(px(steps[0].stage.style.width)).toBeGreaterThan(availableWidth);
+
     let announcements = 0;
-    new MutationObserver(records => { announcements += records.length; })
-        .observe(status, { childList: true, characterData: true, subtree: true });
+    const observer = new MutationObserver(records => { announcements += records.length; });
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+
+    // Assert exactly one mutation after each individual navigation action.
+    control('next').click();
+    await Promise.resolve();
+    expect(statusText()).toBe('Step 2 of 4');
+    expect(announcements).toBe(1);
 
     control('next').click();
-    control('next').click();
+    await Promise.resolve();
+    expect(statusText()).toBe('Step 3 of 4');
+    expect(announcements).toBe(2);
+
     control('previous').click();
     await Promise.resolve();
-
     expect(statusText()).toBe('Step 2 of 4');
     expect(announcements).toBe(3);
+
+    // Move back to overflowing step 1 (one more announcement) and exercise manual scrolling.
+    control('previous').click();
+    await Promise.resolve();
+    expect(statusText()).toBe('Step 1 of 4');
+    expect(announcements).toBe(4);
+
+    const overflow = px(steps[0].stage.style.width) - availableWidth;
+    for (const ratio of [0.25, 0.5, 0.75, 1, 0.5, 0]) {
+        steps[0].viewport.scrollLeft = overflow * ratio;
+        steps[0].viewport.dispatchEvent(new Event('scroll'));
+    }
+    await Promise.resolve();
+
+    expect(statusText()).toBe('Step 1 of 4');
+    expect(announcements).toBe(4);
+    observer.disconnect();
+});
+
+test('non-navigation interactions do not write to the live region (B-029)', async () => {
+    mount('wideFlowchartWithoutReflow');
+    await window.initInteractiveDiagrams(createMermaid());
+
+    const widget = widgets()[0];
+    const steps = stepsOf(widget);
+    const status = widget.querySelector('[data-diagram-status]');
+    expect(widget.dataset.diagramLayout).toBe('pan');
+
+    let announcements = 0;
+    const observer = new MutationObserver(records => { announcements += records.length; });
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+
+    // Clicking disabled Previous on step 1 produces zero announcements.
+    control('previous', widget).click();
+    await Promise.resolve();
+    expect(announcements).toBe(0);
+
+    // Manual horizontal panning produces zero announcements.
+    const overflow = px(steps[0].stage.style.width) - ARTICLE_WIDTH;
+    steps[0].viewport.scrollLeft = overflow / 2;
+    steps[0].viewport.dispatchEvent(new Event('scroll'));
+    steps[0].viewport.scrollLeft = overflow;
+    steps[0].viewport.dispatchEvent(new Event('scroll'));
+    await Promise.resolve();
+    expect(announcements).toBe(0);
+
+    // Resizing from pan to fit and back to pan produces zero announcements.
+    availableWidth = 1600;
+    resizeObservers.forEach(ro => ro.trigger());
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await Promise.resolve();
+    expect(widget.dataset.diagramLayout).toBe('fit');
+    expect(announcements).toBe(0);
+
+    availableWidth = ARTICLE_WIDTH;
+    resizeObservers.forEach(ro => ro.trigger());
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await Promise.resolve();
+    expect(widget.dataset.diagramLayout).toBe('pan');
+    expect(announcements).toBe(0);
+
+    // Theme flips produce zero announcements.
+    document.documentElement.setAttribute('data-theme', 'light');
+    await Promise.resolve();
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await Promise.resolve();
+    expect(announcements).toBe(0);
+
+    // Stepping forward writes once, and clicking disabled Next at the end writes nothing.
+    control('next', widget).click();
+    await Promise.resolve();
+    expect(statusText(widget)).toBe('Step 2 of 2');
+    expect(announcements).toBe(1);
+
+    control('next', widget).click();
+    await Promise.resolve();
+    expect(announcements).toBe(1);
+
+    // Stepping back writes once.
+    control('previous', widget).click();
+    await Promise.resolve();
+    expect(statusText(widget)).toBe('Step 1 of 2');
+    expect(announcements).toBe(2);
+
+    observer.disconnect();
 });
 
 // --- Resize and theme ------------------------------------------------------
@@ -845,7 +1089,13 @@ test('a widget that fails on the deferred path shows its authored source', async
     mount('alreadyVerticalFlowchart');
     const widget = widgets()[0];
     // Force enhanceDiagram to throw after the source is already hidden.
-    widget.querySelector('[data-diagram-controls]').remove();
+    const originalQuerySelectorAll = widget.querySelectorAll.bind(widget);
+    jest.spyOn(widget, 'querySelectorAll').mockImplementation((selector) => {
+        if (selector === '[data-diagram-step]') {
+            throw new Error('forced deferred failure');
+        }
+        return originalQuerySelectorAll(selector);
+    });
 
     const previousObserver = global.IntersectionObserver;
     global.IntersectionObserver = class {
@@ -944,4 +1194,159 @@ test('scrolling past a pending widget renders it', async () => {
     }
 
     expect(widget.dataset.diagramInitialized).toBe('true');
+});
+
+describe('diagram fixture parity contract (B-028)', () => {
+    test('fixture control classes match InteractiveDiagram.razor production classes', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const { DIAGRAM_FIXTURES, buildWidgetMarkup } = require('../../../tests/fixtures/diagram-fixtures');
+        const razor = fs.readFileSync(
+            path.join(__dirname, '../../../Components/InteractiveDiagram.razor'),
+            'utf8'
+        );
+        const extractActionClass = (html, action) => {
+            const re = new RegExp(`<button[^>]*data-diagram-action="${action}"[^>]*class="([^"]+)"`, 's');
+            const m = html.match(re);
+            return m ? m[1].replace(/\s+/g, ' ').trim() : null;
+        };
+        const fixtureKey = Object.keys(DIAGRAM_FIXTURES)[0];
+        const fixtureHtml = buildWidgetMarkup(DIAGRAM_FIXTURES[fixtureKey], 0);
+
+        const prodPrev = extractActionClass(razor, 'previous');
+        const prodNext = extractActionClass(razor, 'next');
+        expect(prodPrev).toBeTruthy();
+        expect(prodNext).toBeTruthy();
+        expect(extractActionClass(fixtureHtml, 'previous')).toBe(prodPrev);
+        expect(extractActionClass(fixtureHtml, 'next')).toBe(prodNext);
+        expect(prodPrev).toContain('min-h-[44px]');
+    });
+});
+
+describe('refresh concurrency serialization (Wave 3)', () => {
+    test('serializes concurrent refresh() calls so an older in-flight render cannot overwrite a newer width', async () => {
+        availableWidth = 1600;
+        mount('wideTokenStream');
+
+        let releaseNarrow;
+        let holdNextNarrow = false;
+        let inFlightRenders = 0;
+        let maxInFlightRenders = 0;
+
+        const baseMermaid = createMermaid();
+        const mermaid = {
+            ...baseMermaid,
+            render: jest.fn(async (id, definition) => {
+                inFlightRenders += 1;
+                maxInFlightRenders = Math.max(maxInFlightRenders, inFlightRenders);
+                try {
+                    if (holdNextNarrow && /^\s*flowchart\s+TB\b/.test(definition)) {
+                        holdNextNarrow = false;
+                        await new Promise(resolve => { releaseNarrow = resolve; });
+                    }
+                    return await baseMermaid.render(id, definition);
+                } finally {
+                    inFlightRenders -= 1;
+                }
+            })
+        };
+
+        await window.initInteractiveDiagrams(mermaid);
+        const widget = widgets()[0];
+        expect(widget.dataset.diagramLayout).toBe('fit');
+
+        // Start a first refresh at narrow width that suspends mid-render on the narrow variant.
+        holdNextNarrow = true;
+        availableWidth = 360;
+        resizeObservers.forEach(observer => observer.trigger());
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await Promise.resolve();
+        expect(typeof releaseNarrow).toBe('function');
+
+        // While the first refresh is still in-flight, resize to a newer wide width.
+        availableWidth = 1700;
+        resizeObservers.forEach(observer => observer.trigger());
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        await Promise.resolve();
+
+        // Release the older in-flight narrow render and let queued refresh settle.
+        releaseNarrow();
+        await new Promise(resolve => setTimeout(resolve, 20));
+
+        expect(maxInFlightRenders).toBe(1);
+        expect(widget.dataset.diagramLayout).toBe('fit');
+        expect(px(stepsOf(widget)[0].stage.style.width)).toBe(1700);
+    });
+});
+
+describe('interactive-diagrams.js resilience regressions', () => {
+    test('resets mermaidPromise after a script load failure so a retry can succeed', async () => {
+        delete window.mermaid;
+        mount('alreadyVerticalFlowchart');
+        const firstWidget = widgets()[0];
+        const previousObserver = global.IntersectionObserver;
+        global.IntersectionObserver = undefined;
+
+        const firstRun = window.initInteractiveDiagrams();
+        await Promise.resolve();
+        const firstScript = document.head.querySelector('script[src*="mermaid"]');
+        expect(firstScript).not.toBeNull();
+        firstScript.onerror();
+        await firstRun;
+
+        expect(firstWidget.dataset.diagramInitialized).toBe('error');
+
+        // Retry with a fresh widget after the transient failure.
+        mount('alreadyVerticalFlowchart');
+        const secondWidget = widgets()[0];
+        const secondRun = window.initInteractiveDiagrams();
+        await Promise.resolve();
+        const scripts = document.head.querySelectorAll('script[src*="mermaid"]');
+        expect(scripts.length).toBe(2);
+        window.mermaid = createMermaid();
+        scripts[1].onload();
+        await secondRun;
+
+        global.IntersectionObserver = previousObserver;
+        expect(secondWidget.dataset.diagramInitialized).toBe('true');
+    });
+
+    test('prunes disconnected pending widgets during sweep and disconnects the observer', async () => {
+        mount('alreadyVerticalFlowchart');
+        const widget = widgets()[0];
+        placeWidgets(4000);
+        let disconnected = false;
+        let unobserved = false;
+        const previousObserver = global.IntersectionObserver;
+        global.IntersectionObserver = class {
+            constructor() {}
+            observe() {}
+            unobserve() { unobserved = true; }
+            disconnect() { disconnected = true; }
+        };
+        window.mermaid = createMermaid();
+
+        try {
+            await window.initInteractiveDiagrams();
+            widget.remove();
+            window.dispatchEvent(new Event('scroll'));
+            await new Promise(resolve => setTimeout(resolve, 50));
+        } finally {
+            global.IntersectionObserver = previousObserver;
+        }
+
+        expect(unobserved).toBe(true);
+        expect(disconnected).toBe(true);
+    });
+
+    test('handles partial widget DOM without controls, hint, status, or error elements', async () => {
+        mount('alreadyVerticalFlowchart');
+        const widget = widgets()[0];
+        widget.querySelector('[data-diagram-controls]')?.remove();
+        widget.querySelector('[data-diagram-scroll-hint]')?.remove();
+        widget.querySelector('[data-diagram-error]')?.remove();
+
+        await expect(window.initInteractiveDiagrams(createMermaid())).resolves.toBeUndefined();
+        expect(widget.dataset.diagramInitialized).toBe('true');
+    });
 });

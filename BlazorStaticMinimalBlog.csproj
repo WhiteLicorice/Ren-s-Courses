@@ -34,17 +34,16 @@
   <Target Name="EnsureNodeDependencies"
           BeforeTargets="TailwindBuild"
           Inputs="package.json;package-lock.json"
-          Outputs="node_modules/.renscourses-npm-install.stamp">
+          Outputs="node_modules/.package-lock.json">
     <Message Text="Restoring Node.js dependencies..." Importance="high" />
     <Exec Command="npm ci" />
-    <Touch Files="node_modules/.renscourses-npm-install.stamp" AlwaysCreate="true" />
   </Target>
 
   <!--Bundle tailwind css on build-->
   <Target Name="TailwindBuild" BeforeTargets="Build">
       <Message Text="Building Tailwind CSS v4..." Importance="high" />
       <MakeDir Directories="./wwwroot/css" />
-      <Exec Command="npx @tailwindcss/cli -i ./Styles/app.css -o ./wwwroot/css/app.css --minify" />
+      <Exec Command="npx --no-install @tailwindcss/cli -i ./Styles/app.css -o ./wwwroot/css/app.css --minify" />
   </Target>
 
   <!-- Copy pinned browser dependencies into the static bundle. -->

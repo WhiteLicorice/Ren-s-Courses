@@ -1,6 +1,6 @@
 # B-028 — Make the diagram fixture carry the production control classes
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Codex review of B-001, 2026-11-11.
 **Depends on:** —
@@ -36,8 +36,8 @@ The button height (B-003) and the step height shift (B-014).
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

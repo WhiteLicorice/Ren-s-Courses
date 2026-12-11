@@ -33,7 +33,7 @@ const diagramStates = [];
 // Flipping data-theme then repaints with no Mermaid call.
 //
 // Reserved sentinel range #100000-#10FFFF (documented in README "Custom
-// themes"). Author hexes must stay outside it; DiagramContentHygieneTests
+// themes"). Author hexes must stay outside it. DiagramContentHygieneTests
 // fails the build if any material uses it.
 const SENTINEL_BASE = 0x100000;
 const SENTINEL_MAX = 0x10FFFF;
@@ -134,7 +134,7 @@ function harvestPalettes(mermaid) {
         try {
             mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: entry.mermaid });
         } catch {
-            // Harvest must never break rendering; a failed theme still yields its keys below.
+            // Harvest must never break rendering. A failed theme still yields its keys below.
         }
         let variables = null;
         try {
@@ -305,7 +305,7 @@ function rewriteDiagramSvg(svgString, harvest, authorAllowed) {
     // opposites only because they assume opposite backgrounds. `lineColor` is
     // Mermaid's own canvas ink and is legible in both themes by construction.
     // Measured 2026-09-06 against the pinned bundle, contrast versus `background`:
-    // lineColor 12.63 light / 8.44 dark; white left alone 1.00 light (invisible);
+    // lineColor 12.63 light / 8.44 dark, white left alone 1.00 light (invisible),
     // white mapped to `background` 1.00 in both, which is why ink must never map
     // to the canvas. The architecture-beta fixture is the gate for this.
     const ink = harvest.keys.includes('lineColor') ? 'var(--dg-lineColor)' : null;
@@ -414,6 +414,9 @@ async function getMermaid(providedMermaid) {
                 : reject(new Error('The local Mermaid bundle did not expose a renderer'));
             script.onerror = () => reject(new Error('The local Mermaid bundle could not be loaded'));
             document.head.appendChild(script);
+        }).catch(error => {
+            mermaidPromise = null;
+            throw error;
         });
     }
 
@@ -653,7 +656,8 @@ function reserveStepHeight(state) {
     let tallest = 0;
     withStepsMeasurable(state, () => {
         state.steps.forEach(step => {
-            tallest = Math.max(tallest, step.element.offsetHeight || 0);
+            const rectHeight = Math.ceil(step.element.getBoundingClientRect?.().height || 0);
+            tallest = Math.max(tallest, step.element.offsetHeight || 0, rectHeight);
         });
     });
 
@@ -667,7 +671,7 @@ function updateOverflowCues(step) {
     const overflow = step.overflow ?? 0;
     const scrollable = overflow > 1;
 
-    step.hint.hidden = !scrollable;
+    if (step.hint) step.hint.hidden = !scrollable;
     if (scrollable) step.viewport.setAttribute('tabindex', '0');
     else step.viewport.removeAttribute('tabindex');
 
@@ -809,17 +813,21 @@ async function commitVariant(state, name) {
         const result = variant.results[index];
         if (!result?.node) {
             step.stage.replaceChildren();
-            step.source.hidden = false;
-            step.error.textContent = RENDER_ERROR;
-            step.error.hidden = false;
+            if (step.source) step.source.hidden = false;
+            if (step.error) {
+                step.error.textContent = RENDER_ERROR;
+                step.error.hidden = false;
+            }
             return;
         }
 
         step.stage.replaceChildren(result.node);
         if (result.bind) result.bind(step.stage);
-        step.source.hidden = true;
-        step.error.hidden = true;
-        step.error.textContent = '';
+        if (step.source) step.source.hidden = true;
+        if (step.error) {
+            step.error.hidden = true;
+            step.error.textContent = '';
+        }
     });
 
     variant.nodesAvailable = false;
@@ -828,43 +836,75 @@ async function commitVariant(state, name) {
 }
 
 async function refresh(state, { rerender = false } = {}) {
-    const availableWidth = readAvailableWidth(state);
-    if (availableWidth <= 0) return;
-
-    if (rerender) {
-        Object.values(state.variants).forEach(variant => {
-            variant.stale = true;
-        });
+    if (state.refreshInFlight) {
+        state.pendingRefresh = {
+            rerender: Boolean(state.pendingRefresh?.rerender || rerender)
+        };
+        return state.refreshInFlight;
     }
 
-    const canonical = await measureVariant(state, 'canonical');
-    if (state.committed && !canonical.measurements.some(Boolean)) return;
+    const run = async (opts) => {
+        const token = (state.refreshToken || 0) + 1;
+        state.refreshToken = token;
 
-    let selected = 'canonical';
-    let plan = planLayout(canonical.measurements, availableWidth);
-    let mode = plan.fits ? 'fit' : 'pan';
+        const availableWidth = readAvailableWidth(state);
+        if (availableWidth <= 0) return;
 
-    if (!plan.fits && state.sources.narrow) {
-        const narrow = await measureVariant(state, 'narrow');
-        const narrowPlan = planLayout(narrow.measurements, availableWidth);
-        if (narrow.measurements.some(Boolean) && narrowPlan.fits) {
-            selected = 'narrow';
-            plan = narrowPlan;
-            mode = 'narrow';
+        if (opts.rerender) {
+            Object.values(state.variants).forEach(variant => {
+                variant.stale = true;
+            });
         }
-    }
 
-    if (rerender || !state.committed || state.selected !== selected) {
-        if (!await commitVariant(state, selected)) return;
-        state.selected = selected;
-    }
+        const canonical = await measureVariant(state, 'canonical');
+        if (state.refreshToken !== token) return;
+        if (state.committed && !canonical.measurements.some(Boolean)) return;
 
-    state.mode = mode;
-    state.availableWidth = availableWidth;
-    state.widget.dataset.diagramLayout = mode;
-    applyLayout(state, plan, availableWidth);
-    reserveStepHeight(state);
-    state.steps.forEach(updateOverflowCues);
+        let selected = 'canonical';
+        let plan = planLayout(canonical.measurements, availableWidth);
+        let mode = plan.fits ? 'fit' : 'pan';
+
+        if (!plan.fits && state.sources.narrow) {
+            const narrow = await measureVariant(state, 'narrow');
+            if (state.refreshToken !== token) return;
+            const narrowPlan = planLayout(narrow.measurements, availableWidth);
+            if (narrow.measurements.some(Boolean) && narrowPlan.fits) {
+                selected = 'narrow';
+                plan = narrowPlan;
+                mode = 'narrow';
+            }
+        }
+
+        if (opts.rerender || !state.committed || state.selected !== selected) {
+            if (!await commitVariant(state, selected)) return;
+            if (state.refreshToken !== token) return;
+            state.selected = selected;
+        }
+
+        state.mode = mode;
+        state.availableWidth = availableWidth;
+        state.widget.dataset.diagramLayout = mode;
+        applyLayout(state, plan, availableWidth);
+        // Overflow cues toggle [data-diagram-scroll-hint], so they must settle
+        // before step heights are measured and reserved.
+        state.steps.forEach(updateOverflowCues);
+        reserveStepHeight(state);
+    };
+
+    state.refreshInFlight = (async () => {
+        let next = { rerender };
+        try {
+            while (next) {
+                await run(next);
+                next = state.pendingRefresh || null;
+                state.pendingRefresh = null;
+            }
+        } finally {
+            state.refreshInFlight = null;
+        }
+    })();
+
+    return state.refreshInFlight;
 }
 
 function observeResize(state) {
@@ -918,10 +958,10 @@ function showStep(state, index) {
 
     // Only a real step change may reach the live region.
     const status = `Step ${index + 1} of ${state.steps.length}`;
-    if (state.status.textContent !== status) state.status.textContent = status;
+    if (state.status && state.status.textContent !== status) state.status.textContent = status;
 
-    state.previousButton.disabled = index === 0;
-    state.nextButton.disabled = index === state.steps.length - 1;
+    if (state.previousButton) state.previousButton.disabled = index === 0;
+    if (state.nextButton) state.nextButton.disabled = index === state.steps.length - 1;
 }
 
 function stepTo(state, index) {
@@ -944,7 +984,7 @@ async function enhanceDiagram(widget, mermaid) {
     const steps = collectSteps(widget);
     if (steps.length === 0 || steps.some(step => !step.viewport || !step.stage)) return;
 
-    const canonical = steps.map(step => step.source.textContent.trim());
+    const canonical = steps.map(step => (step.source?.textContent || '').trim());
     const state = {
         widget,
         mermaid,
@@ -964,12 +1004,16 @@ async function enhanceDiagram(widget, mermaid) {
         nextButton: widget.querySelector('[data-diagram-action="next"]')
     };
 
-    state.previousButton.addEventListener('click', () => {
-        if (state.current > 0) stepTo(state, state.current - 1);
-    });
-    state.nextButton.addEventListener('click', () => {
-        if (state.current < state.steps.length - 1) stepTo(state, state.current + 1);
-    });
+    if (state.previousButton) {
+        state.previousButton.addEventListener('click', () => {
+            if (state.current > 0) stepTo(state, state.current - 1);
+        });
+    }
+    if (state.nextButton) {
+        state.nextButton.addEventListener('click', () => {
+            if (state.current < state.steps.length - 1) stepTo(state, state.current + 1);
+        });
+    }
     steps.forEach(step => {
         step.viewport.addEventListener('scroll', () => {
             updateOverflowCues(step);
@@ -978,9 +1022,17 @@ async function enhanceDiagram(widget, mermaid) {
 
     await refresh(state, { rerender: true });
 
-    widget.querySelector('[data-diagram-controls]').hidden = false;
+    const controls = widget.querySelector('[data-diagram-controls]');
+    if (controls) controls.hidden = false;
     widget.dataset.diagramInitialized = 'true';
     observeResize(state);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+        document.fonts.ready.then(() => {
+            if (state.widget.isConnected && state.committed) reserveStepHeight(state);
+        }).catch(() => {
+            // Never let font readiness break rendering.
+        });
+    }
     diagramStates.push(state);
     showStep(state, 0);
 }
@@ -1130,8 +1182,14 @@ window.initInteractiveDiagrams = async (providedMermaid) => {
     // reader did not scroll back. This sweep catches exactly that case.
     const sweep = () => {
         for (const widget of [...pending]) {
+            if (!widget.isConnected) {
+                pending.delete(widget);
+                observer?.unobserve(widget);
+                continue;
+            }
             if (widget.getBoundingClientRect().bottom < 0) start(widget);
         }
+        if (pending.size === 0) stop();
     };
 
     function onScroll() {

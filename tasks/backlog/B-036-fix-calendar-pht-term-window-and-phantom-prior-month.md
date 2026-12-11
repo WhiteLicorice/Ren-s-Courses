@@ -1,6 +1,6 @@
 # B-036 — Fix calendar PHT term window and phantom prior month
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Ponytail audit of 2026-12-11 at commit 04e2d00 (Finding #1)
 **Depends on:** —
@@ -36,8 +36,8 @@ Calendar UI redesign or holiday dataset changes.
 
 ## Started
 
-—
+Not recorded.
 
 ## Outcome
 
-—
+Merged `task/B-036` onto `staging` (`bc80f73`): converted term bounds to PHT (`BuildTimeProvider.LocalTermStart`/`LocalTermEnd`) in `Calendar.razor` and changed `HolidaysProvider` end bound to exclusive `<`, with synthetic xUnit/bUnit tests.

@@ -52,7 +52,7 @@ public class BuildTimeProviderTests
     }
 
     // ================================================================
-    // ParseActiveCourses (direct unit tests — no static-ctor re-run)
+    // ParseActiveCourses (direct unit tests, no static-ctor re-run)
     // ================================================================
 
     // ----------------------------------------------------------------
@@ -75,12 +75,12 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_CommaSeparated_TrimsAndSplits()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("  cmsc-124 , cmsc-131 ,cmsc-141  ");
+        var result = BuildTimeProvider.ParseActiveCourses("  fixture-course-a , fixture-course-b ,fixture-course-c  ");
 
         Assert.Equal(3, result.Count);
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("cmsc-131", result);
-        Assert.Contains("cmsc-141", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("fixture-course-b", result);
+        Assert.Contains("fixture-course-c", result);
     }
 
     // ----------------------------------------------------------------
@@ -89,11 +89,11 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_EmptyEntries_Dropped()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("cmsc-124,,cmsc-131,");
+        var result = BuildTimeProvider.ParseActiveCourses("fixture-course-a,,fixture-course-b,");
 
         Assert.Equal(2, result.Count);
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("cmsc-131", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("fixture-course-b", result);
     }
 
     // ----------------------------------------------------------------
@@ -102,9 +102,75 @@ public class BuildTimeProviderTests
     [Fact]
     public void ParseActiveCourses_Matching_IsCaseInsensitive()
     {
-        var result = BuildTimeProvider.ParseActiveCourses("CMSC-124");
+        var result = BuildTimeProvider.ParseActiveCourses("FIXTURE-COURSE-A");
 
-        Assert.Contains("cmsc-124", result);
-        Assert.Contains("CMSC-124", result);
+        Assert.Contains("fixture-course-a", result);
+        Assert.Contains("FIXTURE-COURSE-A", result);
+    }
+
+    // ----------------------------------------------------------------
+    // 10. Offset-less STATIC_GEN_TIME is parsed as UTC
+    // ----------------------------------------------------------------
+    [Fact]
+    public void TryParseStaticGenTime_WithoutOffset_ProducesUtcKind()
+    {
+        var ok = BuildTimeProvider.TryParseStaticGenTime("2026-03-15T10:00:00", out var parsed);
+
+        Assert.True(ok);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0, DateTimeKind.Utc), parsed);
+    }
+
+    [Fact]
+    public void TryParseStaticGenTime_WithExplicitOffset_ConvertsToUtcKind()
+    {
+        var ok = BuildTimeProvider.TryParseStaticGenTime("2026-03-15T18:00:00+08:00", out var parsed);
+
+        Assert.True(ok);
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 3, 15, 10, 0, 0, DateTimeKind.Utc), parsed);
+    }
+
+    [Theory]
+    [InlineData(null, "TERM_START")]
+    [InlineData("", "TERM_START")]
+    [InlineData("   ", "TERM_END")]
+    public void ParseTermDate_MissingOrBlank_ThrowsWithVariableName(string? raw, string variableName)
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => BuildTimeProvider.ParseTermDate(raw, variableName));
+
+        Assert.Contains(variableName, ex.Message);
+    }
+
+    [Fact]
+    public void ParseTermDate_MalformedValue_ThrowsWithVariableName()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => BuildTimeProvider.ParseTermDate("not-a-date", "TERM_START"));
+
+        Assert.Contains("TERM_START", ex.Message);
+    }
+
+    [Fact]
+    public void ParseTermDate_PlainLocalDate_ConvertsFromPhilippineTimeToUtc()
+    {
+        var parsed = BuildTimeProvider.ParseTermDate("2026-01-15", "TERM_START");
+
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(2026, 1, 14, 16, 0, 0, DateTimeKind.Utc), parsed);
+    }
+
+    [Theory]
+    [InlineData("2026-01-15T00:00:00Z", 2026, 1, 15, 0, 0)]
+    [InlineData("2026-01-15T08:00:00+08:00", 2026, 1, 15, 0, 0)]
+    [InlineData("2026-03-08T02:30:00-05:00", 2026, 3, 8, 7, 30)]
+    public void ParseTermDate_UtcOrExplicitOffset_ProducesExactUtcInstant(
+        string raw, int year, int month, int day, int hour, int minute)
+    {
+        var parsed = BuildTimeProvider.ParseTermDate(raw, "TERM_START");
+
+        Assert.Equal(DateTimeKind.Utc, parsed.Kind);
+        Assert.Equal(new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Utc), parsed);
     }
 }

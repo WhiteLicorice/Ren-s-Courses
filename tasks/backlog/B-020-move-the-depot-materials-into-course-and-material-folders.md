@@ -84,7 +84,7 @@ Live proof:
 - The article references the nested image, which returns 200 and 1,526,313 bytes on both sites.
 - The live PDF is `pdfs/cmsc-124-lab0.05946f842f2b.pdf` and returns 200, 1,209,483 bytes.
 - Each feed holds 33 items and includes the article.
-- The CI fingerprint `05946f842f2b` differs from the local one. The fingerprint hashes file bytes, and the checkout line endings differ between Windows and the Ubuntu runner. One confirmed byte difference exists in `.mmdc.json`. The exact suffix is inferred from line endings; it is not claimed as reproduced.
+- The CI fingerprint `05946f842f2b` differs from the local one. The fingerprint hashes file bytes, and the checkout line endings differ between Windows and the Ubuntu runner. One confirmed byte difference exists in `.mmdc.json`. The exact suffix is inferred from line endings and is not claimed as reproduced.
 
 Review:
 
@@ -102,6 +102,6 @@ Rollback: `git -C Content revert 4d9b167`, then push the depot and re-run the wo
 
 Limits:
 
-- The CI fingerprint differs from the local one by a confirmed environment input; the exact cause is inferred.
+- The CI fingerprint differs from the local one by a confirmed environment input, and the exact cause is inferred.
 - The deploy key's scope is not inspected. A successful checkout only proves the key worked for these runs.
 - A real phone, the installed PWA, and the rendered PDF appearance in a deployed browser remain for the owner to check.

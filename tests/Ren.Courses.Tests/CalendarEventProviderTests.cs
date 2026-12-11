@@ -26,7 +26,7 @@ public class CalendarEventProviderTests
         Assert.Equal("Holiday", evt.Tooltip);
         Assert.Equal(HolidayDate, evt.Date);
         Assert.Equal(EventType.Holiday, evt.Type);
-        Assert.Equal("bg-accent/10 text-accent border-accent", evt.CssClass);
+        Assert.Equal("bg-accent-dim text-accent border-accent", evt.CssClass);
         Assert.Null(evt.Url);
     }
 
@@ -284,7 +284,7 @@ public class CalendarEventProviderTests
             {
                 Title = "Tagged Post",
                 Published = TestDate1,
-                Tags = ["Homework", "cmsc-131"],
+                Tags = ["Homework", "fixture-course-b"],
                 Deadline = null
             },
             Url = "tagged-post",
@@ -294,8 +294,44 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
 
         var release = Assert.Single(results);
-        Assert.Contains("tag-Homework", release.CssClass);
-        Assert.Contains("tag-cmsc-131", release.CssClass);
+        Assert.Contains("tag-homework", release.CssClass);
+        Assert.Contains("tag-fixture-course-b", release.CssClass);
+        Assert.DoesNotContain("tag-Homework", release.CssClass);
+    }
+
+    // ----------------------------------------------------------------
+    // 8b. Mixed-case and spaced tags are normalized to lowercase across all event types
+    // ----------------------------------------------------------------
+    [Fact]
+    public void BuildEvents_PostWithMixedCaseAndSpacedTags_NormalizesTagClassesToLowercase()
+    {
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Synthetic Lab Activity",
+                Published = TestDate1,
+                Deadline = TestDate2,
+                ProgressReportDates = [new DateTime(2026, 3, 5)],
+                DefenseDates = [new DateTime(2026, 3, 20)],
+                Tags = ["SYNTH-101", "Fixture Course B", "MixedCaseTag"]
+            },
+            Url = "synthetic-lab",
+            HtmlContent = "<p>synthetic</p>"
+        };
+
+        var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
+
+        Assert.Equal(4, results.Count);
+        Assert.All(results, evt =>
+        {
+            Assert.Contains("tag-synth-101", evt.CssClass);
+            Assert.Contains("tag-fixture-course-b", evt.CssClass);
+            Assert.Contains("tag-mixedcasetag", evt.CssClass);
+            Assert.DoesNotContain("tag-SYNTH-101", evt.CssClass);
+            Assert.DoesNotContain("tag-Fixture-Course-B", evt.CssClass);
+            Assert.DoesNotContain("tag-MixedCaseTag", evt.CssClass);
+        });
     }
 
     // ----------------------------------------------------------------
@@ -375,11 +411,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 141 Midterms",
+                    Title = "Fixture Course C Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-c"]
                 },
-                Url = "cmsc-141-midterms",
+                Url = "fixture-course-c-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -401,11 +437,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 131 Midterms",
+                    Title = "Fixture Course A Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-a"]
                 },
-                Url = "cmsc-131-midterms",
+                Url = "fixture-course-a-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -413,11 +449,11 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.GetVisibleCustomEvents(customEvents, showcaseMode: false);
 
         var evt = Assert.Single(results);
-        Assert.Equal("CMSC 131 Midterms", evt.FrontMatter.Title);
+        Assert.Equal("Fixture Course A Midterms", evt.FrontMatter.Title);
     }
 
     // ----------------------------------------------------------------
-    // 13. Untagged custom event is not course-scoped — always kept
+    // 13. Untagged custom event is not course-scoped (always kept)
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisibleCustomEvents_Untagged_Kept()
@@ -455,11 +491,11 @@ public class CalendarEventProviderTests
             {
                 FrontMatter = new CalendarEventFrontmatter
                 {
-                    Title = "CMSC 141 Midterms",
+                    Title = "Fixture Course C Midterms",
                     Dates = [TestDate1],
                     Tags = ["fixture-course-c"]
                 },
-                Url = "cmsc-141-midterms",
+                Url = "fixture-course-c-midterms",
                 HtmlContent = "<p>midterms</p>"
             }
         };
@@ -467,7 +503,7 @@ public class CalendarEventProviderTests
         var results = CalendarEventProvider.GetVisibleCustomEvents(customEvents, showcaseMode: true);
 
         var evt = Assert.Single(results);
-        Assert.Equal("CMSC 141 Midterms", evt.FrontMatter.Title);
+        Assert.Equal("Fixture Course C Midterms", evt.FrontMatter.Title);
     }
 
     // ----------------------------------------------------------------
@@ -486,6 +522,40 @@ public class CalendarEventProviderTests
             var cssClass = (string)method.Invoke(null, [eventType])!;
             Assert.False(string.IsNullOrEmpty(cssClass),
                 $"GetDefaultCssForEventType returned empty for EventType.{eventType}");
+            Assert.DoesNotContain("dark:", cssClass);
+            Assert.DoesNotContain("bg-accent/10", cssClass);
         }
+    }
+
+    [Fact]
+    public void BuildEvents_CourseEvents_UseSemanticThemeTokensWithoutDarkOverrides()
+    {
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture Milestone",
+                Published = TestDate1,
+                Deadline = TestDate2,
+                ProgressReportDates = [new DateTime(2026, 3, 5)],
+                DefenseDates = [new DateTime(2026, 3, 20)],
+                Tags = ["fixture-course-a"]
+            },
+            Url = "fixture-milestone",
+            HtmlContent = "<p>test</p>"
+        };
+
+        var results = CalendarEventProvider.BuildEvents([], [], [post], CoursePageUrl);
+
+        var release = Assert.Single(results, e => e.Type == EventType.Release);
+        var deadline = Assert.Single(results, e => e.Type == EventType.Deadline);
+        var progress = Assert.Single(results, e => e.Type == EventType.Progress);
+        var defense = Assert.Single(results, e => e.Type == EventType.Defense);
+
+        Assert.StartsWith("bg-info-bg text-info border-info ", release.CssClass);
+        Assert.StartsWith("bg-fail-bg text-fail border-fail font-bold ", deadline.CssClass);
+        Assert.StartsWith("bg-warn-bg text-warn border-warn ", progress.CssClass);
+        Assert.StartsWith("bg-pass-bg text-pass border-pass ", defense.CssClass);
+        Assert.All(results, e => Assert.DoesNotContain("dark:", e.CssClass));
     }
 }

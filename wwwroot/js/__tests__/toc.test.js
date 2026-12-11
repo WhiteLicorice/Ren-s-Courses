@@ -122,13 +122,14 @@ afterEach(() => {
 
 // ─── link structure ───────────────────────────────────────────────────────────
 
-describe('generateTOC — link structure', () => {
+describe('generateTOC: link structure', () => {
     beforeEach(() => { arrange(); });
 
     test('TOC links have no href attribute (prevents Blazor nav interception)', () => {
         const links = document.querySelectorAll('#toc-content a');
+        expect(links.length).toBeGreaterThan(0);
         links.forEach(link => {
-            // getAttribute returns null when attribute absent; empty string when set to ''.
+            // getAttribute returns null when the attribute is absent and an empty string when set to ''.
             const href = link.getAttribute('href');
             expect(href === null || href === '').toBe(true);
         });
@@ -149,7 +150,7 @@ describe('generateTOC — link structure', () => {
 
 // ─── hash written to history ──────────────────────────────────────────────────
 
-describe('generateTOC — hash written to history', () => {
+describe('generateTOC: hash written to history', () => {
     let replaceStateSpy;
     let pushStateSpy;
 
@@ -184,7 +185,7 @@ describe('generateTOC — hash written to history', () => {
 
 // ─── keyboard activation ──────────────────────────────────────────────────────
 
-describe('generateTOC — keyboard activation', () => {
+describe('generateTOC: keyboard activation', () => {
     let replaceStateSpy;
 
     beforeEach(() => { ({ replaceStateSpy } = arrange()); });
@@ -217,7 +218,7 @@ describe('generateTOC — keyboard activation', () => {
 
 // ─── active-section highlight ─────────────────────────────────────────────────
 
-describe('generateTOC — active-section highlight', () => {
+describe('generateTOC: active-section highlight', () => {
     beforeEach(() => { arrange(); });
 
     test('clicking a TOC link highlights that link immediately', () => {
@@ -254,7 +255,7 @@ describe('generateTOC — active-section highlight', () => {
 
 // ─── scroll spy ───────────────────────────────────────────────────────────────
 
-describe('generateTOC — scroll spy', () => {
+describe('generateTOC: scroll spy', () => {
     let originalScrollMetrics;
 
     beforeEach(() => {
@@ -406,13 +407,14 @@ describe('generateTOC — scroll spy', () => {
     });
 });
 
-describe('generateTOC — interactive diagram headings', () => {
+describe('generateTOC: interactive diagram headings', () => {
     beforeEach(() => arrangeWithDOM(buildDOMWithDiagram));
 
     test('does not add diagram headings to either TOC', () => {
         ['#toc-content', '#mobile-toc-content'].forEach(selector => {
             const ids = Array.from(document.querySelectorAll(`${selector} a`))
                 .map(link => link.dataset.target);
+            expect(ids.length).toBeGreaterThan(0);
             expect(ids.some(id => id.startsWith('learning-diagram-'))).toBe(false);
         });
     });
@@ -431,7 +433,7 @@ describe('generateTOC — interactive diagram headings', () => {
     });
 });
 
-describe('generateTOC — sidebar follows the active entry', () => {
+describe('generateTOC: sidebar follows the active entry', () => {
     let scroller;
 
     beforeEach(() => {
@@ -510,7 +512,7 @@ describe('generateTOC — sidebar follows the active entry', () => {
 
 // ─── mobile accordion ─────────────────────────────────────────────────────────
 
-describe('generateTOC — mobile accordion', () => {
+describe('generateTOC: mobile accordion', () => {
     beforeEach(() => { arrange(); });
 
     test('clicking a mobile TOC link closes the <details> so it does not cover the target', () => {
@@ -527,7 +529,7 @@ describe('generateTOC — mobile accordion', () => {
 
 // ─── in-body markdown anchors ─────────────────────────────────────────────────
 
-describe('generateTOC — in-body markdown anchors', () => {
+describe('generateTOC: in-body markdown anchors', () => {
     beforeEach(() => { arrange(); });
 
     test('same-page fragment links are rewritten to a path-absolute href', () => {
@@ -554,7 +556,7 @@ describe('generateTOC — in-body markdown anchors', () => {
 
 // ─── hashchange listener ──────────────────────────────────────────────────────
 
-describe('generateTOC — hashchange listener', () => {
+describe('generateTOC: hashchange listener', () => {
     beforeEach(() => { arrange(); });
 
     test('hashchange event scrolls to the matching element', () => {
@@ -579,7 +581,7 @@ describe('generateTOC — hashchange listener', () => {
 
 // ─── scroll on load ───────────────────────────────────────────────────────────
 
-describe('generateTOC — scroll on load', () => {
+describe('generateTOC: scroll on load', () => {
     test('generateTOC scrolls to hash present in URL on load', () => {
         realPushState('/articles/demo#section-two');
         buildDOM();
@@ -628,5 +630,47 @@ describe('generateTOC — scroll on load', () => {
         window.generateTOC();
         expect(document.getElementById('section-one').scrollIntoView).not.toHaveBeenCalled();
         expect(document.getElementById('section-two').scrollIntoView).not.toHaveBeenCalled();
+    });
+});
+
+describe('malformed URL hash guard (B-043)', () => {
+    test('does not throw when window.location.hash contains malformed percent-encoding', () => {
+        document.body.innerHTML = `
+            <aside id="toc-container"></aside>
+            <nav id="toc-list"></nav>
+            <div class="prose"><h2 id="intro">Intro</h2><p>Body</p></div>`;
+        Object.getPrototypeOf(window.history).replaceState.call(window.history, {}, '', '/articles/synthetic#%E0%A4%A');
+        expect(() => window.generateTOC()).not.toThrow();
+    });
+});
+
+describe('generateTOC: deduplicated heading IDs', () => {
+    test('deduplicates generated mainTitle id when it matches an existing body heading id', () => {
+        arrangeWithDOM(() => {
+            document.body.innerHTML = `
+                <article>
+                    <h1>Overview</h1>
+                    <div class="prose">
+                        <h2 id="overview">Overview</h2>
+                        <h2>Overview</h2>
+                    </div>
+                    <div id="toc-content"></div>
+                    <details id="mobile-details" open>
+                        <div id="mobile-toc-content"></div>
+                    </details>
+                </article>
+            `;
+        });
+
+        const mainTitle = document.querySelector('article h1');
+        const bodyHeadings = Array.from(document.querySelectorAll('.prose h2'));
+        const ids = [mainTitle.id, ...bodyHeadings.map(h => h.id)];
+
+        expect(bodyHeadings[0].id).toBe('overview');
+        expect(new Set(ids).size).toBe(3);
+        expect(ids.every(Boolean)).toBe(true);
+
+        const tocTargets = Array.from(document.querySelectorAll('#toc-content a')).map(a => a.dataset.target);
+        expect(tocTargets).toEqual(ids);
     });
 });

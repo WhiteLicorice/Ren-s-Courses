@@ -1,8 +1,13 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using BlazorStatic.Services;
 using BlazorStaticMinimalBlog.ViewModels;
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BlazorStaticMinimalBlog.Tests;
 
-// No [Collection("BuildTimeProvider")] needed — CalendarViewModel.Build() takes explicit params.
+// No [Collection("BuildTimeProvider")] needed because CalendarViewModel.Build() takes explicit params.
 public class CalendarViewModelTests
 {
     private static readonly DateTime TermStart = new(2026, 3, 1);
@@ -416,5 +421,244 @@ public class CalendarViewModelTests
         Assert.Contains(entry.Events, e => e.Type == EventType.Release);
         Assert.Contains(entry.Events, e => e.Type == EventType.Progress);
         Assert.Contains(entry.Events, e => e.Type == EventType.Defense);
+    }
+}
+
+[Collection("BuildTimeProvider")]
+public class CalendarPhtTermWindowTests
+{
+    [Fact]
+    public void Build_PhtTermStartOnFirstOfMonth_DoesNotGeneratePhantomPriorMonth()
+    {
+        // TERM_START="2026-08-01" in PHT is 2026-07-31T16:00:00Z in UTC.
+        // Converting back to PHT before building the calendar must yield Aug 1..Dec 31
+        // with no phantom July 2026 or January 2027 months.
+        DateTime utcTermStart = BuildTimeProvider.ParseTermDate("2026-08-01");
+        DateTime utcTermEnd = BuildTimeProvider.ParseTermDate("2026-12-31").AddDays(1);
+
+        Assert.Equal(new DateTime(2026, 7, 31, 16, 0, 0, DateTimeKind.Utc), utcTermStart);
+        Assert.Equal(new DateTime(2026, 12, 31, 16, 0, 0, DateTimeKind.Utc), utcTermEnd);
+
+        DateTime localStart = TimeZoneInfo.ConvertTimeFromUtc(utcTermStart, BuildTimeProvider.LocalTimeZone);
+        DateTime localEndInclusive = TimeZoneInfo.ConvertTimeFromUtc(utcTermEnd, BuildTimeProvider.LocalTimeZone).AddDays(-1);
+
+        Assert.Equal(new DateTime(2026, 8, 1), localStart);
+        Assert.Equal(new DateTime(2026, 12, 31), localEndInclusive);
+
+        var vm = CalendarViewModel.Build([], localStart, localEndInclusive, new DateTime(2026, 8, 15));
+
+        var labels = vm.Months.Select(m => m.Label).ToList();
+        Assert.Equal(
+            new[] { "August 2026", "September 2026", "October 2026", "November 2026", "December 2026" },
+            labels);
+        Assert.DoesNotContain("July 2026", labels);
+        Assert.DoesNotContain("January 2027", labels);
+    }
+
+    [Fact]
+    public void Build_PhtTermStartOnJan1_DoesNotLeakPriorYearDecember()
+    {
+        // TERM_START="2026-01-01" in PHT is 2025-12-31T16:00:00Z in UTC.
+        DateTime utcTermStart = BuildTimeProvider.ParseTermDate("2026-01-01");
+        DateTime utcTermEnd = BuildTimeProvider.ParseTermDate("2026-05-31").AddDays(1);
+
+        DateTime localStart = TimeZoneInfo.ConvertTimeFromUtc(utcTermStart, BuildTimeProvider.LocalTimeZone);
+        DateTime localEndInclusive = TimeZoneInfo.ConvertTimeFromUtc(utcTermEnd, BuildTimeProvider.LocalTimeZone).AddDays(-1);
+
+        Assert.Equal(new DateTime(2026, 1, 1), localStart);
+        Assert.Equal(new DateTime(2026, 5, 31), localEndInclusive);
+
+        var vm = CalendarViewModel.Build([], localStart, localEndInclusive, new DateTime(2026, 2, 10));
+
+        var labels = vm.Months.Select(m => m.Label).ToList();
+        Assert.Equal(
+            new[] { "January 2026", "February 2026", "March 2026", "April 2026", "May 2026" },
+            labels);
+        Assert.DoesNotContain("December 2025", labels);
+        Assert.DoesNotContain("June 2026", labels);
+    }
+
+    [Fact]
+    public void BuildTimeProvider_LocalTermStartAndEnd_MatchFixturePhtBounds()
+    {
+        // TestEnvironmentFixture configures TERM_START="2026-01-15" and TERM_END="2026-05-31".
+        Assert.Equal(new DateTime(2026, 1, 15), BuildTimeProvider.LocalTermStart);
+        Assert.Equal(new DateTime(2026, 6, 1), BuildTimeProvider.LocalTermEnd);
+        Assert.Equal(new DateTime(2026, 5, 31), BuildTimeProvider.LocalTermEnd.AddDays(-1));
+    }
+
+    [Fact]
+    public void CalendarPage_Render_DisplaysPhtTermDatesAndExactMonthRange()
+    {
+        using var ctx = CreateCalendarContext();
+
+        var cut = ctx.Render<BlazorStaticMinimalBlog.Components.Pages.Calendar>();
+
+        var subtitle = cut.Find("#cal-subtitle");
+        Assert.Equal(
+            "Schedule for Jan 15, 2026 to May 31, 2026.",
+            subtitle.GetAttribute("data-default"));
+        Assert.Contains("Jan 15, 2026", subtitle.TextContent);
+        Assert.Contains("May 31, 2026", subtitle.TextContent);
+        Assert.DoesNotContain("Jan 14, 2026", subtitle.TextContent);
+        Assert.DoesNotContain("Jun 1, 2026", subtitle.TextContent);
+
+        var labels = cut.FindAll(".month-view")
+            .Select(el => el.GetAttribute("data-label") ?? string.Empty)
+            .ToList();
+        Assert.Equal(
+            new[] { "January 2026", "February 2026", "March 2026", "April 2026", "May 2026" },
+            labels);
+    }
+
+    [Fact]
+    public void CalendarPage_Render_EnforcesAccessibilityLandmarksHeadingsAndContrast()
+    {
+        var customEvents = new List<Post<CalendarEventFrontmatter>>
+        {
+            new()
+            {
+                Url = "synthetic-event",
+                HtmlContent = string.Empty,
+                FrontMatter = new CalendarEventFrontmatter
+                {
+                    Title = "Synthetic External Event",
+                    Dates = [new DateTime(2026, 3, 15)],
+                    Tooltip = "Synthetic tooltip",
+                    EventType = EventType.Custom,
+                    Url = "https://example.test/event",
+                    Tags = ["fixture-course-a"],
+                },
+            },
+        };
+
+        using var ctx = CreateCalendarContext(customEvents);
+
+        var cut = ctx.Render<BlazorStaticMinimalBlog.Components.Pages.Calendar>();
+
+        // Month navigation buttons have explicit aria-labels, type="button", and hidden decorative SVGs
+        var prevBtn = cut.Find("button[aria-label='Previous month']");
+        var nextBtn = cut.Find("button[aria-label='Next month']");
+        Assert.Equal("button", prevBtn.GetAttribute("type"));
+        Assert.Equal("button", nextBtn.GetAttribute("type"));
+        Assert.Equal("true", prevBtn.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+        Assert.Equal("true", nextBtn.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+
+        // Heading hierarchy: h1 -> h2 (#month-label), no skipped h3
+        Assert.Single(cut.FindAll("h1"));
+        var monthHeading = cut.Find("#month-label");
+        Assert.Equal("H2", monthHeading.TagName);
+        Assert.Empty(cut.FindAll("h3"));
+
+        // Decorative ./ prefix in h1 is hidden from assistive tech
+        var prefix = cut.Find("#cal-title span[aria-hidden='true']");
+        Assert.Equal("./", prefix.TextContent);
+
+        // Weekend headers and event badges avoid dimmed contrast utility classes
+        Assert.DoesNotContain("text-accent/70", cut.Markup);
+        Assert.DoesNotContain("opacity-90", cut.Markup);
+
+        // External event links include rel="noopener noreferrer"
+        var externalLinks = cut.FindAll("a[target='_blank']");
+        Assert.NotEmpty(externalLinks);
+        Assert.All(externalLinks, link =>
+            Assert.Equal("noopener noreferrer", link.GetAttribute("rel")));
+    }
+
+    private static BunitContext CreateCalendarContext(
+        List<Post<CalendarEventFrontmatter>>? customEvents = null)
+    {
+        var ctx = new BunitContext();
+        var courseService = CreateCourseServiceWithPosts([]);
+        var calendarEventService = CreateCalendarEventServiceWithPosts(customEvents ?? []);
+        var contentProvider = new CourseContentProvider(courseService);
+        var holidaysProvider = new HolidaysProvider(Array.Empty<Holiday>());
+        var eventProvider = new CalendarEventProvider(
+            holidaysProvider,
+            contentProvider,
+            calendarEventService,
+            courseService);
+
+        ctx.Services.AddSingleton(contentProvider);
+        ctx.Services.AddSingleton(eventProvider);
+        return ctx;
+    }
+
+    [Fact]
+    public void Build_UsesInvariantCultureForMonthAndDayLabels_AndBreaksEventTiesByOrdinalTitle()
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+        var previousUiCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            var french = new System.Globalization.CultureInfo("fr-FR");
+            System.Globalization.CultureInfo.CurrentCulture = french;
+            System.Globalization.CultureInfo.CurrentUICulture = french;
+
+            var events = new List<CalendarEvent>
+            {
+                new() { Title = "Zulu Exam", Date = new DateTime(2026, 3, 15), Type = EventType.Deadline },
+                new() { Title = "Alpha Exam", Date = new DateTime(2026, 3, 15), Type = EventType.Deadline },
+            };
+
+            var vm = CalendarViewModel.Build(
+                events,
+                new DateTime(2026, 3, 1),
+                new DateTime(2026, 3, 31),
+                new DateTime(2026, 3, 15));
+
+            var march = Assert.Single(vm.Months);
+            Assert.Equal("March 2026", march.Label);
+
+            var march15 = march.Weeks
+                .SelectMany(w => w.Days)
+                .First(d => d is not null && d.Date == new DateTime(2026, 3, 15))!;
+            Assert.Equal("Sunday, March 15", march15.DateLabel);
+            Assert.Equal(["Alpha Exam", "Zulu Exam"], march15.VisibleEvents.Select(e => e.Title).ToList());
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previousCulture;
+            System.Globalization.CultureInfo.CurrentUICulture = previousUiCulture;
+        }
+    }
+
+    private static BlazorStaticContentService<CourseFrontMatter> CreateCourseServiceWithPosts(
+        List<Post<CourseFrontMatter>> posts)
+    {
+        var service = (BlazorStaticContentService<CourseFrontMatter>)
+            RuntimeHelpers.GetUninitializedObject(
+                typeof(BlazorStaticContentService<CourseFrontMatter>));
+
+        var postsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+            .GetField("<Posts>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
+        postsField!.SetValue(service, posts);
+
+        var optionsType = typeof(BlazorStaticContentService<CourseFrontMatter>).Assembly
+            .GetTypes()
+            .First(type => type.Name == "BlazorStaticContentOptions`1")
+            .MakeGenericType(typeof(CourseFrontMatter));
+        var options = RuntimeHelpers.GetUninitializedObject(optionsType);
+        optionsType.GetProperty("PageUrl")!.SetValue(options, "articles");
+        var optionsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+            .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+            .First(field => field.FieldType == optionsType);
+        optionsField.SetValue(service, options);
+
+        return service;
+    }
+
+    private static BlazorStaticContentService<CalendarEventFrontmatter> CreateCalendarEventServiceWithPosts(
+        List<Post<CalendarEventFrontmatter>> posts)
+    {
+        var service = (BlazorStaticContentService<CalendarEventFrontmatter>)
+            RuntimeHelpers.GetUninitializedObject(
+                typeof(BlazorStaticContentService<CalendarEventFrontmatter>));
+
+        var postsField = typeof(BlazorStaticContentService<CalendarEventFrontmatter>)
+            .GetField("<Posts>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
+        postsField!.SetValue(service, posts);
+
+        return service;
     }
 }

@@ -23,7 +23,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 
-describe('addCodeFeatures — wrapping', () => {
+describe('addCodeFeatures: wrapping', () => {
     test('wraps <pre> in a .code-wrapper div', () => {
         buildDOM();
         loadScript();
@@ -64,7 +64,7 @@ describe('addCodeFeatures — wrapping', () => {
     });
 });
 
-describe('addCodeFeatures — language label', () => {
+describe('addCodeFeatures: language label', () => {
     test.each([
         ['language-python', 'python'],
         ['language-cs', 'c#'],
@@ -94,7 +94,7 @@ describe('addCodeFeatures — language label', () => {
     });
 });
 
-describe('addCodeFeatures — copy button', () => {
+describe('addCodeFeatures: copy button', () => {
     test('injects a .copy-button inside the wrapper', () => {
         buildDOM();
         loadScript();
@@ -137,5 +137,58 @@ describe('addCodeFeatures — copy button', () => {
         jest.runAllTimers();
         expect(btn.classList.contains('copied')).toBe(false);
         jest.useRealTimers();
+    });
+});
+
+describe('copy-code screen reader live region (B-043)', () => {
+    test('announces copy success to an aria-live polite status region', async () => {
+        buildDOM('language-js');
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: jest.fn().mockResolvedValue(undefined) },
+            configurable: true
+        });
+        loadScript();
+
+        window.addCodeFeatures();
+        const btn = document.querySelector('.copy-button');
+        expect(btn.type).toBe('button');
+        btn.click();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const region = document.getElementById('copy-code-live-region');
+        expect(region).not.toBeNull();
+        expect(region.getAttribute('aria-live')).toBe('polite');
+        expect(region.textContent).toBe('Code copied to clipboard');
+    });
+
+    test('guards missing navigator.clipboard.writeText and announces failure', () => {
+        buildDOM('language-js');
+        Object.defineProperty(navigator, 'clipboard', {
+            value: undefined,
+            configurable: true,
+        });
+        loadScript();
+
+        window.addCodeFeatures();
+        const btn = document.querySelector('.copy-button');
+        expect(() => btn.click()).not.toThrow();
+
+        const region = document.getElementById('copy-code-live-region');
+        expect(region).not.toBeNull();
+        expect(region.textContent).toBe('Failed to copy code');
+        expect(btn.classList.contains('copied')).toBe(false);
+    });
+});
+
+describe('code-features.js prototype key guard', () => {
+    test('uses raw language name for Object.prototype keys like language-constructor', () => {
+        buildDOM('language-constructor');
+        loadScript();
+        window.addCodeFeatures();
+
+        const wrapper = document.querySelector('.code-wrapper');
+        expect(wrapper).not.toBeNull();
+        expect(wrapper.getAttribute('data-language')).toBe('constructor');
     });
 });

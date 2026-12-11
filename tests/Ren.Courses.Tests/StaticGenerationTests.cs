@@ -43,7 +43,7 @@ public class StaticGenerationTests
                 }
             },
             Deadline = new DateTime(2026, 3, 20),
-            Tags = new List<string> { "cmsc-131", "homework" },
+            Tags = new List<string> { "fixture-course-b", "homework" },
             Authors = new List<ArticleAuthor>
             {
                 new() { Name = "Test Author" }
@@ -70,7 +70,7 @@ public class StaticGenerationTests
         Assert.Equal("flowchart LR\n    A[5] --> B[2]", diagram.Steps[0].Mermaid.TrimEnd());
         Assert.NotNull(fm.Deadline);
         Assert.Equal(new DateTime(2026, 3, 20), fm.Deadline.Value);
-        Assert.Contains("cmsc-131", fm.Tags);
+        Assert.Contains("fixture-course-b", fm.Tags);
         Assert.Contains("homework", fm.Tags);
         Assert.Single(fm.Authors);
         Assert.Equal("Test Author", fm.Authors[0].Name);
@@ -84,14 +84,14 @@ public class StaticGenerationTests
             Title = "Draft Post",
             Published = new DateTime(2026, 3, 1),
             IsDraft = true,
-            Tags = new List<string> { "cmsc-124" }
+            Tags = new List<string> { "fixture-course-a" }
         }, body: "Draft content.");
 
         var fm = post.FrontMatter;
 
         Assert.Equal("Draft Post", fm.Title);
         Assert.True(fm.IsDraft);
-        Assert.Contains("cmsc-124", fm.Tags);
+        Assert.Contains("fixture-course-a", fm.Tags);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class StaticGenerationTests
         {
             Title = "Minimal Post",
             Published = new DateTime(2026, 3, 1),
-            Tags = new List<string> { "cmsc-131" }
+            Tags = new List<string> { "fixture-course-b" }
         }, body: "Minimal content.");
 
         var fm = post.FrontMatter;
@@ -119,7 +119,7 @@ public class StaticGenerationTests
         Assert.Empty(fm.Submissions);
         Assert.Empty(fm.Diagrams);
         Assert.Empty(fm.Authors);
-        Assert.Contains("cmsc-131", fm.Tags);
+        Assert.Contains("fixture-course-b", fm.Tags);
     }
 
     [Fact]

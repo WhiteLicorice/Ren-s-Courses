@@ -86,7 +86,7 @@ test.describe('Table of contents (ephemeral article)', () => {
   });
 
   test('mobile TOC <details> element is present', async ({ page }) => {
-    // At xl viewport width the mobile TOC is hidden with xl:hidden; it still
+    // At xl viewport width the mobile TOC is hidden with xl:hidden. It still
     // exists in the DOM regardless of viewport.
     await expect(page.locator('#mobile-toc-content').locator('..')).toBeAttached();
   });
@@ -119,13 +119,12 @@ test.describe('Table of contents (ephemeral article)', () => {
     await tocLink(page, lastId).click();
     await page.waitForFunction(() =>
       window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2);
-    await page.waitForTimeout(300);
+    await expect.poll(() => activeIds(page)).toEqual([lastId]);
 
     // Guard the fixture: the last heading must stay below the line, or the
     // at-bottom rule in toc.js is not what keeps the highlight.
     const lastTop = await page.evaluate(id => document.getElementById(id).getBoundingClientRect().top, lastId);
     expect(lastTop - NAV_OFFSET).toBeGreaterThan(1);
-    expect(await activeIds(page)).toEqual([lastId]);
   });
 
   test('the anchored heading clears the fixed navbar', async ({ page }) => {
@@ -149,7 +148,7 @@ test.describe('Table of contents (ephemeral article)', () => {
         const top = document.getElementById(headingId).getBoundingClientRect().top;
         window.scrollTo({ top: window.scrollY + top - offset + 40, behavior: 'instant' });
       }, { headingId: id, offset: NAV_OFFSET });
-      await page.waitForTimeout(200);
+      await expect.poll(() => activeIds(page)).toEqual([id]);
       seen.push((await activeIds(page))[0]);
     }
     expect(seen).toEqual(ids);
@@ -167,11 +166,15 @@ test.describe('Table of contents (ephemeral article)', () => {
 
     let last = null;
     for (let step = 0; step < 10; step++) {
+      const prevScrollY = await page.evaluate(() => window.scrollY);
       await page.mouse.wheel(0, 500);
-      await page.waitForTimeout(250);
+      await page.waitForFunction(prev => {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        return window.scrollY > prev || (maxScroll > 0 && window.scrollY >= maxScroll - 2);
+      }, prevScrollY);
       const expected = await expectedActive(page);
       if (expected === null) continue;
-      expect(await activeIds(page)).toEqual([expected]);
+      await expect.poll(() => activeIds(page)).toEqual([expected]);
       last = expected;
     }
     // Guard the path: the samples must reach past the diagram widget.
@@ -188,9 +191,7 @@ test.describe('Table of contents (ephemeral article)', () => {
       const top = document.getElementById(headingId).getBoundingClientRect().top;
       window.scrollTo({ top: window.scrollY + top - offset, behavior: 'instant' });
     }, { headingId: targetId, offset: NAV_OFFSET });
-    await page.waitForTimeout(200);
-
-    expect(await activeIds(page)).toEqual([targetId]);
+    await expect.poll(() => activeIds(page)).toEqual([targetId]);
     const bounds = await page.evaluate(() => {
       const active = document.querySelector('#toc-content a.text-accent').getBoundingClientRect();
       const scroller = document.querySelector('#toc-content').parentElement.getBoundingClientRect();
@@ -202,7 +203,7 @@ test.describe('Table of contents (ephemeral article)', () => {
 
   test('no in-body link resolves to the site root with a fragment', async ({ page }) => {
     // Markdown [text](#heading) renders as href="#heading", which <base href="/">
-    // would resolve to the site root; toc.js rewrites those to a path-absolute href.
+    // would resolve to the site root. toc.js rewrites those to a path-absolute href.
     await expect(page.locator('#inbody-hash')).toHaveAttribute('href', `${HARNESS_ROUTE}#kotlin`);
     const strays = await page.locator('.prose a').evaluateAll(links =>
       links.map(a => a.href)
@@ -217,8 +218,7 @@ test.describe('Table of contents (ephemeral article)', () => {
 test('loading a URL with a hash scrolls to and highlights that section', async ({ page }) => {
   await mount(page, { hash: '#kotlin' });
   await waitForHeadingAtLine(page, 'kotlin');
-  await page.waitForTimeout(300);
-  expect(await activeIds(page)).toEqual(['kotlin']);
+  await expect.poll(() => activeIds(page)).toEqual(['kotlin']);
 });
 
 test('no TOC test requests a production article route', async ({ page }) => {

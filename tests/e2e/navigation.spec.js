@@ -138,7 +138,7 @@ test.describe('Desktop Navigation', () => {
       () => document.getElementById('main-navbar')?.classList.contains('-translate-y-full')
     );
 
-    // Scroll back up — NavMenu.razor handler removes the class on upward scroll.
+    // Scroll back up so the NavMenu.razor handler removes the class on upward scroll.
     const target = await page.evaluate(() => {
       const top = Math.max(65, window.scrollY - 200);
       window.scrollTo(0, top);
@@ -157,7 +157,7 @@ test.describe('Desktop Navigation', () => {
 // ── Mobile navigation (< sm breakpoint) ─────────────────────────────────────
 
 test.describe('Mobile Navigation', () => {
-  // 375 × 667 is below the sm: 640 px breakpoint — mobile layout activates.
+  // 375 × 667 is below the sm: 640 px breakpoint, so mobile layout activates.
   test.use({ viewport: { width: 375, height: 667 } });
 
   test.beforeEach(async ({ page }) => {
@@ -225,12 +225,13 @@ test.describe('Mobile Navigation', () => {
     await page.locator('#toggle-button').click();
     await expect(page.locator('#mobile-menu-container')).toBeVisible();
 
-    // Navigate to a same-origin internal link — overlay should close after nav.
+    // Navigate to a same-origin internal link. The overlay should close after nav.
     const internalLink = page.locator('#mobile-menu-container a[href="projects"]').first();
     await internalLink.click();
 
     // After navigation, the menu container must be hidden (inline JS in NavMenu closes it on scroll).
     // The menu hides when the page changes because a new page load resets the DOM.
     await page.waitForURL(/\/projects/);
+    await expect(page.locator('#mobile-menu-container')).toBeHidden();
   });
 });

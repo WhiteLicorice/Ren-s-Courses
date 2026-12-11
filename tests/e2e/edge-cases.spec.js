@@ -357,7 +357,7 @@ test.describe('Edge Cases', () => {
 
     expect(jsErrors).toHaveLength(0);
 
-    // Page must render some content — not a blank document.
+    // Page must render some content, not a blank document.
     await expect(page.locator('body')).not.toBeEmpty();
   });
 

@@ -51,7 +51,7 @@ Merge review:
 - Red: `npx playwright test tests/e2e/toc.spec.js` EXIT=1, 3 failed and 42 passed. The new phone test failed on truncated text in Chromium, Firefox, and Edge.
 - Green: 45 passed EXIT=0. Measurements at 360x740, 390x844, and 430x932 with touch emulation: 52 links, all 44 px high and 14 px text, 0 ellipsis endings, and the long heading wraps to two lines. Choice: 44 px, not the dense alternative.
 - Master gates on `e5d6325`: Jest 12 suites and 223, .NET 271 with 0 skipped, Python 14, both fixture builds exit 0 with 0 unavailable, Playwright 326 passed. Workflow run `42982771014` green. Both `build-metadata.txt` files read `2026-11-11T07:53:27Z`, later than the push.
-- The executor's first browser run passed because its edit had landed in the main checkout; it restored the main checkout with `git stash` and re-ran from the worktree. The red result above is from the re-run. The stash holds only a duplicate of its two files.
+- The executor's first browser run passed because its edit had landed in the main checkout. It restored the main checkout with `git stash` and re-ran from the worktree. The red result above is from the re-run. The stash holds only a duplicate of its two files.
 
 Limits:
 

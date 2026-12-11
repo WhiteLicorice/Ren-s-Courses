@@ -12,8 +12,8 @@ test.describe('Home Page (/)', () => {
 
   test('displays site brand name in the navbar', async ({ page }) => {
     // Site brand lives in the navbar logo link, not in a page-level h1.
-    // The h1 is the glitch/welcome heading; brand is a <div> inside #main-navbar.
-    const brand = page.locator('#main-navbar').getByText("Ren's Courses");
+    // The h1 is the glitch/welcome heading, and the brand is a <div> inside #main-navbar.
+    const brand = page.locator('#main-navbar a').filter({ hasText: "Ren's Courses" }).first();
     await expect(brand).toBeVisible();
   });
 
@@ -24,21 +24,23 @@ test.describe('Home Page (/)', () => {
     expect(dataText).toContain('Welcome_Traveler');
   });
 
-  test('lead paragraph is visible and non-empty', async ({ page }) => {
-    // Lead paragraph has class text-text-dim; it describes the LMS purpose.
+  test('lead paragraph displays "Materials for A.Y." copy', async ({ page }) => {
     const lead = page.locator('p.text-text-dim').first();
     await expect(lead).toBeVisible();
-    const text = await lead.textContent();
-    expect(text && text.trim().length).toBeGreaterThan(0);
+    await expect(lead).toContainText(/Materials for A\.Y\. \d{4}-\d{4}\./);
   });
 
   // ── Course filter chips ─────────────────────────────────────────────────────
 
-  test('course filter chips are rendered', async ({ page }) => {
-    // Chips are injected by Blazor SSR from available course tags.
+  test('course filter chips and All Courses chip are rendered with aria-pressed', async ({ page }) => {
+    const allChip = page.locator('[data-course-all]');
+    await expect(allChip).toBeVisible();
+    await expect(allChip).toHaveAttribute('aria-pressed', 'true');
+
     const chips = page.locator('.course-filter-chip');
     await expect(chips.first()).toBeVisible();
     expect(await chips.count()).toBeGreaterThan(0);
+    await expect(chips.first()).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('each chip carries a data-tag attribute', async ({ page }) => {
@@ -47,66 +49,73 @@ test.describe('Home Page (/)', () => {
     expect(tag && tag.length).toBeGreaterThan(0);
   });
 
-  // ── Filter interaction ──────────────────────────────────────────────────────
+  // ── Multi-select filter interaction ─────────────────────────────────────────
 
   test('clicking a chip activates it and reveals the clear button', async ({ page }) => {
-    const chips = page.locator('.course-filter-chip');
-    const firstChip = chips.first();
+    const firstChip = page.locator('.course-filter-chip').first();
     await firstChip.click();
 
-    // course-filter.js adds bg-accent-dim to the active chip.
-    await page.waitForFunction(
-      () => document.querySelector('.course-filter-chip.bg-accent-dim') !== null
-    );
-
-    // The clear button (initially display:none) must become visible.
-    const clearBtn = page.locator('#course-filter-clear');
-    await expect(clearBtn).toBeVisible();
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-course-all]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#course-filter-clear')).toBeVisible();
   });
 
-  test('clicking the clear button resets all filters', async ({ page }) => {
-    const chips = page.locator('.course-filter-chip');
-    // Activate a filter first.
-    await chips.first().click();
-    await page.waitForFunction(
-      () => {
-        const btn = document.getElementById('course-filter-clear');
-        return btn && btn.style.display !== 'none';
-      }
-    );
+  test('clicking All Courses or clear button resets all filters', async ({ page }) => {
+    const firstChip = page.locator('.course-filter-chip').first();
+    await firstChip.click();
+    await expect(page.locator('#course-filter-clear')).toBeVisible();
 
     await page.locator('#course-filter-clear').click();
 
-    // Clear button must be hidden again after clearing.
-    await page.waitForFunction(
-      () => {
-        const btn = document.getElementById('course-filter-clear');
-        return btn && btn.style.display === 'none';
-      }
-    );
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-course-all]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#course-filter-clear')).not.toBeVisible();
   });
 
-  test('clicking an active chip a second time deactivates it', async ({ page }) => {
-    const chips = page.locator('.course-filter-chip');
-    const firstChip = chips.first();
+  test('clicking the last active chip falls back to All Courses', async ({ page }) => {
+    const firstChip = page.locator('.course-filter-chip').first();
 
     // Activate.
     await firstChip.click();
-    await page.waitForFunction(
-      () => document.querySelector('.course-filter-chip.bg-accent-dim') !== null
-    );
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
 
-    // Deactivate.
+    // Deactivate last active chip.
     await firstChip.click();
-    await page.waitForFunction(
-      () => document.querySelector('.course-filter-chip.bg-accent-dim') === null
-    );
-
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-course-all]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#course-filter-clear')).not.toBeVisible();
   });
 
-  test('active filter hides non-matching post cards', async ({ page }) => {
+  test('multi-select toggling two courses shows union of matching materials', async ({ page }) => {
+    const chips = page.locator('.course-filter-chip');
+    expect(await chips.count()).toBeGreaterThan(1);
+
+    const firstChip = chips.nth(0);
+    const secondChip = chips.nth(1);
+    const firstTag = (await firstChip.getAttribute('data-tag')).toLowerCase();
+    const secondTag = (await secondChip.getAttribute('data-tag')).toLowerCase();
+
+    await firstChip.click();
+    await secondChip.click();
+
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
+    await expect(secondChip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-course-all]')).toHaveAttribute('aria-pressed', 'false');
+
+    const visiblePosts = page.locator('article[data-course-tags]');
+    const allPosts = await visiblePosts.all();
+    let visibleCount = 0;
+    for (const post of allPosts) {
+      if (await post.isVisible()) {
+        visibleCount += 1;
+        const tags = (await post.getAttribute('data-course-tags') || '').toLowerCase().split(/\s+/);
+        expect(tags.includes(firstTag) || tags.includes(secondTag)).toBe(true);
+      }
+    }
+    expect(visibleCount).toBeGreaterThan(0);
+  });
+
+  test('active filter hides non-matching material rows and sections', async ({ page }) => {
     const chips = page.locator('.course-filter-chip');
     const posts = page.locator('[data-course-tags]');
 
@@ -117,20 +126,42 @@ test.describe('Home Page (/)', () => {
     const filteredTag = await firstChip.getAttribute('data-tag');
     await firstChip.click();
 
-    await page.waitForFunction(
-      () => document.querySelector('.course-filter-chip.bg-accent-dim') !== null
-    );
+    await expect(firstChip).toHaveAttribute('aria-pressed', 'true');
 
-    // Every visible post must include the active tag.
+    // Every visible post must include the active tag, and non-matching posts must be hidden.
     const allPosts = await posts.all();
+    let visibleCount = 0;
+    let hiddenCount = 0;
     for (const post of allPosts) {
       const tags = await post.getAttribute('data-course-tags');
-      const tagList = (tags || '').toLowerCase().split(' ');
+      const tagList = (tags || '').toLowerCase().split(/\s+/);
       const isVisible = await post.isVisible();
 
       if (isVisible) {
+        visibleCount += 1;
         expect(tagList).toContain(filteredTag.toLowerCase());
+      } else {
+        hiddenCount += 1;
       }
     }
+    expect(visibleCount).toBeGreaterThan(0);
+    expect(hiddenCount).toBeGreaterThan(0);
+  });
+
+  test('Collapse all / Expand all toggles Moodle-style course sections', async ({ page }) => {
+    const toggleBtn = page.locator('[data-materials-toggle-all]');
+    const firstSection = page.locator('details[data-course-section]').first();
+
+    await expect(toggleBtn).toBeVisible();
+    await expect(toggleBtn).toHaveText('Collapse all');
+    expect(await firstSection.evaluate(el => el.open)).toBe(true);
+
+    await toggleBtn.click();
+    await expect(toggleBtn).toHaveText('Expand all');
+    expect(await firstSection.evaluate(el => el.open)).toBe(false);
+
+    await toggleBtn.click();
+    await expect(toggleBtn).toHaveText('Collapse all');
+    expect(await firstSection.evaluate(el => el.open)).toBe(true);
   });
 });

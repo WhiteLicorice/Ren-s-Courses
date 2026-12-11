@@ -1,6 +1,6 @@
 # B-009 — Show the offline status explanation on touch
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** `audits/ponytail-audit.md` finding 14 (INFERRED), `audits/impeccable-audit.md` finding 10.
 **Depends on:** —

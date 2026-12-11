@@ -15,7 +15,7 @@ public class BookingContentProviderTests
     public void GetVisiblePosts_InactiveCourseTag_Excluded()
     {
         var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
+        var booking = MakeBooking("fixture-course-c", "Fixture Course C Lab");
 
         var result = provider.GetVisiblePosts(new[] { booking });
 
@@ -29,7 +29,7 @@ public class BookingContentProviderTests
     public void GetVisiblePosts_ActiveCourseTag_Included()
     {
         var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-a", "CMSC 124 Lab");
+        var booking = MakeBooking("fixture-course-a", "Fixture Course A Lab");
 
         var result = provider.GetVisiblePosts(new[] { booking });
 
@@ -37,7 +37,7 @@ public class BookingContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 3. Untagged booking is not course-scoped — always visible
+    // 3. Untagged booking is not course-scoped (always visible)
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_Untagged_Included()
@@ -56,14 +56,21 @@ public class BookingContentProviderTests
     [Fact]
     public void GetVisiblePosts_InactiveCourseTag_ShowcaseMode_Included()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var booking = MakeBooking("fixture-course-c", "CMSC 141 Lab");
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var booking = MakeBooking("fixture-course-c", "Fixture Course C Lab");
 
-        var result = provider.GetVisiblePosts(new[] { booking });
+            var result = provider.GetVisiblePosts(new[] { booking });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(booking, result);
+            Assert.Contains(booking, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------

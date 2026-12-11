@@ -29,6 +29,15 @@ const fixtureToolchain = path.join(repoRoot, 'artifacts',
     relative ? 'e2e-site-relative' : 'e2e-site', 'pdf-toolchain');
 if (fs.existsSync(productionToolchain) && !fs.existsSync(fixtureToolchain)) {
     fs.mkdirSync(path.dirname(fixtureToolchain), { recursive: true });
+    try {
+        if (fs.lstatSync(fixtureToolchain).isSymbolicLink()) {
+            fs.unlinkSync(fixtureToolchain);
+        }
+    } catch (err) {
+        if (err.code !== 'ENOENT') {
+            throw err;
+        }
+    }
     fs.symlinkSync(productionToolchain, fixtureToolchain, 'junction');
 }
 

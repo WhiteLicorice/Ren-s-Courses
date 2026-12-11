@@ -1,6 +1,6 @@
 # B-022 — Add a License page at the end of each generated PDF
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** The owner, 2026-11-11: "modify RensMarkdownTemplates to include a License page at the end, mirroring the LICENSE of RensCourses, since I want to be clear to other faculty and students what is allowed and what isn't."
 **Depends on:** B-018
@@ -29,22 +29,20 @@ Every PDF from the default template ends with one new page, titled "License". Th
 
 The text is a copy inside RensMarkdownTemplates. The generator must not read a file from the consumer, because RensMaterials has no such file at a known path.
 
-## Points the owner should confirm
+## Points the owner confirmed (2026-12-11)
 
-The executor implements the default and reports these. They are the claims in this ticket most likely to be wrong.
-
-- Default: the full text, all six sections. Sections 3 and 4 name Blazor, Tailwind, and PrismJS. On a laboratory handout they may read as noise. The alternative is sections 1, 2, 5, and 6 only.
-- Default: always on, with no option to disable it. An examination paper or a duplex handout from RensMaterials also gets the page. The alternative is a frontmatter field that removes it.
+- **Sections:** Include only the sections of `LICENSE.md` relevant to course materials (sections 1, 2, 5, and 6, omitting website source-code sections 3 and 4).
+- **Toggle:** Default to **always on** (exams and duplex handouts use handrolled LaTeX rather than this renderer), and provide an opt-out frontmatter flag (for example `pdf.variables.omitLicense: true`, which `PdfGeneratorService.cs:506-515` already forwards to Pandoc as `-Mpdf.variables.omitLicense=true`).
 
 ## Acceptance criteria
 
-- [ ] A failing test exists first. It renders a fixture and asserts that the LaTeX or the PDF text ends with the License heading and one sentence from section 2. Record the red output.
-- [ ] A test fails when the copied text and a stored checksum of the mirrored `LICENSE.md` disagree, or the README states the manual step that keeps the copy in step. Choose one and say which.
-- [ ] The page appears once, as the last page, for a short document and for a document with a landscape section and a long table.
-- [ ] The page footer and the page number follow the rest of the document.
-- [ ] The repository's own test suite passes against the baseline in `Started`.
-- [ ] `tests/fixtures/mermaid.md` renders through the CLI, and the output starts with `%PDF-`. The README of the repository names this check.
-- [ ] The README of RensMarkdownTemplates describes the License page.
+- [x] A failing test exists first. It renders a fixture and asserts that the LaTeX or the PDF text ends with the License heading and one sentence from section 2. Record the red output.
+- [x] A test fails when the copied text and a stored checksum of the mirrored `LICENSE.md` disagree, or the README states the manual step that keeps the copy in step. Choose one and say which.
+- [x] The page appears once, as the last page, for a short document and for a document with a landscape section and a long table.
+- [x] The page footer and the page number follow the rest of the document.
+- [x] The repository's own test suite passes against the baseline in `Started`.
+- [x] `tests/fixtures/mermaid.md` renders through the CLI, and the output starts with `%PDF-`. The README of the repository names this check.
+- [x] The README of RensMarkdownTemplates describes the License page.
 
 ## Verify
 
@@ -58,8 +56,11 @@ Run the test command that the RensMarkdownTemplates README names. Render one rea
 
 ## Started
 
-Not started.
+Base commit: `e31d16f` on `staging` (`Ren-s-Courses`), `73177c3` on `Dependencies/RensMarkdownTemplates`.
 
 ## Outcome
 
-Not started.
+- Landed default-on License page (sections 1, 2, 5, and 6 of RensCourses `LICENSE.md`, with opt-out via `pdf.variables.omitLicense: true`) in `WhiteLicorice/RensMarkdownTemplates` `staging` at `55b3b92` (`55b3b92857d0104f441baa1abf3cb7a0c8e833eb`).
+- Advanced `Dependencies/RensMarkdownTemplates` submodule pin in `Ren-s-Courses` (`staging`) to `55b3b92857d0104f441baa1abf3cb7a0c8e833eb`.
+- Verified `RensMarkdownTemplates.Tests` under `.NET 9` (`173 passed, 0 failed, 0 skipped`).
+- Rendered and visually inspected five PDFs through `RensMarkdownTemplates.Cli` using pinned Pandoc 3.10 and Tectonic 0.16.9: a short synthetic fixture (2 pages, License once on page 2), a portrait plus 50-row landscape long-table fixture (8 pages, License once on portrait page 8), `tests/fixtures/mermaid.md` (2 pages, starts with `%PDF-`, License once on page 2), a real material (`cmsc-125-lab0.md`, 5 pages, License once on page 5), and an opt-out fixture with `pdf.variables.omitLicense: true` (1 page, License omitted). Running headers, sequential page numbers, and the institutional footer matched body pages on every inspected page.

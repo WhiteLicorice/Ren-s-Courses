@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @page "/articles/{fileName}"
 @using System.Globalization
 @using BlazorStatic
@@ -14,28 +14,32 @@
 @* --- VIEW 1: HOME PAGE --- *@
 @if (string.IsNullOrWhiteSpace(FileName))
 {
-    <div class="py-10 sm:py-16 text-center">
+    <PageTitle>@WebsiteKeys.Title</PageTitle>
+    <div class="mx-auto max-w-5xl py-10 sm:py-16 text-center">
         <h1
             class="text-3xl font-extrabold tracking-tight text-text-main sm:text-6xl mb-6 font-mono relative z-10 break-all max-w-full no-select">
-            <span class="text-accent animate-pulse">>></span>
+            <span class="text-accent animate-pulse" aria-hidden="true">>></span>
             <span class="glitch-target inline-block" data-text="Welcome_Traveler_">Welcome_Traveler</span>
-            <span class="animate-pulse">_</span>
+            <span class="animate-pulse" aria-hidden="true">_</span>
         </h1>
-        <p class="mt-4 text-lg leading-7 text-text-dim max-w-2xl mx-auto">
-            @WebsiteKeys.BlogLead
+        <p class="mt-4 text-base sm:text-lg leading-7 text-text-dim max-w-2xl mx-auto">
+            Materials for A.Y. @_academicYearLabel.
         </p>
-        <div class="mt-12 mb-12 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
+        <div class="mt-10 mb-10 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 
-        <div class="text-left">
-            <CourseFilter Tags="@_allTags" />
+        <div class="text-left max-w-5xl mx-auto">
+            <CourseFilter Tags="@_allTags"
+                          TagCounts="@_tagCounts"
+                          TotalCount="@_visiblePosts.Count"
+                          ShowUtilityBar="true" />
             @if (_visiblePosts.Any())
             {
                 <PostsList Posts="@blazorStaticContentService.Posts" />
             }
             else
             {
-                <div class="text-center text-text-dim font-mono mt-12 opacity-75">
-                    <p class="text-lg">No Materials available.</p>
+                <div class="text-center text-text-dim font-mono mt-12">
+                    <p class="text-lg">No materials available.</p>
                 </div>
             }
         </div>
@@ -46,15 +50,18 @@
 @* --- VIEW 2: ARTICLE PAGE --- *@
 @if (post == null)
 {
+    <PageTitle>Material Not Found | @WebsiteKeys.Title</PageTitle>
     <div class="text-center py-20">
-        <p class="text-text-dim font-mono mb-4">404 - Post not found</p>
-        <a href="/" class="text-accent hover:underline font-mono text-sm">Return to homepage</a>
+        <h1 class="text-text-dim font-mono mb-4">404 - Material not found</h1>
+        <a href="" class="inline-flex items-center min-h-[44px] sm:min-h-0 px-2 text-accent hover:underline font-mono text-sm">Return to homepage</a>
     </div>
     return;
 }
 
+<PageTitle>@(string.IsNullOrWhiteSpace(post.FrontMatter.Title) ? WebsiteKeys.Title : $"{post.FrontMatter.Title} | {WebsiteKeys.Title}")</PageTitle>
+
 @* CONTAINER: Full width to allow sidebar to reach edges *@
-<div class="w-full px-4 animate-fade-in">
+<div class="w-full">
 
     @* PERFECT CENTER GRID STRATEGY:
        1. Mobile/Tablet/Laptop (< xl): Single centered column. Sidebar hidden.
@@ -72,11 +79,11 @@
 
             <header class="border-b border-border-muted pb-10 pt-10 text-center">
                 @* 1. Tags *@
-                <div class="mb-6 flex justify-center gap-2">
-                    @foreach (var tag in post.FrontMatter.Tags)
+                <div class="mb-6 flex flex-wrap justify-center gap-2">
+                    @foreach (var tag in post.FrontMatter.GetCourseKeys())
                     {
                         <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl/@tag"
-                            class="rounded border border-accent/50 bg-accent-dim px-2 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-white transition-colors uppercase tracking-wider">
+                            class="inline-flex items-center min-h-[44px] sm:min-h-[32px] rounded border border-accent/50 bg-accent-dim px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-accent-contrast transition-colors uppercase tracking-wider">
                             @tag
                         </a>
                     }
@@ -95,7 +102,7 @@
                 <div class="mt-8 flex flex-col items-center gap-3">
                     <div
                         class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 text-sm text-text-dim font-mono">
-                        @foreach (var author in post.FrontMatter.Authors)
+                        @foreach (var author in post.FrontMatter.Authors ?? [])
                         {
                             @if (!string.IsNullOrWhiteSpace(author.GitHubUserName))
                             {
@@ -134,7 +141,7 @@
                                     download="@(leafSlug).pdf"
                                     data-download-action
                                     data-download-source="generated"
-                                    class="group mt-1 flex items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
+                                    class="group mt-1 inline-flex items-center min-h-[44px] sm:min-h-0 gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
                                     <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"
                                         class="h-4 w-4 transition-transform group-hover:translate-y-0.5">
                                         <path
@@ -150,7 +157,7 @@
                                 <a href="@post.FrontMatter.DownloadLink" target="_blank" rel="noopener noreferrer"
                                     data-download-action
                                     data-download-source="external"
-                                    class="group mt-1 flex items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
+                                    class="group mt-1 inline-flex items-center min-h-[44px] sm:min-h-0 gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
                                     <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"
                                         class="h-4 w-4 transition-transform group-hover:translate-y-0.5">
                                         <path
@@ -167,7 +174,7 @@
                                 <div class="submission-menu mt-1" data-submission-menu>
                                     <button type="button" data-submission-trigger aria-expanded="false"
                                         aria-controls="submission-menu-panel"
-                                        class="group flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
+                                        class="group flex min-h-[44px] sm:min-h-0 cursor-pointer list-none items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-text-main">
                                         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4"
                                             data-submit-icon>
                                             <path fill-rule="evenodd"
@@ -191,7 +198,7 @@
                                                 {
                                                     <li>
                                                         <a href="@submission.Link" target="_blank" rel="noopener noreferrer"
-                                                            class="group flex min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-main transition-colors hover:bg-accent-dim hover:text-accent focus-visible:bg-accent-dim">
+                                                            class="group flex min-h-[44px] sm:min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-main transition-colors hover:bg-accent-dim hover:text-accent focus-visible:bg-accent-dim">
                                                             <span>@submission.Name</span>
                                                             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"
                                                                 class="h-4 w-4 shrink-0 text-text-dim transition-colors group-hover:text-accent">
@@ -215,16 +222,16 @@
             <div class="xl:hidden mt-8 mb-4">
                 <details class="group bg-surface border border-border-muted rounded-lg overflow-hidden">
                     <summary
-                        class="flex items-center justify-between p-4 cursor-pointer list-none text-text-dim font-mono text-sm font-bold">
-                        <span><span class="text-accent mr-2">>></span>Table of Contents</span>
-                        <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
+                        class="flex items-center justify-between p-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-text-dim font-mono text-sm font-bold focus-visible:outline-offset-[-2px]">
+                        <span><span class="text-accent mr-2" aria-hidden="true">>></span>Table of Contents</span>
+                        <svg aria-hidden="true" class="w-4 h-4 transition-transform group-open:rotate-180" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
                             </path>
                         </svg>
                     </summary>
                     <div class="p-4 pt-0 border-t border-border-muted/50">
-                        <nav id="mobile-toc-content" class="mt-2"></nav>
+                        <nav id="mobile-toc-content" aria-label="Mobile table of contents" class="mt-2"></nav>
                     </div>
                 </details>
             </div>
@@ -240,8 +247,8 @@
 
             <div class="border-t border-border-muted pt-8 pb-12">
                 <a href=""
-                    class="group flex items-center gap-2 text-sm font-medium text-text-dim hover:text-accent transition-colors">
-                    <span>&larr;</span> Home
+                    class="group inline-flex items-center min-h-[44px] sm:min-h-0 gap-2 text-sm font-medium text-text-dim hover:text-accent transition-colors">
+                    <span aria-hidden="true">&larr;</span> Home
                 </a>
             </div>
 
@@ -251,7 +258,7 @@
         <aside class="hidden xl:block relative">
             <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
                 @* TOC Container *@
-                <nav id="toc-content"></nav>
+                <nav id="toc-content" aria-label="Table of contents"></nav>
             </div>
         </aside>
 
@@ -259,10 +266,10 @@
 </div>
 
 @* === SCROLL TO TOP BUTTON === *@
-<button id="scroll-btn"
-    class="fixed bottom-8 right-8 z-50 p-2.5 rounded-full bg-accent/90 text-white shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
+<button id="scroll-btn" type="button" tabindex="-1" aria-hidden="true"
+    class="fixed bottom-8 right-8 z-50 min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-full border border-transparent bg-accent/90 text-accent-contrast shadow-lg shadow-accent/40 hover:bg-accent hover:scale-110 transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none backdrop-blur-sm"
     aria-label="Scroll to top">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
         <path fill-rule="evenodd"
             d="M11.47 2.47a.75.75 0 011.06 0l7.5 7.5a.75.75 0 11-1.06 1.06l-6.22-6.22V21a.75.75 0 01-1.5 0V4.81l-6.22 6.22a.75.75 0 11-1.06-1.06l7.5-7.5z"
             clip-rule="evenodd" />
@@ -281,19 +288,28 @@
     [Parameter] public string? FileName { get; set; }
     Post<CourseFrontMatter>? post;
     IReadOnlyList<string> _allTags = [];
+    Dictionary<string, int> _tagCounts = new(StringComparer.OrdinalIgnoreCase);
     List<Post<CourseFrontMatter>> _visiblePosts = [];
     List<DiagramMarkers.BodySegment> _bodySegments = [];
+    string _academicYearLabel = string.Empty;
 
     protected override void OnInitialized()
     {
+        _academicYearLabel = GetAcademicYearLabel(BuildTimeProvider.LocalTermStart);
+
         _visiblePosts = CourseContentProvider.GetVisiblePosts(blazorStaticContentService.Posts)
             .ToList();
-        // Chips derive from visible posts only — inactive courses are not offered.
-        _allTags = _visiblePosts
-            .SelectMany(p => p.FrontMatter.Tags)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        // Chips derive from visible posts only. Umbrella base courses precede their component chips.
+        var effectiveTags = _visiblePosts
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        _allTags = CourseMetadataProvider.BuildOrderedFilterTags(effectiveTags);
+
+        _tagCounts = _allTags.ToDictionary(
+            tag => tag,
+            tag => _visiblePosts.Count(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)
+                .Contains(tag, StringComparer.OrdinalIgnoreCase)),
+            StringComparer.OrdinalIgnoreCase);
 
         if (string.IsNullOrWhiteSpace(FileName)) return;
         post = blazorStaticContentService.Posts.FirstOrDefault(x => x.Url == FileName);
@@ -306,5 +322,11 @@
                 Logger.LogWarning("Duplicate diagram key '{Key}' in {Url}; first declaration wins",
                     dup, post.Url);
         }
+    }
+
+    private static string GetAcademicYearLabel(DateTime localTermStart)
+    {
+        var startYear = localTermStart.Month >= 8 ? localTermStart.Year : localTermStart.Year - 1;
+        return $"{startYear}-{startYear + 1}";
     }
 }

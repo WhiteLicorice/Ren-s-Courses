@@ -65,7 +65,7 @@ Offline/        service-worker.template.js
 Styles/         app.css, the Tailwind entry point
 wwwroot/        Static assets: js/, css/, fonts/, vendor/, pdfs/
 tests/          e2e/ (Playwright), fixtures/ (with the e2e fixture site), Ren.Courses.Tests/ (xUnit)
-.github/        workflows/build-and-publish.yml and utils/generate_feed.py
+.github/        workflows/ (build-and-publish.yml, ci-verify.yml) and utils/ (generate_feed.py, should_build.py, check_content.sh, check_pdf_generation.py, check_conflict_markers.sh)
 output/         Generated site. Not tracked.
 output-e2e/     Generated fixture site for Playwright. Not tracked.
 artifacts/      Toolchain and PDF caches. Not tracked.
@@ -83,17 +83,17 @@ artifacts/      Toolchain and PDF caches. Not tracked.
 * [x] PWA: installs as a native app on desktop and mobile
 * [x] Calendar: upcoming events, deadlines, and holidays in one view
 * [x] Calendar holidays: Philippine holidays from the [Nager.Date API](https://date.nager.at/), with a calculated fallback if the API is down
-* [x] Calendar custom events: instructors define arbitrary events through markdown frontmatter
-* [x] Theming: light and dark toggle that persists across sessions, synced with Prism.js for code blocks
+* [x] Calendar custom events: instructors define arbitrary events through Markdown frontmatter
+* [x] Theming: 17-theme switcher that persists across sessions, synced with Prism.js code blocks and interactive diagrams
 * [x] FAQs: per-course FAQ pages with accordion layout, hash deep-linking, and a course-tag filter
 * [x] Project showcase: student projects organized by school year and course, with tag filtering
 * [x] RSS feeds: per-course RSS 2.0 feeds generated at build time by a Python sidecar script
 * [ ] Search: a full-text search engine across all frontmatter (low priority, content volume is still manageable by hand)
-* [ ] Custom themes: more themes beyond light and dark, plus an API to extend them (low priority)
+* [x] Custom themes: 17 WCAG-audited themes across Ren's Courses, UP, GitHub, and Community palettes
 
 ## How It Works
 
-`.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. A `check` job decides whether a build is needed. It compares the depot commit and the release dates with the metadata on both deploy branches. When nothing changed, the run ends after the check. A push or a dispatch with `mode=force` always builds. A build freezes a UTC timestamp, runs the JS, .NET, and Python gates, and generates the per-course RSS feeds. It then builds the static site twice: once with `base href="/"` for Netlify, and once with `base href="/Ren-s-Courses/"` for GitHub Pages. Both outputs get minified, stamped, and finalized with the offline manifest generator before they reach their deploy branches.
+`.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. A `check` job inspects the depot commit and release dates against the metadata on both deploy branches. If nothing changed, the run stops there. A push or a `mode=force` dispatch always builds. Each build freezes a UTC timestamp, runs the JS, .NET, and Python gates, and generates the per-course RSS feeds. It then renders the static site twice, once with `base href="/"` for Netlify and once with `base href="/Ren-s-Courses/"` for GitHub Pages. Before reaching the deploy branches, both outputs are minified, stamped, and finalized with the offline manifest generator.
 
 `CourseContentProvider` publishes a material only when its `Published` date sits inside the `TERM_START` to `TERM_END` window and is no later than the frozen build time. After the term ends, current-term materials disappear unless showcase mode is on. CI pins these as environment variables, so the build is deterministic. [TESTING.md](./TESTING.md) has the full visibility rules and the local recipes.
 
@@ -103,7 +103,7 @@ All client-side behavior is vanilla JS with no framework. Theme, calendar, TOC, 
 
 ## Authoring Materials
 
-Materials are Markdown files under `Content/Materials`. The public repository does not track them. The deploy workflow clones the private material depot into `Content` before it builds. To run a local build with the real materials, follow the depot setup in Quick Start. Remove only `Content/.gitkeep`, clone the depot, then restore the placeholder. YAML frontmatter drives everything below.
+Materials are Markdown files under `Content/Materials`. The public repository does not track them. The deploy workflow clones the private material depot into `Content` before it builds. To run a local build with live course materials, follow the depot setup in Quick Start. Remove only `Content/.gitkeep`, clone the depot, then restore the placeholder. YAML frontmatter drives everything below.
 
 ### Material Layout
 
@@ -111,7 +111,24 @@ A material can sit directly in `Content/Materials`. It can also sit inside `Cont
 
 Put an image in a `media` folder beside the Markdown file. Reference it as `media/<file>`. The build publishes the image under `Content/Materials/<course>/<material>/media/`, and the PDF embeds it.
 
-Two materials in different folders must not share a slug. The build stops and names both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and names the file, the slug, and the allowed characters.
+Two materials in different folders must not share a slug. The build stops and prints both paths. The raw slug (the file stem, or the parent folder name for a nested `index.md`) must match `^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$`. It must start and end with an ASCII letter or digit and use only ASCII letters, digits, underscores, and hyphens. Leading or trailing hyphens and underscores are rejected so the page URL, feed link, feed GUID, PDF name, and duplicate key always agree on one name. Both the site build and a standalone `generate_feed.py` run stop on any disallowed or duplicate slug and print the file, the slug, and the allowed characters.
+
+### Course Frontmatter Metadata
+
+In addition to the base `MarkdownFrontMatter` fields (`title`, `subtitle`, `lead`, `published`, `deadline`, `isDraft`, `tags`, `authors`, `downloadLink`, `submissions`, `diagrams`), `CourseFrontMatter` defines optional typed metadata fields for course organization and rendering. Existing Markdown files that omit them remain fully compatible:
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| `type` | `string` | Course component type (e.g., `Lecture`, `Laboratory`, or a custom label), combined with each base tag in `CourseIdentity` to form effective course keys such as `cmsc-124-lec` and `cmsc-124-lab` |
+| `materialType` | `string` | Category label (e.g., `Lecture`, `Lab`, `Machine Problem`, `Exam`, `Slides`, `Reading`, `Announcement`), normalized via `GetMaterialKind()` / `GetMaterialTypeLabel()` with `material` / `Material` fallback |
+| `courseTitle` | `string` | Human-readable course name (e.g., `"Design and Implementation of Programming Languages"`) |
+| `module` | `string` | Module or topic heading that takes precedence over `week` in `GetSectionLabel()` |
+| `week` | `string` | Week or date-window label (e.g., `Week 9`), used as the fallback section label when `module` is unset |
+| `order` | `int` | Optional integer sort tie-breaker within a section |
+| `pdfUrl` | `string` | Optional explicit PDF URL or path |
+| `hasPdf` | `bool` | Optional explicit PDF availability flag (falls back to convention when omitted) |
+
+Optional course-level catalog files live under `Content/Courses/*.md` (provisioned from `RensMaterialDepot/Courses/`). `CourseMetadataProvider` parses their frontmatter for course titles, descriptions, credits, prerequisites, and per-component schedules and venues rendered on course overview cards and `/materials/{tag}` pages.
 
 ### Submission Links
 
@@ -185,25 +202,25 @@ diagrams:
 
 `narrowDirection` changes the web rendering only. A generated PDF always uses the authored `mermaid` source. A scrolling diagram also gains a "Scroll sideways to view the full diagram." instruction, edge cues, and keyboard focus. The widget reserves one height for every step, so Previous and Next never move the page.
 
-The sentinel colour range `#100000` to `#10FFFF` is reserved. Never use it in a `mermaid` source. The content-hygiene gate fails the build if any material does. Author `classDef` colours outside that range survive untouched and stay fixed across themes by design.
+The sentinel color range `#100000` to `#10FFFF` is reserved. Never use it in a `mermaid` source. The content-hygiene gate fails the build if any material does. Author `classDef` colors outside that range survive untouched and stay fixed across themes by design.
 
 ### Adding a Theme
 
-Theme switching costs a diagram nothing. Each step renders once with sentinel colours that become `var(--dg-*)` references, so flipping `data-theme` repaints through CSS with zero Mermaid calls.
+Theme switching costs a diagram nothing. Each step renders once with sentinel colors that become `var(--dg-*)` references, so flipping `data-theme` repaints through CSS with zero Mermaid calls.
 
-To add a theme, do two things. Add one entry to `Models/SiteThemeRegistry.cs` naming the site theme, the Mermaid theme it harvests from, the browser-chrome colour, and the drop-shadow flood colour. Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="light"]`.
+To add a theme, do two things. Add one `SiteTheme` entry to `Models/SiteThemeRegistry.cs` with all seven positional parameters (`Name`, `DisplayName`, `Group`, `ColorScheme`, `MermaidTheme`, `ThemeColor`, and `ShadowFlood`). Then add one `[data-theme="<name>"]` token block in `wwwroot/css/site.css` beside `:root` and `[data-theme="rens-courses-light"]`.
 
 The renderer generates a `--dg-*` block for every registry entry, so no JavaScript change is needed. Add your own `--dg-*` block in `site.css` only when the harvested palette is not what you want.
 
 ### Native Material PDFs
 
-The production entry point generates a PDF for every non-draft Markdown file under `Content/Materials` before it renders the static pages. The generator comes from the pinned `Dependencies/RensMarkdownTemplates` submodule. The first run downloads Pandoc, Tectonic, and browser dependencies into ignored cache directories. Later runs reuse the per-material cache and skip the toolchain when every fingerprint still matches.
+The production entry point generates a PDF for every non-draft Markdown file under `Content/Materials` before it renders the static pages. The generator comes from the pinned `Dependencies/RensMarkdownTemplates` submodule. The first run downloads Pandoc, Tectonic, and browser dependencies into ignored cache directories. Later runs reuse that per-material cache when every fingerprint matches.
 
-The complete Markdown file is part of its fingerprint, so a change to either frontmatter or body invalidates only that material. Shared templates, Mermaid configuration, pinned dependency metadata, and referenced local media are fingerprinted too. If one PDF fails, the site build continues and only that material loses its Download action.
+The complete Markdown file is part of its fingerprint, so a change to either frontmatter or body invalidates only that material. Shared templates, Mermaid configuration, pinned dependency metadata, and referenced local media also enter the fingerprint. When one PDF fails, the site build still finishes and omits only that material's Download action.
 
 ### Opting Out With `downloadLink`
 
-A material without `downloadLink` takes the default path above. Add the key to exempt one material from generation. The generator then skips it, reports it as `External` in the build summary, and prunes any PDF that material held before. The article page links the URL exactly as written and opens it in a new tab.
+A material without `downloadLink` takes the default path above. Add the key to exempt one material from generation. The generator skips it, marks it `External` in the build summary, and prunes any older PDF for that material. The article page links the URL exactly as written and opens it in a new tab.
 
 Use this when the download has to carry more than the PDF, such as a Drive folder that bundles starter files. Remove the key to return that material to native generation. A blank value counts as absent.
 
@@ -217,12 +234,12 @@ Do not copy generator classes, templates, filters, or assets into this repositor
 
 One template ships, at `Dependencies/RensMarkdownTemplates/templates/default/template.latex`. It follows the official UPV DPSM OBE visual system and adapts to formal syllabi, laboratory manuals, activities, and notes alike. It gives you:
 
-- **Code blocks** framed with line numbers and a light gray background, through `fancyvrb` and `fvextra`. A Pandoc Lua filter, `code-block.lua`, routes every fenced block through the `Highlighting` environment, including an unlabeled block that Pandoc would otherwise send to bare `verbatim`.
+- **Code blocks.** Framed with line numbers and a light gray background, through `fancyvrb` and `fvextra`. A Pandoc Lua filter, `code-block.lua`, routes every fenced block through the `Highlighting` environment, including an unlabeled block that Pandoc would otherwise send to bare `verbatim`.
 - **Explicit page breaks.** Put `<!-- newpage -->` on its own line, with blank lines around it, to force the following content onto a new page. The marker affects PDF generation only.
 - **Institutional branding.** UPV and DPSM logos, the division masthead, a maroon title, compact sans-serif typography, a running header, and UPV-colored footer bars.
 - **A general-material fallback.** Without syllabus variables, the title block shows the title, subtitle, full author name, publication date, and deadline.
 - **Formal syllabus mode.** `documentType`, `courseCode`, `academicTerm`, `meetingSchedule`, and `venue` activate the compact OBE title and institutional typography.
-- **Wide tables and rubrics.** In an ordinary material, a table with six or more columns switches to the ruled landscape renderer. Any section whose heading contains `rubric` renders in landscape in full, heading and notes included, whatever the table width. A formal-syllabus table needs an explicit `.landscape` fenced Div, which keeps portrait CO and grading matrices while study schedules stay landscape.
+- **Wide tables and landscape sections.** `wide-table.lua` separates page rotation from table styling. A `<!-- landscape-start -->` and `<!-- landscape-end -->` pair turns the pages between them landscape, and nothing else rotates a page. A `::: {.study-schedule}` fenced Div styles its 6- or 7-column tables in the OBE form's ruled, shaded, repeating-header layout without rotating the page.
 
 The two logo assets live beside `template.latex`. The generator copies template image assets into an isolated work directory before Tectonic runs. Every file in the template directory is part of the PDF fingerprint, so changing either logo invalidates the affected PDFs.
 
@@ -236,7 +253,7 @@ templates/
 │   ├── template.latex       ← shipped default
 │   ├── code-block.lua       ← Pandoc Lua filter (code block styling)
 │   ├── page-break.lua       ← Markdown page-break marker
-│   ├── wide-table.lua       ← automatic and explicit landscape tables
+│   ├── wide-table.lua       ← explicit landscape sections and study-schedule table styling
 │   ├── upv-seal.png
 │   └── dpsm-logo.png
 └── my-custom/
@@ -278,9 +295,9 @@ The template reads variables as `$pdf.variables.<key>$`. String and numeric valu
 
 A production build generates `output/offline-manifest.json` and `output/service-worker.js` after static pages, feeds, minification, and build metadata are complete. The manifest lists clean generated routes and exact local assets. It records a SHA-256 content hash for each entry. The generator embeds its build ID in the worker. A new build copies unchanged entries from the previous offline snapshot, so a reader downloads only the entries that changed or are new.
 
-The worker installs an immutable `ren-courses-offline-<buildId>` snapshot. It validates every route, stylesheet, script, local font, media file, generated PDF, and web manifest before it activates. A failed update keeps the current snapshot and its error state across reloads. Offline navigation uses the clean route and trailing-slash aliases with a three-second cached fallback. An unknown route returns HTTP 503.
+The worker installs an immutable `ren-courses-offline-<buildId>` snapshot. Before activating, it validates every route, stylesheet, script, local font, media file, generated PDF, and web manifest. Failed updates keep the previous snapshot and error state across reloads. Offline navigation checks clean and trailing-slash routes with a three-second cached fallback, returning HTTP 503 for unknown paths.
 
-The navbar carries a compact status icon beside Ren's Courses. The ready icon needs no action. The updating icon ignores clicks. The error icon starts a retry or repairs missing entries. The icon uses an accessible tooltip and a separate live region. Development pages hide the control. A production browser without service worker support gets a non-actionable message recommending a current browser.
+A compact status control sits beside Ren's Courses in the navbar with an accessible tooltip and a separate live region. Ready needs no action, updating waits for the snapshot to finish, and error retries or repairs missing entries. Development pages hide the control. Browsers without service worker support show a plain status message recommending a current browser.
 
 The generator includes local icons, screenshots, and shortcut icons listed by the linked web manifest, and it includes those files in the build ID. Production generation resets `output/` before it writes the site. Development generation suppresses static file output. The finalizer removes stale compressed offline files and copied JavaScript tests.
 
@@ -300,13 +317,13 @@ Google Apps Script imposes a 6-minute execution limit, a 100 KB per-key cache ce
 
 **Data model.** A static `CourseDirectory` maps academic years to courses to spreadsheet IDs and sub-sheet names. Adding a course is one line in that directory. The year and course cascading dropdown runs client-side from a serialized JSON map, with no server round-trip.
 
-**Caching.** Two layers. Layer 1, the student result cache, holds parsed grades for a student and sheet pair for 10 minutes. Layer 2, the sheet data cache, holds raw sheet contents for 60 minutes. Both keys are SHA-256 hashes that include the sheet's header row as a schema version, so adding, renaming, or reordering a column self-invalidates both layers. A per-section refresh button bypasses all caches for a single sub-sheet.
+**Caching.** Caching uses two layers. Layer 1, the student result cache, holds parsed grades for a student and sheet pair for 10 minutes. Layer 2, the sheet data cache, holds raw sheet contents for 60 minutes. Both keys are SHA-256 hashes that include the sheet's header row as a schema version, so adding, renaming, or reordering a column self-invalidates both layers. A per-section refresh button bypasses all caches for a single sub-sheet.
 
 **Header mapping.** Gradebook columns match by semantic header name, so "Student Number", "Student No.", and "SN" all reach the same field. Any column without an underscore prefix counts as a grade column. An instructor can add assessment columns without touching the code.
 
-**Rendering.** A wide gradebook splits into groups of 4 columns, each with its own repeated header row. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
+**Rendering.** Assessment scores render inside a responsive `<dl class="score-grid">` definition list of label-value pairs rather than a wide horizontal table. Nothing scrolls horizontally, which matters on a phone and during an in-person consultation.
 
-**Frontend.** Light and dark theme synced with `localStorage` and the system preference. Inline form validation with live error messages. ARIA roles and live regions for screen readers. `prefers-reduced-motion` support. No external dependency beyond Google's `google.script.run` bridge.
+**Frontend.** The interface syncs with the 17-theme switcher via `localStorage` (defaulting to `rens-courses-dark`), provides inline form validation with live error messages, includes ARIA roles, live regions, and `prefers-reduced-motion` support, and relies on no external dependency beyond Google's `google.script.run` bridge.
 
 ## Material Mailer
 
@@ -314,13 +331,13 @@ The Material Mailer is a private Google Apps Script, deployed as a time-driven t
 
 **How it works.** On each trigger the script fetches the per-course RSS feed that the Python sidecar generated at build time. It parses the feed's `<item>` GUIDs against a persistent log sheet. Any GUID not already logged is new. The script renders a dark-themed HTML email in the course site's visual identity, BCC-sends it to every address in the `Emails` sheet, then appends the GUID to the log. `SpreadsheetApp.flush()` forces a write after each send, so a mid-run timeout never causes a duplicate email.
 
-**Configuration.** A `Config` sheet holds key-value pairs: `RSS_URL`, `COURSE_NAME`, `SENDER_NAME`, `SENDER_EMAIL` (an optional Google Group proxy), and `UNSUBSCRIBE_URL`. A new course is a new workbook with its own config and trigger. No code change needed.
+**Configuration.** A `Config` sheet holds key-value pairs: `RSS_URL`, `COURSE_NAME`, `SENDER_NAME`, `SENDER_EMAIL` (an optional Google Group proxy), and `UNSUBSCRIBE_URL`. A new course is a new workbook with its own config and trigger. No code change is needed.
 
 **Send order and throttling.** An RSS feed lists newest first, so the script reverses the array and materials send in chronological order. "Lab 1" arrives before "Lab 2". A configurable timeout between sends, 5 seconds by default, prevents Gmail spam-filter drops on a large batch.
 
-**Proxy sender.** When `SENDER_EMAIL` holds a Google Group address, email originates from the group instead of the instructor's personal account. `replyTo` points at the same address, so a student reply reaches the shared inbox.
+**Proxy sender.** When `SENDER_EMAIL` holds a Google Group address, outgoing mail uses the group address and sets `replyTo` to that shared inbox.
 
-**Email template.** GitHub-dark colors, so `#0d1117` background, `#161b22` card, and `#ef4444` accent. Table-based layout for maximum email-client compatibility. The subtitle renders in monospace with a `//` prefix when present. The footer identifies the course and suppresses replies.
+**Email template.** GitHub-dark colors, so `#0d1117` background, `#161b22` card, and `#ef4444` accent. It uses a table-based layout for email-client compatibility. The subtitle renders in monospace with a `//` prefix when present. The footer identifies the course and suppresses replies.
 
 ## Contributing
 
@@ -335,7 +352,7 @@ Contributions are welcome under the terms of the license. You may clone or fork 
 3. Make your changes, then run the gates in [TESTING.md](./TESTING.md).
 4. Submit a pull request.
 
-For step 3, `dotnet run` starts a development server and does not exit. Use it to look at your change in a browser. Use the commands in [TESTING.md](./TESTING.md) to actually verify it.
+For step 3, `dotnet run` starts a development server and does not exit. Use it to look at your change in a browser. Use the commands in [TESTING.md](./TESTING.md) to verify it.
 
 ### Commit Messages
 

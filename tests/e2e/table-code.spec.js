@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { CELL_CODE, buildTableCodeMarkup } = require('../fixtures/table-code-fixtures');
+const { ARTICLE_ROUTE } = require('../fixtures/site/routes');
 
 /**
  * These tests measure the real stylesheet against a permanent in-memory article,
@@ -125,4 +126,29 @@ test.describe('inline code in a table cell', () => {
             fs.writeFileSync(path.join(evidenceDir, 'measurements.txt'), lines.join('\n') + '\n');
         }
     });
+});
+
+test.describe('Wide table and code block sideways scroll cues (B-013) @mobile', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route('**/service-worker.js', route => route.abort());
+  });
+
+  test('overflowing prose tables and pre blocks expose scroll cues without page-level overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(ARTICLE_ROUTE, { waitUntil: 'networkidle' });
+    await page.waitForSelector('.code-wrapper pre', { timeout: 5000 });
+    const result = await page.evaluate(() => {
+      const overflowing = [...document.querySelectorAll('.prose table, .prose pre')]
+        .filter(el => el.scrollWidth > el.clientWidth + 1);
+      return {
+        pageScrollWidth: document.documentElement.scrollWidth,
+        pageClientWidth: document.documentElement.clientWidth,
+        overflowingCount: overflowing.length,
+        hasRightCue: overflowing.some(el => el.getAttribute('data-overflow-right') === 'true')
+      };
+    });
+    expect(result.pageScrollWidth).toBeLessThanOrEqual(result.pageClientWidth);
+    expect(result.overflowingCount).toBeGreaterThan(0);
+    expect(result.hasRightCue).toBe(true);
+  });
 });

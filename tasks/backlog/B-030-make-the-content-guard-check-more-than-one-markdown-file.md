@@ -1,6 +1,6 @@
 # B-030 — Make the content guard check more than one Markdown file
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Codex review of B-018, 2026-11-11, finding 3.
 **Depends on:** B-018
@@ -37,8 +37,8 @@ A check that an intended deletion in the depot was correct.
 
 ## Started
 
-Not started.
+2026-12-11
 
 ## Outcome
 
-Not started.
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

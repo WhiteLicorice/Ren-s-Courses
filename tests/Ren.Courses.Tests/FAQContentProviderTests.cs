@@ -157,7 +157,7 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 8. GetAllTags with multiple tags per post — all tags included
+    // 8. GetAllTags with multiple tags per post (all tags included)
     // ----------------------------------------------------------------
     [Fact]
     public void GetAllTags_MultiTagPost_AllTagsIncluded()
@@ -185,35 +185,49 @@ public class FAQContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 9. Showcase mode — includes post before term start
+    // 9. Showcase mode: includes post before term start
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesPostBeforeTerm()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-a", new DateTime(2025, 6, 1));
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-a", new DateTime(2025, 6, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------
-    // 10. Showcase mode — includes future post
+    // 10. Showcase mode: includes future post
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_ShowcaseMode_IncludesFuturePost()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
-        var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-a", new DateTime(2026, 9, 1));
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-a", new DateTime(2026, 9, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+            var result = provider.GetVisiblePosts(new[] { post });
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
     }
 
     // ----------------------------------------------------------------
@@ -264,14 +278,52 @@ public class FAQContentProviderTests
     [Fact]
     public void GetVisiblePosts_InactiveCourseTag_ShowcaseMode_Visible()
     {
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            var provider = CreateEmptyProvider();
+            var post = MakeFaqPost("fixture-course-c", new DateTime(2026, 3, 1));
+
+            var result = provider.GetVisiblePosts(new[] { post });
+
+            Assert.Contains(post, result);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    // ----------------------------------------------------------------
+    // 15. Omitted Published (default) resolves deterministically via LocalNow
+    // ----------------------------------------------------------------
+    [Fact]
+    public void GetVisiblePosts_OmittedPublished_UsesFrozenLocalNowDeterministically()
+    {
         var provider = CreateEmptyProvider();
-        var post = MakeFaqPost("fixture-course-c", new DateTime(2026, 3, 1));
+        var omitted = new Post<FAQFrontmatter>
+        {
+            FrontMatter = new FAQFrontmatter
+            {
+                Question = "Omitted published date",
+                Tags = new List<string> { "fixture-course-a" },
+            },
+            Url = "faq-omitted",
+            HtmlContent = "<p>Answer</p>",
+        };
+        var earlier = MakeFaqPost("fixture-course-a", new DateTime(2026, 2, 1));
 
-        var result = provider.GetVisiblePosts(new[] { post });
+        // Inside term window: omitted Published resolves to frozen LocalNow (2026-03-15 18:00 PHT)
+        var inTerm = provider.GetVisiblePosts(new[] { omitted, earlier }).ToList();
+        Assert.Equal(2, inTerm.Count);
+        Assert.Same(earlier, inTerm[0]);
+        Assert.Same(omitted, inTerm[1]);
 
-        BuildTimeProvider.IsShowcaseMode = false;
-        Assert.Contains(post, result);
+        // Before term start: omitted Published resolves to localNow < localTermStart -> excluded
+        var beforeTermUtc = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+        var preTerm = provider.GetVisiblePosts(new[] { omitted }, false, beforeTermUtc).ToList();
+        Assert.Empty(preTerm);
     }
 
     // ----------------------------------------------------------------

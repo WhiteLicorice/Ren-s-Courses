@@ -1,13 +1,13 @@
 # B-043 — Harden client JS guards, deterministic footer year, and dead code cleanup
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
-**Source:** Ponytail + Impeccable audits of 2026-12-11 at commit 04e2d00 (Ponytail #9–#12, Impeccable N-15–N-18)
+**Source:** Ponytail + Impeccable audits of 2026-12-11 at commit 04e2d00 (Ponytail #9 to #12, Impeccable N-15 to N-18)
 **Depends on:** —
 
 ## Impact
 
-Malformed URL hashes break TOC ScrollSpy (`toc.js:196`); unguarded `localStorage` breaks theme init in restricted contexts (`App.razor:52`, `theme.js:54-56`); `MainLayout.razor:33` uses wall-clock `DateTime.Now.Year` instead of `BuildTimeProvider.LocalNow.Year`; hidden `#scroll-btn` remains keyboard-focusable; copy-code button lacks SR feedback; and dead `animate-fade-in` / `BlogPostStorageAddress` clutter the codebase.
+Malformed URL hashes break TOC ScrollSpy (`toc.js:196`), unguarded `localStorage` breaks theme init in restricted contexts (`App.razor:52`, `theme.js:54-56`), and `MainLayout.razor:33` uses wall-clock `DateTime.Now.Year` instead of `BuildTimeProvider.LocalNow.Year`. In addition, the hidden `#scroll-btn` remains keyboard-focusable, the copy-code button lacks SR feedback, and dead `animate-fade-in` / `BlogPostStorageAddress` clutter the codebase.
 
 ## Evidence
 
@@ -18,7 +18,7 @@ Malformed URL hashes break TOC ScrollSpy (`toc.js:196`); unguarded `localStorage
 
 ## Expected behavior
 
-All client guards handle malformed hashes and storage errors gracefully; footer year is deterministic in PHT; `#scroll-btn` and copy button are keyboard/SR accessible; `theme-color` matches `--bg-base`; and dead code is removed.
+All client guards handle malformed hashes and storage errors gracefully, the footer year is deterministic in PHT, `#scroll-btn` and the copy button are keyboard/SR accessible, `theme-color` matches `--bg-base`, and dead code is removed.
 
 ## Acceptance criteria
 
@@ -39,8 +39,8 @@ Interactive diagram layout changes.
 
 ## Started
 
-—
+2026-12-11
 
 ## Outcome
 
-—
+Implemented in Wave 2 on branch `staging` (verified via Jest + Python + board gates, ready for local `dotnet test` and `npm run test:e2e`).

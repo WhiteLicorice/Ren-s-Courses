@@ -48,7 +48,8 @@ builder.Services.AddBlazorStaticService(opt =>
     // wwwroot/pdfs reaches the output with the rest of wwwroot. A layout that
     // generates its PDFs elsewhere publishes them to the same pdfs/ URL.
     if (!siteLayout.PublishesPdfsFromWwwroot)
-        opt.ContentToCopyToOutput.Add(new ContentToCopy(siteLayout.PdfOutputDirectory, "pdfs"));
+        opt.ContentToCopyToOutput.Add(new ContentToCopy(
+            Path.Combine(contentRootPath, siteLayout.PdfOutputDirectory), "pdfs"));
 })
 .AddBlazorStaticContentService<CourseFrontMatter>(opt =>
 {
@@ -56,7 +57,8 @@ builder.Services.AddBlazorStaticService(opt =>
     opt.Tags.TagsPageUrl = WebsiteKeys.Materials.TagPageUrl;
     opt.PageUrl = WebsiteKeys.Materials.UrlPrefix;
     opt.AfterContentParsedAndAddedAction = (svc, content) =>
-        WebsiteKeys.PrepareArticlePages(svc, content, siteLayout.MaterialsDirectory);
+        WebsiteKeys.PrepareArticlePages(
+            svc, content, Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.MaterialsDirectory)));
 })
 .AddBlazorStaticContentService<ProjectFrontMatter>(opt =>
 {
@@ -100,6 +102,8 @@ await holidaysProvider.InitializeAsync();
 builder.Services.AddSingleton(holidaysProvider);
 
 builder.Services.AddSingleton<CourseContentProvider>();
+builder.Services.AddSingleton(new CourseMetadataProvider(
+    Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.CoursesDirectory))));
 builder.Services.AddSingleton<FAQContentProvider>();
 builder.Services.AddSingleton<BookingContentProvider>();
 builder.Services.AddSingleton<FrontmatterStatusService>();
@@ -140,7 +144,7 @@ builder.Services.AddSingleton(new MenuConfigService(menuFilePath));
 var app = builder.Build();
 
 // Run PDF generation before middleware and BlazorStatic.
-// Must not fail the build — catch all exceptions and log warnings.
+// Must not fail the build. Catch all exceptions and log warnings.
 try
 {
     var pdfGenerator = app.Services.GetRequiredService<PdfGeneratorService>();
@@ -171,7 +175,8 @@ app.MapRazorComponents<App>();
 if (!isDevelopment)
     ProductionOutput.Reset(contentRootPath, siteLayout.OutputFolderName);
 
-app.UseBlazorStaticGenerator(shutdownApp: !app.Environment.IsDevelopment());
+siteLayout.RunWithContentWorkingDirectory(() =>
+    app.UseBlazorStaticGenerator(shutdownApp: !app.Environment.IsDevelopment()));
 
 app.Run();
 
@@ -216,12 +221,45 @@ internal sealed record SiteLayout(
         ? Path.Combine(AppContext.BaseDirectory, "Content", "Materials")
         : Path.Combine(ContentRoot, "Materials");
 
-    // BlazorStatic resolves a relative ContentPath against the bin folder. Production
-    // and the relative fixture use that relative path. The absolute e2e fixture does
-    // not copy its tree to bin, so it passes an absolute path.
+    internal string CoursesDirectory => this == RelativeFixture
+        ? Path.Combine(AppContext.BaseDirectory, "Content", "Courses")
+        : Path.Combine(ContentRoot, "Courses");
+
+    // BlazorStatic resolves a relative ContentPath against the bin folder when parsing
+    // posts, but UseBlazorStaticContent passes Path.GetFullPath(ContentPath) to
+    // PhysicalFileProvider against Environment.CurrentDirectory. Production and the
+    // relative fixture use that relative path. The absolute e2e fixture does not copy
+    // its tree to bin, so it passes an absolute path.
     internal string ContentPathFor(string contentRootPath) => this == EndToEndFixture
         ? Path.GetFullPath(Path.Combine(contentRootPath, ContentRoot))
         : ContentRoot;
+
+    internal string? ContentWorkingDirectory => this == RelativeFixture
+        ? AppContext.BaseDirectory
+        : null;
+
+    internal void RunWithContentWorkingDirectory(Action action) =>
+        RunWithContentWorkingDirectory(action, ContentWorkingDirectory);
+
+    internal static void RunWithContentWorkingDirectory(Action action, string? targetDirectory)
+    {
+        if (targetDirectory is null)
+        {
+            action();
+            return;
+        }
+
+        var previousDirectory = Environment.CurrentDirectory;
+        Environment.CurrentDirectory = targetDirectory;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previousDirectory;
+        }
+    }
 
     internal bool PublishesPdfsFromWwwroot => PdfOutputDirectory == Production.PdfOutputDirectory;
 
@@ -275,11 +313,14 @@ internal static class ProductionOutput
             throw new InvalidOperationException($"Refusing unknown output folder: '{folderName}'");
 
         var fullContentRoot = Path.GetFullPath(contentRootPath);
+        var contentRootRoot = Path.GetPathRoot(fullContentRoot);
+        if (!string.Equals(fullContentRoot, contentRootRoot, StringComparison.OrdinalIgnoreCase))
+            fullContentRoot = Path.TrimEndingDirectorySeparator(fullContentRoot);
         var outputPath = Path.GetFullPath(Path.Combine(fullContentRoot, folderName));
         var pathRoot = Path.GetPathRoot(outputPath);
         var parentPath = Directory.GetParent(outputPath)?.FullName;
 
-        if (string.Equals(fullContentRoot, Path.GetPathRoot(fullContentRoot), StringComparison.OrdinalIgnoreCase)
+        if (string.Equals(fullContentRoot, contentRootRoot, StringComparison.OrdinalIgnoreCase)
             || string.Equals(Path.GetFileName(fullContentRoot), folderName, StringComparison.OrdinalIgnoreCase)
             || string.IsNullOrWhiteSpace(parentPath)
             || string.Equals(outputPath, pathRoot, StringComparison.OrdinalIgnoreCase)
@@ -297,8 +338,7 @@ public static class WebsiteKeys
     public const string GitHubRepo = "https://github.com/WhiteLicorice/Ren-s-Courses";
     public const string AuthorGitHub = "https://github.com/WhiteLicorice";
     public const string Title = "Ren's Courses";
-    public const string BlogPostStorageAddress = $"{GitHubRepo}/tree/main/Content/Blog";
-    public static string BlogLead { get; set; } = "Ren's Courses is a headless Learning Management System designed for CS units I handle under the University of the Philippines Visayas, Division of Physical Sciences and Mathematics. All rights reserved.";
+    public static string BlogLead { get; set; } = "Ren's Courses is a headless Learning Management System designed for CS units I handle under the University of the Philippines Visayas, Division of Physical Sciences and Mathematics.";
 
     public static string VersionedAsset(string path)
     {
@@ -310,21 +350,42 @@ public static class WebsiteKeys
         return $"{path}?v={hash}";
     }
 
-    private static string? FindAsset(string path)
+    internal static string? FindAsset(string? path)
     {
-        var relativePath = Path.Combine("wwwroot", path.Replace('/', Path.DirectorySeparatorChar));
-        var workingDirectoryPath = Path.GetFullPath(relativePath);
-        if (File.Exists(workingDirectoryPath)) return workingDirectoryPath;
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        if (path.Contains('\\', StringComparison.Ordinal)
+            || path.Contains('?', StringComparison.Ordinal)
+            || path.Contains('#', StringComparison.Ordinal))
+            return null;
+        if (Path.IsPathRooted(path) || path.StartsWith('/'))
+            return null;
+
+        var normalized = path.Replace('/', Path.DirectorySeparatorChar);
+        if (TryResolveContainedAsset(Directory.GetCurrentDirectory(), normalized) is { } workingDirectoryPath)
+            return workingDirectoryPath;
 
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
              directory is not null;
              directory = directory.Parent)
         {
-            var candidate = Path.Combine(directory.FullName, relativePath);
-            if (File.Exists(candidate)) return candidate;
+            if (TryResolveContainedAsset(directory.FullName, normalized) is { } candidate)
+                return candidate;
         }
 
         return null;
+    }
+
+    private static string? TryResolveContainedAsset(string baseDir, string normalized)
+    {
+        var wwwrootRoot = Path.GetFullPath(Path.Combine(baseDir, "wwwroot"));
+        var candidate = Path.GetFullPath(Path.Combine(wwwrootRoot, normalized));
+        var relative = Path.GetRelativePath(wwwrootRoot, candidate);
+        if (Path.IsPathRooted(relative)
+            || relative.Equals("..", StringComparison.Ordinal)
+            || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            return null;
+
+        return File.Exists(candidate) ? candidate : null;
     }
 
     // Non-empty placeholder for content types where individual pages are not needed.
@@ -389,15 +450,84 @@ public static class WebsiteKeys
     // visible (inactive course, future release, or out-of-window untagged post).
     // Listing and tag pages are untouched. Mirrors CourseContentProvider.GetVisiblePosts.
     internal static void PrepareArticlePages(
-        BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService) =>
-        PrepareArticlePages(svc, contentService, Materials.SourcePath);
-
-    internal static void PrepareArticlePages(
         BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService,
         string materialsDirectory)
     {
         MaterialLayout.Normalize(svc, contentService, materialsDirectory);
         RemoveHiddenArticlePages(svc, contentService);
+        AddEffectiveTagPages(svc, contentService);
+    }
+
+    internal static void AddEffectiveTagPages(
+        BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService)
+    {
+        if (!contentService.Options.Tags.AddTagPagesFromPosts)
+            return;
+
+        var tagPageUrl = contentService.Options.Tags.TagsPageUrl;
+        if (string.IsNullOrWhiteSpace(tagPageUrl))
+            return;
+
+        var normalizedTagPageUrl = tagPageUrl.TrimEnd('/');
+        var visiblePosts = new CourseContentProvider(contentService).GetVisiblePosts().ToList();
+        var rawRouteKeys = visiblePosts
+            .SelectMany(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
+            .ToList();
+
+        foreach (var rawKey in rawRouteKeys)
+        {
+            if (Path.IsPathRooted(rawKey)
+                || !CourseIdentity.IsValidRouteKey(rawKey)
+                || MaterialLayout.UrlSlugProblem(rawKey) is not null)
+            {
+                var problem = MaterialLayout.UrlSlugProblem(rawKey) ?? "invalid route key";
+                throw new InvalidOperationException(
+                    $"Invalid tag route key '{rawKey}': {problem}.");
+            }
+        }
+
+        var routeKeys = rawRouteKeys
+            .Select(k => k.ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToList();
+        var visibleKeySet = routeKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var prefix = normalizedTagPageUrl + "/";
+        var stalePages = svc.Options.PagesToGenerate
+            .Where(p => p.Url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && !visibleKeySet.Contains(p.Url[prefix.Length..]))
+            .ToList();
+        foreach (var stale in stalePages)
+            svc.Options.PagesToGenerate.Remove(stale);
+
+        var existing = svc.Options.PagesToGenerate
+            .Select(p => p.Url)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var tagPageRoot = Path.GetFullPath(normalizedTagPageUrl);
+        foreach (var key in routeKeys)
+        {
+            var outputFile = Path.Combine(normalizedTagPageUrl, $"{key}.html");
+            var fullOutputPath = Path.GetFullPath(outputFile);
+            var relativeOutputPath = Path.GetRelativePath(tagPageRoot, fullOutputPath);
+            if (Path.IsPathRooted(relativeOutputPath)
+                || relativeOutputPath.Equals("..", StringComparison.Ordinal)
+                || relativeOutputPath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"Tag route key '{key}' resolves outside '{normalizedTagPageUrl}'.");
+            }
+
+            var url = $"{normalizedTagPageUrl}/{key}";
+            if (existing.Add(url))
+            {
+                svc.Options.PagesToGenerate.Add(new PageToGenerate(
+                    url,
+                    outputFile,
+                    null));
+            }
+        }
     }
 
     internal static void RemoveHiddenArticlePages(

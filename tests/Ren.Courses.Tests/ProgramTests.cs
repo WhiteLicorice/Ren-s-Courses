@@ -1,5 +1,12 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using BlazorStatic;
+using BlazorStatic.Services;
+using Microsoft.Extensions.FileProviders;
+
 namespace Ren.Courses.Tests;
 
+[Collection("BuildTimeProvider")]
 public class ProgramTests
 {
     [Fact]
@@ -8,6 +15,17 @@ public class ProgramTests
         using var fixture = new OutputFixture();
 
         var outputPath = ResolveProductionOutputPath(fixture.Root);
+
+        Assert.Equal(Path.Combine(fixture.Root, "output"), outputPath);
+    }
+
+    [Fact]
+    public void ResolveProductionOutputPath_accepts_content_root_with_trailing_separator()
+    {
+        using var fixture = new OutputFixture();
+        var rootWithTrailingSeparator = fixture.Root + Path.DirectorySeparatorChar;
+
+        var outputPath = ResolveProductionOutputPath(rootWithTrailingSeparator);
 
         Assert.Equal(Path.Combine(fixture.Root, "output"), outputPath);
     }
@@ -195,6 +213,29 @@ public class ProgramTests
     }
 
     [Fact]
+    public void SiteLayout_relative_fixture_sets_content_working_directory_to_base_directory()
+    {
+        Assert.Null(SiteLayout.Production.ContentWorkingDirectory);
+        Assert.Null(SiteLayout.EndToEndFixture.ContentWorkingDirectory);
+        Assert.Equal(AppContext.BaseDirectory, SiteLayout.RelativeFixture.ContentWorkingDirectory);
+    }
+
+    [Fact]
+    public void SiteLayout_production_and_e2e_do_not_change_content_working_directory()
+    {
+        var original = Environment.CurrentDirectory;
+        string? observedProduction = null;
+        string? observedE2e = null;
+
+        SiteLayout.Production.RunWithContentWorkingDirectory(() => observedProduction = Environment.CurrentDirectory);
+        SiteLayout.EndToEndFixture.RunWithContentWorkingDirectory(() => observedE2e = Environment.CurrentDirectory);
+
+        Assert.Equal(original, observedProduction);
+        Assert.Equal(original, observedE2e);
+        Assert.Equal(original, Environment.CurrentDirectory);
+    }
+
+    [Fact]
     public void SiteLayout_e2e_content_root_holds_every_content_type()
     {
         var root = Path.Combine(RepoPaths.Root, SiteLayout.EndToEndFixture.ContentRoot);
@@ -203,6 +244,89 @@ public class ProgramTests
             var path = Path.Combine(root, folder);
             Assert.True(Directory.Exists(path), $"Missing fixture folder {path}");
             Assert.NotEmpty(Directory.GetFiles(path, "*.md", SearchOption.AllDirectories));
+        }
+    }
+
+    [Fact]
+    public void PrepareArticlePages_relative_materials_directory_resolves_against_content_root_not_cwd()
+    {
+        using var contentFixture = new OutputFixture();
+        using var otherCwd = new OutputFixture();
+
+        var expectedMaterialsRoot = Path.GetFullPath(
+            Path.Combine(contentFixture.Root, SiteLayout.Production.MaterialsDirectory));
+        var imageFullPath = Path.Combine(expectedMaterialsRoot, "nested-unit", "diagram.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(imageFullPath)!);
+        File.WriteAllText(imageFullPath, "png");
+
+        var originalCwd = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = otherCwd.Root;
+
+            var resolved = Path.GetFullPath(
+                Path.Combine(contentFixture.Root, SiteLayout.Production.MaterialsDirectory));
+            Assert.Equal(expectedMaterialsRoot, resolved);
+            Assert.DoesNotContain(otherCwd.Root, resolved, StringComparison.OrdinalIgnoreCase);
+
+            var resolvedRelativeFixture = Path.GetFullPath(
+                Path.Combine(contentFixture.Root, SiteLayout.RelativeFixture.MaterialsDirectory));
+            Assert.Equal(Path.GetFullPath(SiteLayout.RelativeFixture.MaterialsDirectory), resolvedRelativeFixture);
+
+            var options = new BlazorStaticOptions();
+            options.PagesToGenerate.Add(new PageToGenerate(
+                "articles/nested-unit/fixture-lesson",
+                Path.Combine("articles", "nested-unit", "fixture-lesson.html"),
+                null));
+            options.ContentToCopyToOutput.Add(new ContentToCopy(
+                "Content/Materials/nested-unit/diagram.png",
+                "Content/Materials/nested-unit/diagram.png"));
+
+            var svc = (BlazorStaticService)RuntimeHelpers.GetUninitializedObject(typeof(BlazorStaticService));
+            var svcOptionsField = typeof(BlazorStaticService)
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .First(f => f.FieldType == typeof(BlazorStaticOptions));
+            svcOptionsField.SetValue(svc, options);
+
+            var contentSvc = (BlazorStaticContentService<CourseFrontMatter>)RuntimeHelpers.GetUninitializedObject(
+                typeof(BlazorStaticContentService<CourseFrontMatter>));
+            var contentOptions = new BlazorStaticContentOptions<CourseFrontMatter>
+            {
+                PageUrl = "articles",
+                ContentPath = "Content/Materials",
+            };
+            contentOptions.Tags.AddTagPagesFromPosts = false;
+            var contentOptionsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .First(f => f.FieldType == typeof(BlazorStaticContentOptions<CourseFrontMatter>));
+            contentOptionsField.SetValue(contentSvc, contentOptions);
+
+            var post = new Post<CourseFrontMatter>
+            {
+                Url = "nested-unit/fixture-lesson",
+                HtmlContent = $"<p><img src=\"{imageFullPath}\"></p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Fixture Lesson",
+                    Published = new DateTime(2026, 3, 1),
+                    Tags = ["fixture-course-a"],
+                },
+            };
+            var postsField = typeof(BlazorStaticContentService<CourseFrontMatter>)
+                .GetField("<Posts>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            postsField.SetValue(contentSvc, new List<Post<CourseFrontMatter>> { post });
+
+            WebsiteKeys.PrepareArticlePages(svc, contentSvc, resolved);
+
+            Assert.Equal("fixture-lesson", post.Url);
+            Assert.Contains("src=\"Content/Materials/nested-unit/diagram.png\"", post.HtmlContent);
+            Assert.Equal(
+                Path.Combine(contentFixture.Root, "Content", "Materials", "nested-unit", "diagram.png"),
+                options.ContentToCopyToOutput[0].SourcePath);
+        }
+        finally
+        {
+            Environment.CurrentDirectory = originalCwd;
         }
     }
 
@@ -225,6 +349,90 @@ public class ProgramTests
         public void Dispose()
         {
             if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
+        }
+    }
+}
+
+[Collection("BuildTimeProvider")]
+public class RelativeFixtureStartupTests
+{
+    private static readonly string[] ContentSubfolders =
+        ["Materials", "Projects", "Bookings", "Events", "FAQs", "Courses"];
+
+    [Fact]
+    public void RunWithContentWorkingDirectory_resolves_relative_content_without_repo_depot_checkout()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"ren-courses-b032-{Guid.NewGuid():N}");
+        var depotlessRepoRoot = Path.Combine(tempRoot, "repo");
+        var stagedBaseDir = Path.Combine(tempRoot, "bin");
+        Directory.CreateDirectory(Path.Combine(depotlessRepoRoot, "Content"));
+        File.WriteAllText(Path.Combine(depotlessRepoRoot, "Content", ".gitkeep"), "");
+
+        foreach (var folder in ContentSubfolders)
+        {
+            Directory.CreateDirectory(Path.Combine(stagedBaseDir, "Content", folder));
+        }
+
+        File.WriteAllText(
+            Path.Combine(stagedBaseDir, "Content", "Materials", "fixture-course-a-smoke.md"),
+            "---\ntitle: Fixture Smoke\ntags: [fixture-course-a]\n---\nFixture body");
+
+        var originalDirectory = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = depotlessRepoRoot;
+
+            Assert.Equal("Content", SiteLayout.RelativeFixture.ContentPathFor(depotlessRepoRoot));
+            Assert.StartsWith(AppContext.BaseDirectory, SiteLayout.RelativeFixture.MaterialsDirectory, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(AppContext.BaseDirectory, SiteLayout.RelativeFixture.CoursesDirectory, StringComparison.OrdinalIgnoreCase);
+            Assert.False(Directory.Exists(Path.Combine(depotlessRepoRoot, "Content", "Materials")));
+
+            var resolvedRoots = new List<string>();
+            SiteLayout.RunWithContentWorkingDirectory(() =>
+            {
+                foreach (var folder in new[] { "Materials", "Projects", "Bookings", "Events", "FAQs" })
+                {
+                    var fullPath = Path.GetFullPath($"Content/{folder}");
+                    using var provider = new PhysicalFileProvider(fullPath);
+                    Assert.True(provider.GetDirectoryContents("").Exists);
+                    resolvedRoots.Add(fullPath);
+                }
+
+                using var materialsProvider = new PhysicalFileProvider(Path.GetFullPath("Content/Materials"));
+                Assert.True(materialsProvider.GetFileInfo("fixture-course-a-smoke.md").Exists);
+            }, stagedBaseDir);
+
+            Assert.Equal(Path.GetFullPath(depotlessRepoRoot), Path.GetFullPath(Environment.CurrentDirectory));
+            Assert.All(resolvedRoots, root =>
+                Assert.StartsWith(Path.GetFullPath(Path.Combine(stagedBaseDir, "Content")), root, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            Environment.CurrentDirectory = originalDirectory;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RunWithContentWorkingDirectory_restores_directory_when_action_throws()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"ren-courses-b032-err-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempRoot);
+        var originalDirectory = Environment.CurrentDirectory;
+
+        try
+        {
+            Assert.Throws<InvalidOperationException>(() =>
+                SiteLayout.RunWithContentWorkingDirectory(
+                    () => throw new InvalidOperationException("boom"),
+                    tempRoot));
+
+            Assert.Equal(Path.GetFullPath(originalDirectory), Path.GetFullPath(Environment.CurrentDirectory));
+        }
+        finally
+        {
+            Environment.CurrentDirectory = originalDirectory;
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, recursive: true);
         }
     }
 }

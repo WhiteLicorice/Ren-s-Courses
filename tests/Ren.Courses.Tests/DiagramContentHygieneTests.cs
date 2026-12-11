@@ -236,6 +236,44 @@ public class DiagramContentHygieneTests
             RoundTrip(DiagramFixtures.WideFlowchartWithoutReflow())));
     }
 
+    [Theory]
+    [InlineData("flowchart LR\r\n  A --> B")]
+    [InlineData("graph TD;\r\n  A --> B")]
+    [InlineData("  flowchart\r\n  A --> B")]
+    [InlineData("flowchart RL ; \r\n  A --> B")]
+    public void CanReflow_MatchesCrLfFlowchartDeclarations(string mermaid)
+    {
+        Assert.True(DiagramNarrowDirection.CanReflow(mermaid));
+    }
+
+    [Fact]
+    public void Validate_CrLfFlowchartSteps_PassesValidation()
+    {
+        var diagram = new LearningDiagram
+        {
+            Key = "fixture-crlf-flow",
+            Title = "CRLF flowchart",
+            NarrowDirection = "TB",
+            Steps =
+            [
+                new()
+                {
+                    Title = "Step 1",
+                    Description = "Flowchart with CRLF endings.",
+                    Mermaid = "flowchart LR\r\n  A[Start] --> B[End]"
+                },
+                new()
+                {
+                    Title = "Step 2",
+                    Description = "Graph with trailing semicolon and CRLF endings.",
+                    Mermaid = "graph LR;\r\n  A[Start] --> B[End]"
+                }
+            ]
+        };
+
+        Assert.Empty(DiagramNarrowDirection.Validate(diagram));
+    }
+
     [Fact]
     public void EphemeralPost_RoundTripsNarrowDirection()
     {
@@ -250,7 +288,7 @@ public class DiagramContentHygieneTests
         Assert.Contains("narrowDirection: TB", post.RawMarkdown, StringComparison.Ordinal);
         var parsed = Assert.Single(post.FrontMatter.Diagrams);
         Assert.Equal("TB", parsed.NarrowDirection);
-        // The canonical source survives untouched; PDF generation reads this.
+        // The canonical source survives untouched because PDF generation reads this.
         Assert.Equal(diagram.Steps[0].Mermaid, parsed.Steps[0].Mermaid);
         Assert.StartsWith("flowchart LR", parsed.Steps[0].Mermaid, StringComparison.Ordinal);
     }

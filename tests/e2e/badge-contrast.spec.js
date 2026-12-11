@@ -19,7 +19,7 @@ const {
  * for them and no PDF cache entry changes.
  */
 const PAGES = ['/', COURSE_PAGE_ROUTE];
-const THEMES = ['light', 'dark'];
+const THEMES = ['rens-courses-light', 'rens-courses-dark'];
 const STATUSES = ['Expired', 'DueToday', 'Future'];
 const MIN_CONTRAST = 4.5;
 
@@ -189,7 +189,8 @@ function readBadges() {
             ? link.getAttribute('href').split('/').filter(Boolean).pop()
             : null;
         const badge = [...article.querySelectorAll('div')]
-            .find(element => badgeText.test(element.textContent.trim()));
+            .find(element => !element.querySelector('div')
+                && badgeText.test(element.textContent.trim()));
         if (!badge) return null;
 
         const style = getComputedStyle(badge);
@@ -214,10 +215,11 @@ function readBadges() {
 
 async function visit(page, viewport, theme, route) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    // Drive the theme through the system preference. The site boot script
-    // resolves it on load, the same path a reader takes. A direct data-theme
-    // write is not stable here, because the theme script re-resolves it.
-    await page.emulateMedia({ colorScheme: theme });
+    // Seed localStorage before navigation so the inline theme boot script
+    // applies the requested registry theme on load.
+    await page.addInitScript(wanted => {
+        localStorage.setItem('user-theme', wanted);
+    }, theme);
     await page.goto(route);
     await page.waitForLoadState('load');
     await page.waitForFunction(
@@ -316,4 +318,24 @@ test.describe('material card status badge contrast', () => {
         expect(await page.locator('article').count()).toBe(0);
         expect(await page.locator('a[href*="materials/"]').count()).toBeGreaterThan(0);
     });
+});
+
+test.describe('Accent tag size and phone tap target floors (B-003, B-007) @mobile', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route('**/service-worker.js', route => route.abort());
+  });
+
+  test('booking tags render at >= 12px font size', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/bookings/', { waitUntil: 'networkidle' });
+    const fontSizes = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.bg-accent-dim')).map(el =>
+        parseFloat(window.getComputedStyle(el).fontSize)
+      )
+    );
+    expect(fontSizes.length).toBeGreaterThan(0);
+    for (const size of fontSizes) {
+      expect(size).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

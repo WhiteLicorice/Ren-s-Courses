@@ -182,7 +182,7 @@ async function seedCache(cache, manifest, entries = {}) {
     }
 }
 
-function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fault = {} } = {}) {
+function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fault = {}, fetchImpl = null } = {}) {
     const caches = new MemoryCaches(fault);
     const listeners = new Map();
     const clients = [];
@@ -200,7 +200,8 @@ function createWorker({ manifest = manifestFor(), fetchFailures = new Set(), fau
     const context = {
         self,
         caches,
-        fetch: jest.fn(async request => {
+        fetch: jest.fn(async (request, init) => {
+            if (fetchImpl) return fetchImpl(request, init);
             const url = new URL(request.url || request, SCOPE);
             fetches.push(url.pathname);
             if (fetchFailures.has(url.pathname)) throw new Error(`fetch failed: ${url.pathname}`);
@@ -411,6 +412,50 @@ test('repair failure preserves existing bytes and leaves the error metadata acti
         failedBuildId: BUILD_ID,
     }));
     expect(reply.close).toHaveBeenCalled();
+});
+
+test.each([
+    ['invalid JSON', '{not-valid-json'],
+    ['mismatched schemaVersion', JSON.stringify({ ...manifestFor(BUILD_ID), schemaVersion: 999 })],
+    ['mismatched buildId', JSON.stringify(manifestFor(OLD_BUILD_ID))],
+])('repair overwrites cached manifest with %s and restores ready status', async (_label, corruptManifestBody) => {
+    const manifest = manifestFor(BUILD_ID, ['./', 'articles/about'], ['app.js', 'app.css']);
+    const worker = createWorker({ manifest });
+    const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+    await seedCache(cache, manifest);
+    await cache.put(new Request(urlFor('offline-manifest.json')), responseFor(corruptManifestBody, 'application/json'));
+    await seedMeta(worker.caches, readyMeta(BUILD_ID));
+
+    const beforeReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'get-offline-status' }, ports: [beforeReply] });
+    expect(beforeReply.postMessage).toHaveBeenCalledWith(expect.objectContaining({
+        state: 'error',
+        errorCode: 'cache-invalid',
+    }));
+
+    const repairReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'repair-offline-cache' }, ports: [repairReply] });
+
+    expect(repairReply.postMessage).toHaveBeenCalledWith({
+        type: 'offline-status',
+        state: 'ready',
+        buildId: BUILD_ID,
+        errorCode: null,
+        detail: null,
+    });
+    expect(repairReply.close).toHaveBeenCalled();
+
+    const afterReply = { postMessage: jest.fn(), close: jest.fn() };
+    await worker.dispatch('message', { data: { type: 'get-offline-status' }, ports: [afterReply] });
+    expect(afterReply.postMessage).toHaveBeenCalledWith({
+        type: 'offline-status',
+        state: 'ready',
+        buildId: BUILD_ID,
+        errorCode: null,
+        detail: null,
+    });
+    const storedManifest = await (await cache.match(new Request(urlFor('offline-manifest.json')))).json();
+    expect(storedManifest).toEqual(manifest);
 });
 
 test('client-detected failures persist through the private worker message', async () => {
@@ -720,4 +765,144 @@ test('a second install replaces a partial destination cache from an interrupted 
     }
     const response = await cachedResponse(worker.caches, BUILD_ID, 'app.js');
     expect(await response.text()).toBe('cached app.js');
+});
+
+test('offline navigation with query parameters hits cached route', async () => {
+    const worker = createWorker({ fetchFailures: new Set(['/articles/about']) });
+    const manifest = manifestFor();
+    const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+    await seedCache(cache, manifest);
+    await seedMeta(worker.caches, readyMeta());
+    const event = {
+        request: new Request(urlFor('articles/about?utm_source=newsletter&ref=123'), { mode: 'navigate' }),
+        respondWith: jest.fn(),
+    };
+
+    const fetchListener = worker.listeners.get('fetch');
+    fetchListener(event);
+    const response = await event.respondWith.mock.calls[0][0];
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('cached articles/about');
+});
+
+test('navigation handles rejected fetch and cleans up fallback timer without unhandled rejections', async () => {
+    const unhandled = [];
+    const onUnhandled = reason => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    try {
+        const worker = createWorker({ fetchFailures: new Set(['/articles/about']) });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+        const event = {
+            request: new Request(urlFor('articles/about'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const response = await event.respondWith.mock.calls[0][0];
+
+        // Allow microtasks to flush
+        await new Promise(resolve => setTimeout(resolve, 10));
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('cached articles/about');
+        expect(clearTimeoutSpy).toHaveBeenCalled();
+        expect(unhandled).toEqual([]);
+    } finally {
+        clearTimeoutSpy.mockRestore();
+        process.off('unhandledRejection', onUnhandled);
+    }
+});
+
+test('slow uncached navigation (>3s) is not aborted with synthetic 503', async () => {
+    jest.useFakeTimers();
+    try {
+        let capturedSignal = null;
+        const worker = createWorker({
+            fetchImpl: (request, init) => new Promise((resolve, reject) => {
+                capturedSignal = init?.signal || null;
+                if (capturedSignal) {
+                    capturedSignal.addEventListener('abort', () => {
+                        reject(new Error('AbortError'));
+                    });
+                }
+                setTimeout(() => {
+                    resolve(responseFor('slow uncached html', 'text/html'));
+                }, 5000);
+            }),
+        });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+
+        const event = {
+            request: new Request(urlFor('uncached-slow-page'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const responsePromise = event.respondWith.mock.calls[0][0];
+
+        // Advance past the 3s NAVIGATION_FALLBACK_TIMEOUT
+        await jest.advanceTimersByTimeAsync(3500);
+        expect(capturedSignal?.aborted).toBe(false);
+
+        // Advance to 5s when the slow network response arrives
+        await jest.advanceTimersByTimeAsync(2000);
+        const response = await responsePromise;
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('slow uncached html');
+        expect(capturedSignal?.aborted).toBe(false);
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
+test('slow cached navigation (>3s) falls back to cache and aborts network fetch', async () => {
+    jest.useFakeTimers();
+    try {
+        let capturedSignal = null;
+        const worker = createWorker({
+            fetchImpl: (request, init) => new Promise((resolve, reject) => {
+                capturedSignal = init?.signal || null;
+                if (capturedSignal) {
+                    capturedSignal.addEventListener('abort', () => {
+                        reject(new Error('AbortError'));
+                    });
+                }
+                setTimeout(() => {
+                    resolve(responseFor('slow network html', 'text/html'));
+                }, 5000);
+            }),
+        });
+        const manifest = manifestFor();
+        const cache = await worker.caches.open(`ren-courses-offline-${BUILD_ID}`);
+        await seedCache(cache, manifest);
+        await seedMeta(worker.caches, readyMeta());
+
+        const event = {
+            request: new Request(urlFor('articles/about'), { mode: 'navigate' }),
+            respondWith: jest.fn(),
+        };
+        const fetchListener = worker.listeners.get('fetch');
+        fetchListener(event);
+        const responsePromise = event.respondWith.mock.calls[0][0];
+
+        await jest.advanceTimersByTimeAsync(3100);
+        const response = await responsePromise;
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe('cached articles/about');
+        expect(capturedSignal?.aborted).toBe(true);
+    } finally {
+        jest.useRealTimers();
+    }
 });

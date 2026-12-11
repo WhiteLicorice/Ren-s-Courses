@@ -1,27 +1,96 @@
-@* Shared per-page course filter chip bar. Place above card grids, left-aligned.
-   Calls toggleCourseFilter(tag) / clearCourseFilter() from course-filter.js.
-   Callers pass tags derived from visible posts only, so inactive courses do
-   not appear as chip options. *@
+@* Shared per-page multi-select course filter chip bar.
+   Calls toggleCourseFilter(tag), clearCourseFilter(), and toggleAllCourseSections()
+   from course-filter.js. Callers pass tags derived from visible posts only, so
+   inactive courses do not appear as chip options. *@
+@using BlazorStaticMinimalBlog.Services
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider ServiceProvider
 
 @if (Tags.Any())
 {
-    <div class="flex flex-wrap items-center gap-2 mb-6">
-        @foreach (var tag in Tags)
-        {
-            <button onclick="toggleCourseFilter('@tag')" data-tag="@tag"
-                    class="course-filter-chip cursor-pointer rounded border border-border-muted bg-surface px-3 py-1 font-mono text-xs font-bold text-text-dim transition-all hover:border-accent/50 hover:text-accent hover:shadow-lg hover:shadow-accent/10">
-                #@tag
+    var metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
+
+    <div class="bg-surface border border-border-muted rounded-xl p-3 sm:p-4 mb-4">
+        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-dim mb-2.5">
+            <span>Courses</span>
+            <span class="font-medium normal-case tracking-normal">Toggle 1 or more</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by course">
+            <button type="button"
+                    id="course-filter-all"
+                    data-course-all
+                    onclick="clearCourseFilter()"
+                    aria-pressed="true"
+                    class="course-filter-all inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-accent bg-accent text-accent-contrast font-semibold text-xs sm:text-sm cursor-pointer transition-colors">
+                <span>All Courses</span>
+                @if (TotalCount > 0)
+                {
+                    <span class="font-mono text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-transparent border border-accent-contrast/40 text-accent-contrast" data-chip-count>@TotalCount</span>
+                }
             </button>
-        }
-        <button id="course-filter-clear" onclick="clearCourseFilter()"
-                style="display:none"
-                class="inline-flex cursor-pointer items-center rounded border border-red-500/30 bg-red-500/10 px-3 py-1 font-mono text-xs font-bold text-red-400 transition-all hover:border-red-500/60 hover:bg-red-500/20">
-            Show All
-        </button>
+
+            @foreach (var tag in Tags)
+            {
+                var metadata = metadataProvider?.GetMetadata(tag);
+                var label = CourseMetadataProvider.FormatChipLabel(tag, metadata);
+
+                <button type="button"
+                        onclick="toggleCourseFilter(this.dataset.tag)"
+                        data-tag="@tag"
+                        aria-pressed="false"
+                        class="course-filter-chip inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-mono font-medium text-xs sm:text-sm cursor-pointer transition-colors">
+                    <span>@label</span>
+                    @if (TagCounts is not null && TagCounts.TryGetValue(tag, out var count))
+                    {
+                        <span class="font-mono text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@count</span>
+                    }
+                </button>
+            }
+
+            <button type="button"
+                    id="course-filter-clear"
+                    onclick="clearCourseFilter()"
+                    style="display:none"
+                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-fail/40 bg-fail-bg font-mono text-xs font-bold text-fail cursor-pointer transition-colors hover:border-fail/70">
+                Show all
+            </button>
+        </div>
+    </div>
+}
+
+@if (ShowUtilityBar && TotalCount > 0)
+{
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm text-text-dim">
+        <span id="materials-count" class="font-mono tabular-nums" data-materials-count aria-live="polite">
+            @FormatMaterialCount(TotalCount)
+        </span>
+        <div class="flex items-center gap-2">
+            <button type="button"
+                    id="materials-toggle-all"
+                    data-materials-toggle-all
+                    onclick="toggleAllCourseSections()"
+                    aria-expanded="true"
+                    class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-surface text-text-main hover:bg-surface-hover font-medium text-xs sm:text-sm cursor-pointer transition-colors">
+                Collapse all
+            </button>
+        </div>
     </div>
 }
 
 @code {
     [Parameter, EditorRequired]
     public IReadOnlyList<string> Tags { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyDictionary<string, int>? TagCounts { get; set; }
+
+    [Parameter]
+    public int TotalCount { get; set; }
+
+    [Parameter]
+    public bool ShowUtilityBar { get; set; }
+
+    private static string FormatMaterialCount(int count) =>
+        count == 1 ? "1 material" : $"{count} materials";
 }

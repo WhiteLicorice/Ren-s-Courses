@@ -81,3 +81,37 @@ test('initialization is idempotent', () => {
 
     expect(document.querySelector('[data-submission-menu]').hasAttribute('data-open')).toBe(true);
 });
+
+test('Escape on document dismisses a hover-opened menu without stealing focus', () => {
+    buildMenu();
+    window.initSubmissionMenus();
+    const menu = document.querySelector('[data-submission-menu]');
+    const outside = document.getElementById('outside');
+    outside.focus();
+
+    menu.dispatchEvent(new Event('pointerenter'));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(menu.hasAttribute('data-open')).toBe(false);
+    expect(menu.hasAttribute('data-hover-suppressed')).toBe(true);
+    expect(document.activeElement).toBe(outside);
+
+    menu.dispatchEvent(new Event('pointerleave'));
+    expect(menu.hasAttribute('data-hover-suppressed')).toBe(false);
+});
+
+test('Escape on document does not suppress hover on an inactive menu', () => {
+    buildMenu();
+    window.initSubmissionMenus();
+    const menu = document.querySelector('[data-submission-menu]');
+    document.getElementById('outside').focus();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(menu.hasAttribute('data-hover-suppressed')).toBe(false);
+});
+
+test('initSubmissionMenus skips menus missing a trigger element without throwing', () => {
+    document.body.innerHTML = '<div data-submission-menu><div class="submission-menu-panel"></div></div>';
+    expect(() => window.initSubmissionMenus()).not.toThrow();
+});

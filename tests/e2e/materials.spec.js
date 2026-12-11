@@ -13,6 +13,12 @@ test.describe('Materials Tag Cloud (/materials)', () => {
     await page.waitForLoadState('load');
   });
 
+  test('renders exact "Materials for A.Y." lead copy', async ({ page }) => {
+    const lead = page.locator('p.text-text-dim').first();
+    await expect(lead).toBeVisible();
+    await expect(lead).toContainText(/Materials for A\.Y\. \d{4}-\d{4}\./);
+  });
+
   test('tag cloud renders with links to /materials/{tag}', async ({ page }) => {
     // Static output uses relative hrefs: href="materials/fixture-course-a" (no leading slash).
     const tagLinks = page.locator('a[href*="materials/"]');
@@ -32,7 +38,7 @@ test.describe('Materials Tag Cloud (/materials)', () => {
   test('clicking a tag card navigates to the filtered materials page', async ({ page }) => {
     const firstTagLink = page.locator('a[href*="materials/"]').first();
     const href = await firstTagLink.getAttribute('href');
-    // Relative href — no leading slash in static output.
+    // Relative href with no leading slash in static output.
     expect(href).toMatch(/materials\/[a-z0-9-]+/);
 
     await firstTagLink.click();
@@ -65,37 +71,60 @@ test.describe('Materials Filtered Page (/materials/fixture-course-a)', () => {
     expect(page.url()).toMatch(/\/materials\/?$/);
   });
 
-  test('post cards are visible', async ({ page }) => {
+  test('renders collapsible Moodle-style sections with horizontal activity rows', async ({ page }) => {
     // The fixture build freezes STATIC_GEN_TIME inside the term window, so the
-    // course's material is always visible.
-    const cards = page.locator('article');
-    await expect(cards.first()).toBeVisible({ timeout: 5000 });
-    expect(await cards.count()).toBeGreaterThan(0);
+    // course's materials are always visible inside <details open data-course-section>.
+    const sections = page.locator('details[data-course-section]');
+    await expect(sections.first()).toBeVisible({ timeout: 5000 });
+    expect(await sections.count()).toBeGreaterThan(0);
+    expect(await sections.first().evaluate(el => el.open)).toBe(true);
+
+    const rows = page.locator('article[data-course-tags]');
+    await expect(rows.first()).toBeVisible();
+    expect(await rows.count()).toBeGreaterThan(0);
+
+    // Card grid footer ($ ./read.sh) must no longer appear.
+    await expect(page.locator('body')).not.toContainText('./read.sh');
   });
 
-  test('post card title links to an article page', async ({ page }) => {
-    const cards = page.locator('article');
+  test('Collapse all / Expand all toggles collapsible material sections', async ({ page }) => {
+    const toggleBtn = page.locator('[data-materials-toggle-all]');
+    const firstSection = page.locator('details[data-course-section]').first();
+
+    await expect(toggleBtn).toBeVisible();
+    await expect(toggleBtn).toHaveText('Collapse all');
+
+    await toggleBtn.click();
+    await expect(toggleBtn).toHaveText('Expand all');
+    expect(await firstSection.evaluate(el => el.open)).toBe(false);
+
+    await toggleBtn.click();
+    await expect(toggleBtn).toHaveText('Collapse all');
+    expect(await firstSection.evaluate(el => el.open)).toBe(true);
+  });
+
+  test('activity row title links to an article page', async ({ page }) => {
+    const rows = page.locator('article[data-course-tags]');
     // Static output uses relative hrefs: href="articles/fixture-course-a-lab1" (no leading slash).
-    const firstCard = cards.first();
-    const postLink = firstCard.locator('a[href*="articles/"]').first();
+    const firstRow = rows.first();
+    const postLink = firstRow.locator('h3 a[href*="articles/"]').first();
     await expect(postLink).toBeVisible();
     const href = await postLink.getAttribute('href');
     expect(href).toMatch(/articles\//);
   });
 
-  test('clicking a post card title navigates to /articles/{slug}', async ({ page }) => {
-    const cards = page.locator('article');
-    const postLink = cards.first().locator('a[href*="articles/"]').first();
+  test('clicking an activity row title navigates to /articles/{slug}', async ({ page }) => {
+    const rows = page.locator('article[data-course-tags]');
+    const postLink = rows.first().locator('h3 a[href*="articles/"]').first();
     await postLink.click();
     await page.waitForURL(/\/articles\//);
     expect(page.url()).toContain('/articles/');
   });
 
-  test('post card shows a date and a primary tag badge', async ({ page }) => {
-    const cards = page.locator('article');
-    const firstCard = cards.first();
-    // Published date is rendered as a <time> element.
-    await expect(firstCard.locator('time')).toBeVisible();
+  test('activity row shows a material type label and published date', async ({ page }) => {
+    const firstRow = page.locator('article[data-course-tags]').first();
+    await expect(firstRow.locator('[data-material-type-label]')).toBeVisible();
+    await expect(firstRow.locator('time')).toBeVisible();
   });
 });
 
@@ -152,9 +181,9 @@ test.describe('Article Page (/articles/fixture-course-a-lab1)', () => {
   });
 
   test('unlabelled code blocks keep readable colors in light mode', async ({ page }) => {
-    await page.evaluate(() => localStorage.setItem('user-theme', 'light'));
+    await page.evaluate(() => localStorage.setItem('user-theme', 'rens-courses-light'));
     await page.reload();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'rens-courses-light');
     await page.waitForSelector('.code-wrapper', { timeout: 5000 });
 
     const code = page.locator('.code-wrapper pre').filter({ hasText: 'repo-root' });
@@ -175,9 +204,9 @@ test.describe('Article Page (/articles/fixture-course-a-lab1)', () => {
   });
 
   test('dragging a code scrollbar applies the accent state', async ({ page }) => {
-    await page.evaluate(() => localStorage.setItem('user-theme', 'light'));
+    await page.evaluate(() => localStorage.setItem('user-theme', 'rens-courses-light'));
     await page.reload();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'rens-courses-light');
     await page.waitForSelector('.code-wrapper', { timeout: 5000 });
 
     const code = page.locator('.code-wrapper pre').filter({ hasText: 'repo-root' });

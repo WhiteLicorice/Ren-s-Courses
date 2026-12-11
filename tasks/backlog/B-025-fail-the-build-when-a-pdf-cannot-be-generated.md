@@ -1,6 +1,6 @@
 # B-025 — Decide what the build does when a PDF cannot be generated
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** The orchestrator, 2026-11-11, from the B-021 and B-010 gate runs.
 **Depends on:** —
@@ -31,10 +31,10 @@ The generator lives in `RensMarkdownTemplates`. A generator change lands there f
 
 ## Acceptance criteria
 
-- [ ] The two unconfirmed claims above are confirmed or refuted, with the source quoted.
-- [ ] A failing test first for each behavior that changes.
-- [ ] The workflow cannot deploy with `unavailable` above 0 unless the owner chose that.
-- [ ] `PLAYBOOK.md` and `TESTING.md` record the host limit and the offline path.
+- [x] The two unconfirmed claims above are confirmed or refuted, with the source quoted.
+- [x] A failing test first for each behavior that changes.
+- [x] The workflow cannot deploy with `unavailable` above 0 unless the owner chose that.
+- [x] `PLAYBOOK.md` and `TESTING.md` record the host limit and the offline path.
 
 ## Verify
 
@@ -46,8 +46,11 @@ A mirror of the Tectonic bundle.
 
 ## Started
 
-Not started.
+Base commit: `1efb0c3` on `staging`.
 
 ## Outcome
 
-Not started.
+- Confirmed offline Tectonic support is already implemented in pinned `RensMarkdownTemplates` (`73177c3`): `PdfGeneratorService.cs:55-56,103-110,574-575,602-615` passes `--only-cached` when `PDF_TECTONIC_ONLY_CACHED=1` and reads `PDF_TECTONIC_CACHE_DIR`.
+- Added `.github/utils/check_pdf_generation.py` and 6 unit tests in `.github/utils/test_check_pdf_generation.py` verifying that `unavailable == 0` passes while `unavailable > 0` (including HTTP 429 failures), missing `PDF gen:` summaries, and `PDF generation failed.` fail with exit code 1.
+- Wired `check_pdf_generation.py` into both `Build for Netlify` and `Build for GitHub Pages` in `.github/workflows/build-and-publish.yml` (with `set -o pipefail` and `tee`) so CI aborts before deploying if any PDF is unavailable.
+- Documented the host 429 limit, offline cache path, and CI guard in `PLAYBOOK.md` and `TESTING.md`. Verified `.github/utils` Python tests (`68/68`), board validator (`49` records), board tests (`9/9`), conflict-marker check (`0` markers), and Jest (`16/16` suites, `297/297` tests).

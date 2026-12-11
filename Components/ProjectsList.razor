@@ -1,144 +1,166 @@
 @using BlazorStatic
-@using BlazorStatic.Services
 @using BlazorStaticMinimalBlog.Models
-@inject BlazorStaticContentService<ProjectFrontMatter> projectService
 
-<PostGrid Items="@Posts" Layout="PostGrid.PostGridLayout.Stack">
-    <CardTemplate Context="ctx">
-        @{
-            var post = (Post<ProjectFrontMatter>)ctx;
-            var project = post.FrontMatter;
-            bool hasThumbnail = !string.IsNullOrWhiteSpace(project.Thumbnail);
-        }
+@{
+    var yearGroups = (Posts ?? Enumerable.Empty<Post<ProjectFrontMatter>>())
+        .GroupBy(p => p.FrontMatter.SchoolYear)
+        .OrderByDescending(g => g.Key)
+        .ToList();
+}
 
-        <details
-            class="group bg-surface border border-border-muted rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-300">
+<div class="flex flex-col gap-4" data-showcase-sections>
+    @foreach (var yearGroup in yearGroups)
+    {
+        var yearItems = yearGroup
+            .OrderBy(p => p.FrontMatter.Title, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var schoolYearLabel = yearItems[0].FrontMatter.GetSchoolYear();
+        var uniqueCoursesInYear = yearItems
+            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
-            @* 1. SUMMARY *@
+        <details open
+            class="group bg-surface border border-border-muted rounded-xl overflow-hidden"
+            data-showcase-year-section="@schoolYearLabel">
+
             <summary
-                class="flex items-start justify-between p-6 cursor-pointer hover:bg-surface-hover transition-colors select-none list-none marker:hidden">
-
-                <div class="flex flex-col gap-2 flex-grow min-w-0">
-
-                    @* Tags (Top) *@
-                    @if (project.Tags != null && project.Tags.Any())
-                    {
-                        <div class="flex flex-wrap gap-2 mb-1">
-                            @foreach (var tag in project.Tags)
-                            {
-                                @* An anchor tag linking to the project filter *@
-                                <a href="projects/@tag" @onclick:stopPropagation
-                                    class="font-mono text-xs text-accent bg-accent-dim px-2 py-1 rounded border border-accent/20 hover:bg-accent hover:text-white transition-colors z-20 relative">
-                                    @tag
-                                </a>
-                            }
-                        </div>
-                    }
-
-                    @* Title *@
-                    <h3
-                        class="text-xl font-bold text-text-main font-mono group-hover:text-accent transition-colors leading-tight">
-                        <span
-                            class="text-accent opacity-50 group-open:opacity-100 transition-opacity mr-2">#</span>@project.Title
-                    </h3>
-
-                    @* META ROW: Authors (Left) & Batch (Right) *@
-                    <div class="flex items-end justify-between gap-4 mt-1">
-
-                        @* Authors (Left) *@
-                        <div class="flex flex-wrap gap-2 text-xs font-mono text-text-dim">
-                            @foreach (var author in project.GetAuthorObjects())
-                            {
-                                <span class="flex items-center gap-1 pl-1">
-                                    @* CHANGED: text-red-500 -> text-accent *@
-                                    <span class="text-accent">></span> @author.Name
-                                </span>
-                            }
-                        </div>
-
-                        @* Batch String (Right) *@
-                        <div class="flex items-center gap-2 text-[10px] text-text-dim font-mono shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-text-dim"></span>
-                            @project.GetSchoolYear()
-                        </div>
-                    </div>
-                </div>
-
-                @* Chevron *@
-                <div
-                    class="text-text-dim transition-transform duration-300 group-open:rotate-180 group-open:text-accent ml-4 mt-1 shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                class="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-3 px-4 py-3 min-h-[48px] cursor-pointer select-none bg-surface-hover/50 hover:bg-surface-hover transition-colors focus-visible:outline-offset-[-2px]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <svg class="w-4 h-4 text-text-dim shrink-0 transition-transform duration-150 group-open:rotate-90"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
                     </svg>
+                    <span
+                        class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent shrink-0">
+                        A.Y. @schoolYearLabel
+                    </span>
+                    <h2 class="text-sm sm:text-base font-semibold text-text-main truncate"
+                        data-showcase-section-courses>
+                        @(uniqueCoursesInYear.Any() ? string.Join(" · ", uniqueCoursesInYear) : $"A.Y. {schoolYearLabel}")
+                    </h2>
                 </div>
+                <span class="font-mono text-xs text-text-dim tabular-nums shrink-0" data-showcase-section-count>
+                    @FormatProjectCount(yearItems.Count)
+                </span>
             </summary>
 
-            @* 2. EXPANDED CONTENT *@
-            <div class="border-t border-border-muted bg-bg-base/30 animate-fade-in">
-                <div class="grid grid-cols-1 @(hasThumbnail ? "md:grid-cols-3" : "") gap-8 p-6">
+            <div class="divide-y divide-border-muted border-t border-border-muted">
+                @foreach (var post in yearItems)
+                {
+                    var project = post.FrontMatter;
+                    var projectTags = CourseIdentity.GetEffectiveCourseKeys(project.Tags, project.Type)
+                        .ToList();
+                    var authors = project.GetAuthorObjects()
+                        .Select(a => a.Name?.Trim())
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .ToList();
+                    var hasThumbnail = !string.IsNullOrWhiteSpace(project.Thumbnail);
+                    var hasDocs = !string.IsNullOrWhiteSpace(project.Docs);
+                    var hasRepo = !string.IsNullOrWhiteSpace(project.Repository);
 
-                    @* Image Area *@
-                    @if (hasThumbnail)
-                    {
-                        <div class="md:col-span-1">
-                            <div
-                                class="aspect-video w-full overflow-hidden rounded border border-border-muted relative group/img">
-                                <div
-                                    class="absolute inset-0 bg-accent/10 group-hover/img:bg-transparent transition-colors z-10">
-                                </div>
-                                <img src="@project.Thumbnail" alt="@project.Title"
-                                    class="w-full h-full object-cover transform group-hover/img:scale-105 transition-transform duration-500 opacity-80 group-hover/img:opacity-100"
-                                    loading="lazy" />
+                    <article class="p-4 sm:p-5 bg-surface flex flex-col gap-3"
+                        data-showcase-project
+                        data-year="@schoolYearLabel"
+                        data-courses="@string.Join("|", projectTags)">
+
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                @foreach (var tag in projectTags)
+                                {
+                                    <span
+                                        class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-accent-dim text-accent border border-accent/20">
+                                        @tag
+                                    </span>
+                                }
+                                <span
+                                    class="font-mono text-xs font-medium px-2 py-0.5 rounded-md bg-surface-hover text-text-dim border border-border-muted">
+                                    A.Y. @schoolYearLabel
+                                </span>
                             </div>
-                        </div>
-                    }
 
-                    @* Text & Links Area *@
-                    <div class="@(hasThumbnail ? "md:col-span-2" : "") flex flex-col h-full">
+                            <h3 class="text-base sm:text-lg font-bold text-text-main leading-snug mt-0.5">
+                                @project.Title
+                            </h3>
 
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-text-dim mb-3 font-mono">Abstract</h4>
-
-                        <p
-                            class="text-sm text-text-dim leading-relaxed pb-6 font-sans text-justify border-l-2 border-accent/30 pl-4">
-                            @project.Abstract
-                        </p>
-
-                        @* Links Footer *@
-                        <div class="mt-auto flex gap-6 text-sm font-mono pt-4 border-t border-border-muted/50">
-                            @if (!string.IsNullOrWhiteSpace(project.Docs))
+                            @if (authors.Any())
                             {
-                                <a href="@project.Docs" target="_blank" rel="noopener noreferrer"
-                                    class="flex items-center gap-2 text-text-dim hover:text-text-main transition-colors group/btn">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover/btn:text-accent"
-                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <span class="hidden sm:inline">Documentation</span>
-                                </a>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(project.Repository))
-                            {
-                                <a href="@project.Repository" target="_blank" rel="noopener noreferrer"
-                                    class="flex items-center gap-2 text-text-dim hover:text-text-main transition-colors group/btn">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover/btn:text-accent"
-                                        fill="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                                    </svg>
-                                    <span class="hidden sm:inline">Repository</span>
-                                </a>
+                                <div class="text-xs sm:text-sm font-mono text-text-dim">
+                                    @string.Join(" · ", authors)
+                                </div>
                             }
                         </div>
-                    </div>
-                </div>
+
+                        <div class="@(hasThumbnail ? "grid grid-cols-1 md:grid-cols-3 gap-4 items-start" : "")">
+                            @if (hasThumbnail)
+                            {
+                                <div class="md:col-span-1">
+                                    <div class="aspect-video w-full overflow-hidden rounded-lg border border-border-muted">
+                                        <img src="@project.Thumbnail" alt="@project.Title"
+                                            class="w-full h-full object-cover" loading="lazy" />
+                                    </div>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(project.Abstract))
+                            {
+                                <div class="@(hasThumbnail ? "md:col-span-2" : "")">
+                                    <p class="text-sm text-text-main leading-relaxed text-left border-l-2 border-accent/50 pl-3">
+                                        @project.Abstract
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        @if (hasDocs || hasRepo)
+                        {
+                            <div class="flex flex-wrap gap-2.5 pt-1">
+                                @if (hasDocs)
+                                {
+                                    <a href="@project.Docs" target="_blank" rel="noopener noreferrer" aria-label="Documentation for @project.Title"
+                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                            <polyline points="14 2 14 8 20 8" />
+                                        </svg>
+                                        <span>Documentation</span>
+                                    </a>
+                                }
+
+                                @if (hasRepo)
+                                {
+                                    <a href="@project.Repository" target="_blank" rel="noopener noreferrer" aria-label="Repository for @project.Title"
+                                        class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-lg border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent hover:border-accent/50 transition-colors text-xs sm:text-sm font-semibold">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="16 18 22 12 16 6" />
+                                            <polyline points="8 6 2 12 8 18" />
+                                        </svg>
+                                        <span>Repository</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
             </div>
         </details>
-    </CardTemplate>
-</PostGrid>
+    }
+
+    <div class="hidden p-7 text-center border border-dashed border-border-muted rounded-xl bg-surface text-text-dim text-sm"
+        data-showcase-empty role="status" hidden>
+        No projects match the selected school year and course filters.
+    </div>
+</div>
 
 @code {
     [Parameter] public IEnumerable<Post<ProjectFrontMatter>> Posts { get; set; } = new List<Post<ProjectFrontMatter>>();
+
+    private static string FormatProjectCount(int count) =>
+        count == 1 ? "1 project" : $"{count} projects";
 }

@@ -13,6 +13,8 @@ on:
         options: [auto, force]
         default: force
 
+permissions: {}
+
 # A late platform run and an external dispatch must not deploy at the same
 # time. A pending run replaces an older pending one, so only the newest queued
 # check survives. A running job is not cancelled.
@@ -27,11 +29,12 @@ env:
   # TODO: Configure these at the start of every academic year.
   TERM_START: "2026-08-01"
   TERM_END: "2026-12-31"
-  # Set to "true" to bypass term window and active-course filtering — all non-draft content visible.
+  # Set to "true" to bypass term window and active-course filtering so all non-draft content is visible.
   SHOWCASE_MODE: "false"
   # Comma-separated courses offered this term. Course-scoped content (bookings,
   # articles, calendar entries, FAQs) is hidden when no tag matches.
-  ACTIVE_COURSES: "cmsc-124,cmsc-131"
+  # Lecture and laboratory are tracked as separate courses (e.g., cmsc-124-lec vs cmsc-124-lab).
+  ACTIVE_COURSES: "cmsc-124-lec,cmsc-124-lab,cmsc-131-lab"
 
 jobs:
   # fastcron calls this workflow hourly. Most calls have nothing to publish,
@@ -41,19 +44,21 @@ jobs:
   # most events, so it is not the primary trigger.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
       build: ${{ steps.gate.outputs.build }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout material depot
         if: github.event_name != 'push' && github.event.inputs.mode != 'force'
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: WhiteLicorice/RensMaterialDepot
           ssh-key: ${{ secrets.MATERIAL_DEPOT_DEPLOY_KEY }}
@@ -70,7 +75,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/deployed"
           for branch in netlify-pages gh-pages; do
             out="$RUNNER_TEMP/deployed/$branch.txt"
-            content=$(gh api "repos/${{ github.repository }}/contents/build-metadata.txt?ref=$branch" --jq '.content' 2>/dev/null) || content=""
+            content=$(gh api "repos/$GITHUB_REPOSITORY/contents/build-metadata.txt?ref=$branch" --jq '.content' 2>/dev/null) || content=""
             if [ -n "$content" ]; then
               printf '%s' "$content" | base64 -d > "$out"
               echo "Fetched $branch metadata:"
@@ -83,7 +88,7 @@ jobs:
 
       - name: Setup Python
         if: github.event_name != 'push' && github.event.inputs.mode != 'force'
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -115,21 +120,23 @@ jobs:
     needs: check
     if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write 
+      contents: write
     steps:
       # OPTIMIZATION: Shallow fetch (fetch-depth: 1) speeds up checkout
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
           submodules: recursive
+          persist-credentials: false
 
       # The course materials live in the private depot. Clone it into Content
       # before any step reads it. A depot push reaches the site on the next
       # hourly fastcron dispatch, not at once.
       - name: Checkout material depot
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: WhiteLicorice/RensMaterialDepot
           ssh-key: ${{ secrets.MATERIAL_DEPOT_DEPLOY_KEY }}
@@ -137,6 +144,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           clean: true
+
+      - name: Check for merge conflict markers
+        run: |
+          bash .github/utils/check_conflict_markers.sh .
+          bash .github/utils/check_conflict_markers.sh Content
 
       - name: Verify material depot checkout
         run: bash .github/utils/check_content.sh
@@ -146,12 +158,12 @@ jobs:
       - name: Freeze Build Time
         run: |
           FROZEN_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          echo "STATIC_GEN_TIME=$FROZEN_TIME" >> $GITHUB_ENV
+          echo "STATIC_GEN_TIME=$FROZEN_TIME" >> "$GITHUB_ENV"
           echo "Time frozen at: $FROZEN_TIME"
 
       # --- SETUP NODE ---
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '26.1.0'
           cache: 'npm'
@@ -160,21 +172,21 @@ jobs:
             Dependencies/RensMarkdownTemplates/package-lock.json
 
       - name: Restore PDF toolchain cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             artifacts/pdf-toolchain
-            artifacts/tectonic-cache
+            Dependencies/RensMarkdownTemplates/artifacts/tectonic-cache
             Dependencies/RensMarkdownTemplates/artifacts/puppeteer
           key: ${{ runner.os }}-pdf-toolchain-${{ hashFiles('Dependencies/RensMarkdownTemplates/src/RensMarkdownTemplates/Models/ToolchainManifest.cs', 'Dependencies/RensMarkdownTemplates/package-lock.json') }}
 
       - name: Restore generated material PDF cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             artifacts/material-pdfs/state
             wwwroot/pdfs
-          key: ${{ runner.os }}-material-pdfs-${{ github.run_id }}
+          key: ${{ runner.os }}-material-pdfs-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ runner.os }}-material-pdfs-
 
@@ -182,21 +194,21 @@ jobs:
         run: npm ci
 
       # Playwright e2e is intentionally NOT run in CI: the suite takes too
-      # long for GitHub runners. CI covers jest + .NET + Python gates; run
+      # long for GitHub runners. CI covers jest, .NET, and Python gates. Run
       # `npm run test:e2e` locally before shipping (see AGENTS.md).
       - name: Run JS tests
         run: npm test -- --no-coverage --ci
 
       # --- SETUP DOTNET ---
       - name: Setup .NET 9 SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: 9.0.x
           cache: true
-          cache-dependency-path: '**/BlazorStaticMinimalBlog.csproj'
+          cache-dependency-path: '**/*.csproj'
 
       - name: Remove launchSettings.json
-        run: rm ${{ env.WEBAPP_PATH }}Properties/launchSettings.json
+        run: rm "${WEBAPP_PATH}Properties/launchSettings.json"
 
       - name: Run .NET tests
         run: dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj --configuration Release
@@ -205,7 +217,7 @@ jobs:
       # SIDECAR SETUP: PYTHON
       # =================================================================
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -217,13 +229,13 @@ jobs:
           pip install -r .github/utils/requirements.txt
 
       - name: Run Python tests
-        run: python -m unittest discover -s .github/utils -p "test_*.py" -v
+        run: python -B -m unittest discover -s .github/utils -p "test_*.py" -v
 
       # =================================================================
       # GENERATE RSS FEEDS
       # =================================================================
       - name: Generate RSS feeds
-        run: python .github/utils/generate_feed.py
+        run: python -B .github/utils/generate_feed.py
         env:
           STATIC_GEN_TIME: ${{ env.STATIC_GEN_TIME }}
           TERM_START: ${{ env.TERM_START }}
@@ -236,25 +248,27 @@ jobs:
       # =================================================================
       - name: Set Base HREF to Root (/)
         run: |
-          sed -i 's|<base href="/[^"]*" />|<base href="/" />|g' ${{ env.WEBAPP_PATH }}/Components/App.razor
+          sed -i 's|<base href="/[^"]*" />|<base href="/" />|g' "${WEBAPP_PATH}Components/App.razor"
 
       - name: Build for Netlify
         run: |
-          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release
+          set -o pipefail
+          dotnet run --project "${WEBAPP_PATH}${WEBAPP_CSPROJ}" --configuration Release 2>&1 | tee "$RUNNER_TEMP/netlify-build.log"
+          python -B .github/utils/check_pdf_generation.py "$RUNNER_TEMP/netlify-build.log"
 
       - name: Inject Feeds to Netlify Output
         run: |
           shopt -s nullglob
           feeds=(feed*.xml)
           if [ ${#feeds[@]} -gt 0 ]; then
-            cp "${feeds[@]}" ${{ env.WEBAPP_PATH }}output/
+            cp "${feeds[@]}" "${WEBAPP_PATH}output/"
           fi
 
       - name: Minify Netlify Output
         run: |
-          npx html-minifier-terser \
-            --input-dir ${{ env.WEBAPP_PATH }}output \
-            --output-dir ${{ env.WEBAPP_PATH }}output \
+          npx --no-install html-minifier-terser \
+            --input-dir "${WEBAPP_PATH}output" \
+            --output-dir "${WEBAPP_PATH}output" \
             --file-ext html \
             --collapse-whitespace \
             --remove-comments \
@@ -266,15 +280,16 @@ jobs:
           {
             echo "Build Time: $STATIC_GEN_TIME"
             echo "Depot Commit: $(git -C Content rev-parse HEAD)"
-          } > ${{ env.WEBAPP_PATH }}output/build-metadata.txt
+          } > "${WEBAPP_PATH}output/build-metadata.txt"
 
       - name: Finalize Netlify Offline Bundle
         run: |
-          dotnet run --no-build --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release -- --finalize-offline
+          dotnet run --no-build --project "${WEBAPP_PATH}${WEBAPP_CSPROJ}" --configuration Release -- --finalize-offline
 
       - name: Push to 'netlify-pages' branch
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
+          token: ${{ github.token }}
           branch: netlify-pages
           folder: ${{ env.WEBAPP_PATH }}output
           clean: true
@@ -286,35 +301,37 @@ jobs:
       # BUILD 2: GITHUB PAGES (Base HREF = "/Repo/") -> Branch: gh-pages
       # =================================================================
       - name: Clean Output Folder
-        run: rm -rf ${{ env.WEBAPP_PATH }}output
+        run: rm -rf "${WEBAPP_PATH}output"
 
       - name: Set Base HREF to Repo Name
         run: |
-          REPO_NAME=$(echo "${{ github.repository }}" | awk -F '/' '{print $NF}')
+          REPO_NAME=$(echo "$GITHUB_REPOSITORY" | awk -F '/' '{print $NF}')
           if [[ "$REPO_NAME" != *.github.io ]]; then
-            sed -i 's|<base href="/" />|<base href="/'$REPO_NAME'/" />|g' ${{ env.WEBAPP_PATH }}/Components/App.razor
+            sed -i "s|<base href=\"/\" />|<base href=\"/$REPO_NAME/\" />|g" "${WEBAPP_PATH}Components/App.razor"
           fi
 
       - name: Build for GitHub Pages
         run: |
-          dotnet run --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release
+          set -o pipefail
+          dotnet run --project "${WEBAPP_PATH}${WEBAPP_CSPROJ}" --configuration Release 2>&1 | tee "$RUNNER_TEMP/gh-pages-build.log"
+          python -B .github/utils/check_pdf_generation.py "$RUNNER_TEMP/gh-pages-build.log"
 
       - name: Inject Feeds to GitHub Output
         run: |
           shopt -s nullglob
           feeds=(feed*.xml)
           if [ ${#feeds[@]} -gt 0 ]; then
-            cp "${feeds[@]}" ${{ env.WEBAPP_PATH }}output/
+            cp "${feeds[@]}" "${WEBAPP_PATH}output/"
           fi
 
       - name: Add .nojekyll
-        run: touch ${{ env.WEBAPP_PATH }}output/.nojekyll
+        run: touch "${WEBAPP_PATH}output/.nojekyll"
 
       - name: Minify GitHub Output
         run: |
-          npx html-minifier-terser \
-            --input-dir ${{ env.WEBAPP_PATH }}output \
-            --output-dir ${{ env.WEBAPP_PATH }}output \
+          npx --no-install html-minifier-terser \
+            --input-dir "${WEBAPP_PATH}output" \
+            --output-dir "${WEBAPP_PATH}output" \
             --file-ext html \
             --collapse-whitespace \
             --remove-comments \
@@ -326,15 +343,16 @@ jobs:
           {
             echo "Build Time: $STATIC_GEN_TIME"
             echo "Depot Commit: $(git -C Content rev-parse HEAD)"
-          } > ${{ env.WEBAPP_PATH }}output/build-metadata.txt
+          } > "${WEBAPP_PATH}output/build-metadata.txt"
 
       - name: Finalize GitHub Offline Bundle
         run: |
-          dotnet run --no-build --project ${{ env.WEBAPP_PATH }}${{env.WEBAPP_CSPROJ}} --configuration Release -- --finalize-offline
+          dotnet run --no-build --project "${WEBAPP_PATH}${WEBAPP_CSPROJ}" --configuration Release -- --finalize-offline
 
       - name: Push to 'gh-pages' branch
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
+          token: ${{ github.token }}
           branch: gh-pages
           folder: ${{ env.WEBAPP_PATH }}output
           single-commit: true

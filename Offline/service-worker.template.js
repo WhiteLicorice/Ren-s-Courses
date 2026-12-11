@@ -477,6 +477,7 @@ async function repairOfflineCache() {
         if (fetched.manifest.buildId !== buildId) throw error;
         manifest = fetched.manifest;
         manifestResponse = fetched.response;
+        await cache.put(requestFor(scopeUrl(MANIFEST_PATH), 'default'), fetched.response.clone());
     }
 
     const missing = await missingSnapshotResources(cache, manifest);
@@ -557,6 +558,7 @@ function offlineErrorResponse(url) {
 
 async function findCachedNavigation(cache, request) {
     const url = new URL(request.url);
+    url.search = '';
     const aliases = routeAliases(url);
     for (const alias of aliases) {
         const response = await cache.match(requestFor(alias, 'default'));
@@ -567,9 +569,15 @@ async function findCachedNavigation(cache, request) {
 
 async function handleNavigation(request) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), NAVIGATION_FALLBACK_TIMEOUT);
+    let settled = false;
+    let abortTimer = null;
     const networkRequest = fetch(request, { signal: controller.signal })
-        .finally(() => clearTimeout(timeout));
+        .finally(() => {
+            settled = true;
+            if (abortTimer !== null) clearTimeout(abortTimer);
+        });
+    networkRequest.catch(() => null);
+
     let cached = null;
     try {
         const snapshot = await activeSnapshot();
@@ -581,15 +589,21 @@ async function handleNavigation(request) {
     }
 
     if (cached) {
+        let fallbackTimer;
+        const fallbackPromise = new Promise(resolve => {
+            fallbackTimer = setTimeout(() => resolve(cached), NAVIGATION_FALLBACK_TIMEOUT);
+        });
+        if (!settled) {
+            abortTimer = setTimeout(() => controller.abort(), NAVIGATION_FALLBACK_TIMEOUT);
+        }
         try {
             const response = await Promise.race([
-                networkRequest,
-                wait(NAVIGATION_FALLBACK_TIMEOUT).then(() => cached)
+                networkRequest.then(res => (res && res.ok ? res : cached)).catch(() => cached),
+                fallbackPromise
             ]);
-            if (!response.ok) return cached;
             return response;
-        } catch {
-            return cached;
+        } finally {
+            clearTimeout(fallbackTimer);
         }
     }
 

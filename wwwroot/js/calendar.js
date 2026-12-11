@@ -3,14 +3,17 @@
 /**
  * CALENDAR FILTERING LOGIC
  * * Pivoted to JS to avoid 404s on static host.
- * * Toggles visibility of events based on 'tag-{TagName}' class.
+ * * Toggles visibility of events based on 'tag-{TagName}' class (case-insensitive).
  */
 const CALENDAR_VISIBLE_EVENT_LIMIT = 3;
 
-const calendarTagClass = tag => `tag-${tag.replace(/\s+/g, '-')}`;
+const calendarTagClass = tag => `tag-${String(tag).toLowerCase().replace(/\s+/g, '-')}`;
 
-const calendarEventMatchesTags = (event, tags) =>
-    tags.length === 0 || tags.some(tag => event.classList.contains(calendarTagClass(tag)));
+const calendarEventMatchesTags = (event, tags) => {
+    if (tags.length === 0) return true;
+    const eventClasses = Array.from(event.classList, cls => cls.toLowerCase());
+    return tags.some(tag => eventClasses.includes(calendarTagClass(tag)));
+};
 
 function updateCalendarDesktopOverflow(tags) {
     document.querySelectorAll('.calendar-cell-events').forEach(container => {
@@ -30,14 +33,17 @@ function updateCalendarDesktopOverflow(tags) {
         let eventData;
         try {
             eventData = JSON.parse(moreButton.dataset.events || '[]');
+            if (!Array.isArray(eventData)) eventData = [];
         } catch (error) {
             console.error('Failed to parse calendar event data', error);
             eventData = [];
         }
 
-        const matchingData = eventData.filter(event =>
-            tags.length === 0 || tags.some(tag => (event.cssClass || '').split(/\s+/).includes(calendarTagClass(tag)))
-        );
+        const matchingData = eventData.filter(event => {
+            if (tags.length === 0) return true;
+            const eventClasses = (event.cssClass || '').toLowerCase().split(/\s+/).filter(Boolean);
+            return tags.some(tag => eventClasses.includes(calendarTagClass(tag)));
+        });
         const overflowData = matchingData.slice(CALENDAR_VISIBLE_EVENT_LIMIT);
 
         moreButton.style.display = overflowData.length > 0 ? '' : 'none';
@@ -58,42 +64,6 @@ function applyCalendarEventFilter(tags) {
     updateCalendarDesktopOverflow(selectedTags);
 }
 
-window.filterCalendar = (tag) => {
-    // 1. Update Buttons State
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (tag && btn.dataset.tag === tag) {
-            btn.classList.add('bg-accent-dim', 'border-accent', 'text-accent', 'scale-105', 'shadow-lg');
-            btn.classList.remove('bg-surface', 'border-border-muted', 'text-text-dim', 'hover:border-accent/50');
-        } else {
-            btn.classList.remove('bg-accent-dim', 'border-accent', 'text-accent', 'scale-105', 'shadow-lg');
-            btn.classList.add('bg-surface', 'border-border-muted', 'text-text-dim', 'hover:border-accent/50');
-        }
-    });
-
-    // 2. Filter Events (Show/Hide)
-    applyCalendarEventFilter(tag ? [tag] : []);
-
-    // 3. Update Header Text
-    const title = document.getElementById('cal-title');
-    const subtitle = document.getElementById('cal-subtitle');
-    const resetBtn = document.getElementById('cal-reset-btn');
-
-    // Guard clause in case elements are missing
-    if (!title || !subtitle) return;
-
-    if (tag) {
-        title.innerHTML = `<span class="text-accent">#</span>${tag}`;
-        subtitle.innerHTML = `Displaying specific events for <span class="text-text-main font-semibold">${tag}</span>.`;
-        if (resetBtn) resetBtn.style.display = 'flex';
-    } else {
-        title.innerHTML = `<span class="text-accent">./</span>Calendar`;
-        // Restore default text from data attribute
-        const defaultText = subtitle.getAttribute('data-default');
-        subtitle.innerText = defaultText || "Displaying schedule...";
-        if (resetBtn) resetBtn.style.display = 'none';
-    }
-};
-
 /**
  * CALENDAR NAVIGATION LOGIC
  * Handles month switching (Previous/Next buttons).
@@ -103,6 +73,8 @@ window.initCalendarNav = () => {
     let currentIndex = 0;
     const months = document.querySelectorAll('.month-view');
     const label = document.getElementById('month-label');
+    const prevBtn = document.querySelector('button[aria-label="Previous month"], button[onclick="changeMonth(-1)"]');
+    const nextBtn = document.querySelector('button[aria-label="Next month"], button[onclick="changeMonth(1)"]');
 
     // Exit if we are not on the calendar page or elements missing
     if (!label || months.length === 0) return;
@@ -116,6 +88,8 @@ window.initCalendarNav = () => {
                 m.classList.add('hidden');
             }
         });
+        if (prevBtn) prevBtn.disabled = currentIndex <= 0;
+        if (nextBtn) nextBtn.disabled = currentIndex >= months.length - 1;
     }
 
     // Initialize state based on the HTML rendered by Razor (find the visible one)
@@ -125,6 +99,7 @@ window.initCalendarNav = () => {
             label.innerText = m.dataset.label;
         }
     });
+    updateView();
 
     // Expose the change function to the global scope so HTML buttons can call it.
     // We attach it here because it relies on the 'currentIndex' closure above.
@@ -133,6 +108,7 @@ window.initCalendarNav = () => {
         if (newIndex >= 0 && newIndex < months.length) {
             currentIndex = newIndex;
             updateView();
+            window.closeEventPopover({ returnFocus: false });
         }
     };
 };
@@ -140,7 +116,7 @@ window.initCalendarNav = () => {
 /**
  * CALENDAR EVENT POPOVER
  * Opens a floating popover showing overflow events for a given cell.
- * Reads event data from the button's data-overflow JSON attribute — no DOM traversal needed.
+ * Reads event data from the button's data-overflow JSON attribute with no DOM traversal needed.
  * Called by the "+X more" button on calendar cells with >3 events.
  */
 window.openEventPopoverFromData = (buttonEl) => {
@@ -152,29 +128,55 @@ window.openEventPopoverFromData = (buttonEl) => {
 
     titleEl.textContent = buttonEl.dataset.dateLabel || '';
 
-    const overflowData = JSON.parse(buttonEl.dataset.overflow || '[]');
-    eventsEl.innerHTML = '';
+    let overflowData;
+    try {
+        overflowData = JSON.parse(buttonEl.dataset.overflow || '[]');
+        if (!Array.isArray(overflowData)) overflowData = [];
+    } catch (error) {
+        console.error('Failed to parse calendar overflow data', error);
+        overflowData = [];
+    }
+    eventsEl.textContent = '';
+    const isSafeEventUrl = (rawUrl) => {
+        if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+        try {
+            const parsed = new URL(rawUrl, window.location.origin);
+            return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+            return false;
+        }
+    };
+
     overflowData.forEach(evt => {
+        const hasLink = isSafeEventUrl(evt.url);
         let el;
-        if (evt.url) {
+        if (hasLink) {
             el = document.createElement('a');
             el.href = evt.url;
             el.target = '_blank';
-            el.className = `calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer opacity-90 hover:opacity-100 hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
+            el.rel = 'noopener noreferrer';
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
         } else {
             el = document.createElement('div');
-            el.className = `calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-help opacity-90 hover:opacity-100 transition-all shadow-sm ${evt.cssClass}`;
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm ${evt.cssClass}`;
+            el.tabIndex = 0;
         }
         el.title = evt.tooltip;
         const span = document.createElement('span');
         span.className = 'font-medium';
         span.textContent = evt.title;
         el.appendChild(span);
+        if (!hasLink && evt.tooltip && evt.tooltip !== evt.title) {
+            const details = document.createElement('span');
+            details.className = 'sr-only';
+            details.textContent = ` (${evt.tooltip})`;
+            el.appendChild(details);
+        }
         eventsEl.appendChild(el);
     });
 
     // Position the popover using fixed coordinates from the button's bounding rect.
-    // Prefer to open below-left; flip left/up if near viewport edges.
+    // Prefer to open below-left, and flip left or up if near viewport edges.
     const POPOVER_WIDTH = 280;
     const POPOVER_EST_HEIGHT = 280;
     const MARGIN = 8;
@@ -190,27 +192,43 @@ window.openEventPopoverFromData = (buttonEl) => {
 
     popover.style.top = `${top}px`;
     popover.style.left = `${left}px`;
+    const previousCellId = popover.dataset.activeCell;
+    if (previousCellId && previousCellId !== (buttonEl.dataset.cell || '')) {
+        const prevBtn = document.querySelector(`button[data-cell="${previousCellId}"]`);
+        if (prevBtn) prevBtn.setAttribute('aria-expanded', 'false');
+    }
+
     popover.classList.remove('hidden');
     popover.dataset.activeCell = buttonEl.dataset.cell || '';
     buttonEl.setAttribute('aria-expanded', 'true');
+
+    const closeBtn = popover.querySelector('button[aria-label="Close popover"]') || popover.querySelector('button');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+        closeBtn.focus();
+    }
 };
 
 /**
  * Closes the calendar event popover and resets ARIA state on the trigger button.
  */
-window.closeEventPopover = () => {
+window.closeEventPopover = ({ returnFocus = true } = {}) => {
     const popover = document.getElementById('calendar-popover');
     if (!popover) return;
 
-    // Reset the trigger button's ARIA state
+    // Reset the trigger button's ARIA state and optionally return focus
+    let triggerBtn = null;
     const cellId = popover.dataset.activeCell;
     if (cellId) {
-        const btn = document.querySelector(`button[data-cell="${cellId}"]`);
-        if (btn) btn.setAttribute('aria-expanded', 'false');
+        triggerBtn = document.querySelector(`button[data-cell="${cellId}"]`);
+        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
     }
 
     popover.classList.add('hidden');
     popover.dataset.activeCell = '';
+
+    if (returnFocus && triggerBtn && typeof triggerBtn.focus === 'function') {
+        triggerBtn.focus();
+    }
 };
 
 /**
@@ -227,16 +245,39 @@ window.filterCalendarMulti = function (tags) {
     applyCalendarEventFilter(selectedTags);
 
     if (selectedTags.length === 0) {
-        if (title) title.innerHTML = '<span class="text-accent">./</span>Calendar';
+        if (title) {
+            title.textContent = '';
+            const prefix = document.createElement('span');
+            prefix.className = 'text-accent';
+            prefix.setAttribute('aria-hidden', 'true');
+            prefix.textContent = './';
+            title.appendChild(prefix);
+            title.appendChild(document.createTextNode('Calendar'));
+        }
         if (subtitle) {
             var defaultText = subtitle.getAttribute('data-default');
-            subtitle.innerText = defaultText || 'Displaying schedule...';
+            subtitle.textContent = defaultText || 'Displaying schedule...';
         }
         if (resetBtn) resetBtn.style.display = 'none';
     } else {
-        if (title) title.innerHTML = '<span class="text-accent">#</span>' + selectedTags.join(', ');
+        const tagSummary = selectedTags.join(', ');
+        if (title) {
+            title.textContent = '';
+            const prefix = document.createElement('span');
+            prefix.className = 'text-accent';
+            prefix.setAttribute('aria-hidden', 'true');
+            prefix.textContent = '#';
+            title.appendChild(prefix);
+            title.appendChild(document.createTextNode(tagSummary));
+        }
         if (subtitle) {
-            subtitle.innerHTML = 'Filtering by <span class="text-text-main font-semibold">' + selectedTags.join(', ') + '</span>.';
+            subtitle.textContent = '';
+            subtitle.appendChild(document.createTextNode('Filtering by '));
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'text-text-main font-semibold';
+            tagSpan.textContent = tagSummary;
+            subtitle.appendChild(tagSpan);
+            subtitle.appendChild(document.createTextNode('.'));
         }
         if (resetBtn) resetBtn.style.display = 'flex';
     }
@@ -261,7 +302,8 @@ function _updateCalendarChips() {
 }
 
 window.toggleCalendarTag = function (tag) {
-    var t = tag.toLowerCase();
+    if (!tag) return;
+    var t = String(tag).toLowerCase();
     var idx = _calendarSelectedTags.indexOf(t);
     if (idx >= 0) {
         _calendarSelectedTags.splice(idx, 1);
@@ -281,22 +323,71 @@ window.clearCalendarFilter = function () {
 /**
  * INITIALIZE CALENDAR POPOVER BEHAVIOUR
  * Sets up document-level listeners for closing the popover on outside click or Escape.
+ * Idempotent: safe to call multiple times or via auto-initialization.
  */
 window.initCalendarExpansion = () => {
+    if (document._calendarExpansionBound) return;
+    document._calendarExpansionBound = true;
+
     // Close on click outside the popover (but not on a show-more-btn, which opens it)
     document.addEventListener('click', function (e) {
         const popover = document.getElementById('calendar-popover');
         if (!popover || popover.classList.contains('hidden')) return;
 
         const clickedInsidePopover = popover.contains(e.target);
-        const clickedShowMore = e.target.closest('.show-more-btn');
+        const clickedShowMore = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.show-more-btn')
+            : null;
         if (!clickedInsidePopover && !clickedShowMore) {
-            closeEventPopover();
+            window.closeEventPopover({ returnFocus: false });
         }
     });
 
-    // Close on Escape key
+    const POPOVER_FOCUSABLE_SELECTOR = [
+        'a[href]',
+        'button:not([disabled])',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])'
+    ].join(', ');
+
+    // Close on Escape key and trap Tab focus inside the open popover
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeEventPopover();
+        const popover = document.getElementById('calendar-popover');
+        if (!popover || popover.classList.contains('hidden')) return;
+
+        if (e.key === 'Escape') {
+            window.closeEventPopover();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focusables = Array.from(popover.querySelectorAll(POPOVER_FOCUSABLE_SELECTOR))
+                .filter(el => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true');
+            if (focusables.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+
+            if (e.shiftKey) {
+                if (active === first || !popover.contains(active)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (active === last || !popover.contains(active)) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
     });
 };
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initCalendarExpansion, { once: true });
+} else {
+    window.initCalendarExpansion();
+}

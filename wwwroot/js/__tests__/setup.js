@@ -13,7 +13,7 @@ Object.defineProperty(HTMLElement.prototype, 'innerText', {
 });
 
 // ─── IntersectionObserver stub ────────────────────────────────────────────────
-// jsdom does not implement IntersectionObserver; provide a no-op stub.
+// jsdom does not implement IntersectionObserver, so provide a no-op stub.
 global.IntersectionObserver = class IntersectionObserver {
     constructor() {}
     observe() {}

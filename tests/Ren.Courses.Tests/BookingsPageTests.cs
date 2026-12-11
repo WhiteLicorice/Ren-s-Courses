@@ -21,7 +21,7 @@ public class BookingsPageTests
 
         var cut = ctx.Render<Bookings>();
 
-        Assert.Contains("No booking calendars available yet.", cut.Markup);
+        Assert.Contains("No booking calendars are open right now.", cut.Markup);
     }
 
     // ----------------------------------------------------------------
@@ -31,14 +31,14 @@ public class BookingsPageTests
     public void Render_InactiveCourseBooking_Hidden()
     {
         using var ctx = CreateContext([
-            MakeBooking("CMSC 125 Lab", "fixture-course-c"),
-            MakeBooking("CMSC 124 Lab", "fixture-course-a"),
+            MakeBooking("Fixture Course C Lab", "fixture-course-c"),
+            MakeBooking("Fixture Course A Lab", "fixture-course-a"),
         ]);
 
         var cut = ctx.Render<Bookings>();
 
-        Assert.Contains("CMSC 124 Lab", cut.Markup);
-        Assert.DoesNotContain("CMSC 125 Lab", cut.Markup);
+        Assert.Contains("Fixture Course A Lab", cut.Markup);
+        Assert.DoesNotContain("Fixture Course C Lab", cut.Markup);
     }
 
     // ----------------------------------------------------------------
@@ -63,18 +63,19 @@ public class BookingsPageTests
     public void Render_InactiveCourseBooking_ShowcaseMode_Shown()
     {
         using var ctx = CreateContext([
-            MakeBooking("CMSC 125 Lab", "fixture-course-c"),
+            MakeBooking("Fixture Course C Lab", "fixture-course-c"),
         ]);
 
+        var previous = BuildTimeProvider.IsShowcaseMode;
         BuildTimeProvider.IsShowcaseMode = true;
         try
         {
             var cut = ctx.Render<Bookings>();
-            Assert.Contains("CMSC 125 Lab", cut.Markup);
+            Assert.Contains("Fixture Course C Lab", cut.Markup);
         }
         finally
         {
-            BuildTimeProvider.IsShowcaseMode = false;
+            BuildTimeProvider.IsShowcaseMode = previous;
         }
     }
 

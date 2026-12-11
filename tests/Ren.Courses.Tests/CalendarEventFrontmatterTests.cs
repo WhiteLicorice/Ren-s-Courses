@@ -10,21 +10,21 @@ public class CalendarEventFrontmatterTests
     {
         const string yaml = """
             ---
-            title: CMSC 125 Midterms
+            title: Fixture Course A Midterms
             dates: [2026-03-02]
             tooltip: 9am-11am MILC Lab
             eventType: Custom
-            tags: [cmsc-125]
+            tags: [fixture-course-a]
             ---
             Body
             """;
 
         var post = new EphemeralPost<CalendarEventFrontmatter>(yaml);
 
-        Assert.Equal("CMSC 125 Midterms", post.FrontMatter.Title);
+        Assert.Equal("Fixture Course A Midterms", post.FrontMatter.Title);
         Assert.Equal(EventType.Custom, post.FrontMatter.EventType);
         Assert.Single(post.FrontMatter.Dates);
-        Assert.Contains("cmsc-125", post.FrontMatter.Tags);
+        Assert.Contains("fixture-course-a", post.FrontMatter.Tags);
     }
 
     // ----------------------------------------------------------------
