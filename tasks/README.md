@@ -175,6 +175,12 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-068 | [Wave 7 Null.razor profanity comment nit](backlog/B-068-wave-7-null-razor-comment-polish-nit.md) | TODO | — |
 | B-069 | [Wave 7 E2E calendar wait, console logging, evidence gating, and showcase empty-state nits](backlog/B-069-wave-7-e2e-and-showcase-empty-state-nits.md) | TODO | — |
 | B-070 | [Wave 7 RensMarkdownTemplates test helper, cache dedup, and pipeline hash nits](backlog/B-070-wave-7-rensmarkdowntemplates-helper-cache-and-hash-nits.md) | TODO | — |
+| B-071 | [Wave 8 C# backend comment polish nits](backlog/B-071-wave-8-csharp-backend-comment-polish-nits.md) | TODO | — |
+| B-072 | [Wave 8 Svg.razor stale FIXME comment nit](backlog/B-072-wave-8-svg-razor-stale-fixme-comment-nit.md) | TODO | — |
+| B-073 | [Wave 8 client JS fallback and passive scroll listener nits](backlog/B-073-wave-8-client-js-fallback-and-passive-scroll-nits.md) | TODO | — |
+| B-074 | [Wave 8 task board metadata consistency nit for B-067 through B-070](backlog/B-074-wave-8-task-board-metadata-consistency-nit.md) | TODO | — |
+| B-075 | [Wave 8 PLAYBOOK.md stale Blog.razor line anchor nit](backlog/B-075-wave-8-playbook-stale-blog-razor-line-anchor-nit.md) | TODO | — |
+| B-076 | [Wave 8 RensMarkdownTemplates test helper stdout, SHA256 disposal, and comment nits](backlog/B-076-wave-8-rensmarkdowntemplates-stdout-sha256-and-comment-nits.md) | TODO | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
