@@ -189,7 +189,8 @@ function readBadges() {
             ? link.getAttribute('href').split('/').filter(Boolean).pop()
             : null;
         const badge = [...article.querySelectorAll('div')]
-            .find(element => badgeText.test(element.textContent.trim()));
+            .find(element => !element.querySelector('div')
+                && badgeText.test(element.textContent.trim()));
         if (!badge) return null;
 
         const style = getComputedStyle(badge);
