@@ -11,7 +11,7 @@
     @* Header Section *@
     <div class="text-center mb-12">
         <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-            <span class="text-accent">./</span>FAQs
+            <span class="text-accent" aria-hidden="true">./</span>FAQs
         </h1>
         <p class="text-text-dim max-w-2xl mx-auto">
             Frequently asked questions, grouped by course.
@@ -21,7 +21,7 @@
 
     @if (!_visiblePosts.Any())
     {
-        <div class="text-center text-text-dim font-mono mt-12 opacity-50">No FAQs available.</div>
+        <div class="text-center text-text-dim font-mono mt-12">No FAQs available.</div>
     }
     else
     {
@@ -38,23 +38,23 @@
 
                 @* Section heading *@
                 <h2 class="text-2xl font-bold font-mono text-text-main mb-6 pb-3 border-b border-border-muted">
-                    <span class="text-accent">#</span>@group.Key
+                    <span class="text-accent" aria-hidden="true">#</span>@group.Key
                 </h2>
 
                 @* Table of Contents *@
-                <nav class="mb-8 p-4 bg-surface border border-border-muted rounded-lg">
-                    <p class="text-xs font-mono text-text-dim mb-3 uppercase tracking-wider">
-                        <span class="text-accent mr-2">>></span>Questions
-                    </p>
-                    <ol class="list-decimal list-inside space-y-1.5">
+                <nav aria-label="@group.Key questions" class="mb-8 p-4 bg-surface border border-border-muted rounded-lg">
+                    <h3 class="text-xs font-mono text-text-dim mb-3 uppercase tracking-wider">
+                        <span class="text-accent mr-2" aria-hidden="true">>></span>Questions
+                    </h3>
+                    <ol class="list-decimal list-inside space-y-1">
                         @foreach (var faq in group.Value)
                         {
                             <li>
-                                <a href="javascript:void(0)"
-                                   data-faq-target="@SlugHelper.Slugify(faq.FrontMatter.Question)"
-                                   class="text-sm text-text-dim hover:text-accent transition-colors font-mono cursor-pointer">
+                                <button type="button"
+                                        data-faq-target="@SlugHelper.Slugify(faq.FrontMatter.Question)"
+                                        class="inline-flex items-center min-h-[44px] py-2 text-left text-sm text-text-dim hover:text-accent transition-colors font-mono cursor-pointer bg-transparent border-0">
                                     @faq.FrontMatter.Question
-                                </a>
+                                </button>
                             </li>
                         }
                     </ol>
@@ -66,11 +66,11 @@
                     {
                         <details id="@SlugHelper.Slugify(faq.FrontMatter.Question)"
                                  class="group bg-surface border border-border-muted rounded-lg overflow-hidden transition-colors hover:border-accent/30 open:border-accent/50">
-                            <summary class="flex items-center justify-between p-4 cursor-pointer list-none select-none">
+                            <summary class="flex items-center justify-between min-h-[44px] p-4 cursor-pointer list-none select-none">
                                 <span class="font-mono font-bold text-text-main text-sm leading-snug pr-4">
-                                    <span class="text-accent mr-2">Q.</span>@faq.FrontMatter.Question
+                                    <span class="text-accent mr-2" aria-hidden="true">Q.</span>@faq.FrontMatter.Question
                                 </span>
-                                <svg class="w-4 h-4 shrink-0 text-text-dim transition-transform group-open:rotate-180"
+                                <svg aria-hidden="true" class="w-4 h-4 shrink-0 text-text-dim transition-transform group-open:rotate-180"
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>

@@ -511,11 +511,66 @@ public class CalendarPhtTermWindowTests
             labels);
     }
 
-    private static BunitContext CreateCalendarContext()
+    [Fact]
+    public void CalendarPage_Render_EnforcesAccessibilityLandmarksHeadingsAndContrast()
+    {
+        var customEvents = new List<Post<CalendarEventFrontmatter>>
+        {
+            new()
+            {
+                Url = "synthetic-event",
+                HtmlContent = string.Empty,
+                FrontMatter = new CalendarEventFrontmatter
+                {
+                    Title = "Synthetic External Event",
+                    Dates = [new DateTime(2026, 3, 15)],
+                    Tooltip = "Synthetic tooltip",
+                    EventType = EventType.Custom,
+                    Url = "https://example.test/event",
+                    Tags = ["fixture-course-a"],
+                },
+            },
+        };
+
+        using var ctx = CreateCalendarContext(customEvents);
+
+        var cut = ctx.Render<BlazorStaticMinimalBlog.Components.Pages.Calendar>();
+
+        // Month navigation buttons have explicit aria-labels, type="button", and hidden decorative SVGs
+        var prevBtn = cut.Find("button[aria-label='Previous month']");
+        var nextBtn = cut.Find("button[aria-label='Next month']");
+        Assert.Equal("button", prevBtn.GetAttribute("type"));
+        Assert.Equal("button", nextBtn.GetAttribute("type"));
+        Assert.Equal("true", prevBtn.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+        Assert.Equal("true", nextBtn.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+
+        // Heading hierarchy: h1 -> h2 (#month-label), no skipped h3
+        Assert.Single(cut.FindAll("h1"));
+        var monthHeading = cut.Find("#month-label");
+        Assert.Equal("H2", monthHeading.TagName);
+        Assert.Empty(cut.FindAll("h3"));
+
+        // Decorative ./ prefix in h1 is hidden from assistive tech
+        var prefix = cut.Find("#cal-title span[aria-hidden='true']");
+        Assert.Equal("./", prefix.TextContent);
+
+        // Weekend headers and event badges avoid dimmed contrast utility classes
+        Assert.DoesNotContain("text-accent/70", cut.Markup);
+        Assert.DoesNotContain("opacity-90", cut.Markup);
+
+        // External event links include rel="noopener noreferrer"
+        var externalLinks = cut.FindAll("a[target='_blank']");
+        Assert.NotEmpty(externalLinks);
+        Assert.All(externalLinks, link =>
+            Assert.Equal("noopener noreferrer", link.GetAttribute("rel")));
+    }
+
+    private static BunitContext CreateCalendarContext(
+        List<Post<CalendarEventFrontmatter>>? customEvents = null)
     {
         var ctx = new BunitContext();
         var courseService = CreateCourseServiceWithPosts([]);
-        var calendarEventService = CreateCalendarEventServiceWithPosts([]);
+        var calendarEventService = CreateCalendarEventServiceWithPosts(customEvents ?? []);
         var contentProvider = new CourseContentProvider(courseService);
         var holidaysProvider = new HolidaysProvider(Array.Empty<Holiday>());
         var eventProvider = new CalendarEventProvider(

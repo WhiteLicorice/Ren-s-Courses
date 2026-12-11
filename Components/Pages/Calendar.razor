@@ -12,7 +12,7 @@
     @* --- HEADER SECTION --- *@
     <div class="text-center mb-8">
         <h1 id="cal-title" class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
-            <span class="text-accent">./</span>Calendar
+            <span class="text-accent" aria-hidden="true">./</span>Calendar
         </h1>
 
         <p id="cal-subtitle" class="text-text-dim max-w-2xl mx-auto"
@@ -24,9 +24,9 @@
         <div class="mt-8 mb-8 w-full h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
 
         <div id="cal-reset-btn" class="flex justify-center mb-6" style="display: none;">
-            <button onclick="clearCalendarFilter()"
+            <button type="button" onclick="clearCalendarFilter()"
                     class="inline-flex items-center gap-2 text-sm text-text-dim hover:text-accent transition-colors group bg-transparent border-none cursor-pointer">
-                <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
+                <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
                      stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
@@ -39,7 +39,7 @@
     <div class="flex flex-wrap gap-3 mb-8 max-w-5xl mx-auto">
         @foreach (var tag in ContentProvider.GetAllTags())
         {
-            <button onclick="toggleCalendarTag('@tag')" data-tag="@tag"
+            <button type="button" onclick="toggleCalendarTag('@tag')" data-tag="@tag"
                     aria-pressed="false"
                     class="filter-btn cursor-pointer rounded border border-border-muted bg-surface px-3 py-1 font-mono text-xs font-bold text-text-dim transition-all hover:border-accent/50 hover:text-accent hover:shadow-lg hover:shadow-accent/10">
                 #@tag
@@ -50,9 +50,9 @@
     @* --- CALENDAR NAVIGATOR --- *@
     <div
         class="flex items-center justify-between bg-surface border border-border-muted rounded-t-lg p-4 border-b-0 max-w-full mx-auto shadow-lg relative z-20">
-        <button onclick="changeMonth(-1)"
-                class="group p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
-            <svg xmlns="http://www.w3.org/2000/svg"
+        <button type="button" onclick="changeMonth(-1)" aria-label="Previous month"
+                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                  class="h-6 w-6 text-text-dim group-hover:text-accent transition-colors" viewBox="0 0 20 20"
                  fill="currentColor">
                 <path fill-rule="evenodd"
@@ -61,14 +61,14 @@
             </svg>
         </button>
 
-        <div id="month-label"
-             class="text-center font-bold text-text-main font-mono text-xl md:text-2xl tracking-tight uppercase drop-shadow-md">
+        <h2 id="month-label"
+            class="text-center font-bold text-text-main font-mono text-xl md:text-2xl tracking-tight uppercase drop-shadow-md">
             Loading...
-        </div>
+        </h2>
 
-        <button onclick="changeMonth(1)"
-                class="group p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
-            <svg xmlns="http://www.w3.org/2000/svg"
+        <button type="button" onclick="changeMonth(1)" aria-label="Next month"
+                class="group min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-md hover:bg-accent-dim transition-all border border-transparent hover:border-accent/30">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                  class="h-6 w-6 text-text-dim group-hover:text-accent transition-colors" viewBox="0 0 20 20"
                  fill="currentColor">
                 <path fill-rule="evenodd"
@@ -93,13 +93,13 @@
                 @* ========================================= *@
                 <div
                     class="hidden md:grid grid-cols-7 gap-px bg-border-muted text-center text-[11px] uppercase tracking-widest font-bold text-text-dim">
-                    <div class="bg-surface-hover py-4 text-accent/70">Sun</div>
+                    <div class="bg-surface-hover py-4 text-accent">Sun</div>
                     <div class="bg-surface-hover py-4">Mon</div>
                     <div class="bg-surface-hover py-4">Tue</div>
                     <div class="bg-surface-hover py-4">Wed</div>
                     <div class="bg-surface-hover py-4">Thu</div>
                     <div class="bg-surface-hover py-4">Fri</div>
-                    <div class="bg-surface-hover py-4 text-accent/70">Sat</div>
+                    <div class="bg-surface-hover py-4 text-accent">Sat</div>
                 </div>
 
                 <div class="hidden md:grid grid-cols-7 auto-rows-fr gap-px bg-border-muted">
@@ -149,15 +149,15 @@
                                             var overflowStyle = item.index >= 3 ? "display: none;" : null;
                                             @if (!string.IsNullOrEmpty(item.evt.Url))
                                             {
-                                                <a href="@item.evt.Url" target="_blank" style="@overflowStyle"
-                                                   class="calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer opacity-90 hover:opacity-100 hover:translate-x-0.5 transition-all shadow-sm @item.evt.CssClass"
+                                                <a href="@item.evt.Url" target="_blank" rel="noopener noreferrer" style="@overflowStyle"
+                                                   class="calendar-event block text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm @item.evt.CssClass"
                                                    title="@item.evt.Tooltip">
                                                     <span class="font-medium">@item.evt.Title</span>
                                                 </a>
                                             }
                                             else
                                             {
-                                                <div class="calendar-event text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-help opacity-90 hover:opacity-100 transition-all shadow-sm @item.evt.CssClass"
+                                                <div class="calendar-event text-[10px] px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm @item.evt.CssClass"
                                                      style="@overflowStyle" title="@item.evt.Tooltip">
                                                     <span class="font-medium">@item.evt.Title</span>
                                                 </div>
@@ -205,7 +205,7 @@
                                         {
                                             @if (!string.IsNullOrEmpty(evt.Url))
                                             {
-                                                <a href="@evt.Url" target="_blank"
+                                                <a href="@evt.Url" target="_blank" rel="noopener noreferrer"
                                                    class="calendar-event block text-xs px-3 py-2 rounded border-l-4 shadow-sm @evt.CssClass hover:brightness-110 active:scale-95 transition-all">
                                                     <span class="font-bold block">@evt.Title</span>
                                                     <span class="text-xs text-text-main block">@evt.Tooltip</span>
@@ -246,7 +246,7 @@
                     onclick="closeEventPopover()"
                     class="text-text-dim hover:text-text-main transition-colors ml-2 flex-shrink-0"
                     aria-label="Close popover">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
