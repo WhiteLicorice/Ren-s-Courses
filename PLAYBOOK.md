@@ -29,8 +29,8 @@ Updated 2026-12-11 on `staging` after the B-022, B-023, B-031, B-032, and B-049 
 
 | Gate | Result |
 |---|---|
-| .NET, Release | 399 tests (393 passed, 6 skipped without depot, 0 failed) |
-| Jest | 16 suites, 303 passed, 0 failed |
+| .NET, Release | 404 tests (398 passed, 6 skipped without depot, 0 failed) |
+| Jest | 17 suites, 326 passed, 0 failed |
 | Python (`.github/utils`) | 90 passed, 0 failed |
 | Task board (`tasks/test_validate_board.py`) | 11 passed, 0 failed |
 | Conflict markers | 0 markers |

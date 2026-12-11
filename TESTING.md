@@ -19,14 +19,14 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 16 suites, 303 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 399 tests (393 passed, 6 skipped without depot) | Yes |
+| JS | `npm test` | 17 suites, 326 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 404 tests (398 passed, 6 skipped without depot) | Yes |
 | Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 90 tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate has 16 suites and 303 tests, the .NET gate has 399 tests (393 passed and 6 skipped without the material depot), and the Python gate has 90 tests in `.github/utils/` plus 11 board-validator tests in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate has 17 suites and 326 tests, the .NET gate has 404 tests (398 passed and 6 skipped without the material depot), and the Python gate has 90 tests in `.github/utils/` plus 11 board-validator tests in `tasks/test_validate_board.py`. The end-to-end count was measured on 2026-11-11 on `master` before `mobile-chromium` was added to `npm run test:e2e`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
