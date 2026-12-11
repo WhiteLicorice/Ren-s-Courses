@@ -697,7 +697,13 @@ Body
 
             tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
             self.assertEqual(
-                ["feed-cmsc-124-recitation.xml", "feed-cmsc-131-lab.xml", "feed-cmsc-197-gdd.xml"],
+                [
+                    "feed-cmsc-124-recitation.xml",
+                    "feed-cmsc-124.xml",
+                    "feed-cmsc-131-lab.xml",
+                    "feed-cmsc-131.xml",
+                    "feed-cmsc-197-gdd.xml",
+                ],
                 tag_feeds,
             )
 
@@ -749,7 +755,267 @@ Body
             )
 
             tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
-            self.assertEqual(["feed-cmsc-124-lab.xml", "feed-cmsc-124-lec.xml"], tag_feeds)
+            self.assertEqual(
+                ["feed-cmsc-124-lab.xml", "feed-cmsc-124-lec.xml", "feed-cmsc-124.xml"],
+                tag_feeds,
+            )
+
+    def test_guid_is_byte_identical_before_and_after_adding_course_type(self):
+        with tempfile.TemporaryDirectory() as content_before,              tempfile.TemporaryDirectory() as output_before,              tempfile.TemporaryDirectory() as content_after,              tempfile.TemporaryDirectory() as output_after:
+            self._write_post(
+                content_before,
+                "fixture-alpha-notes.md",
+                """---
+title: Fixture Alpha Notes
+published: 2026-05-20
+tags:
+  - fixture-alpha
+lead: Lecture handout before type field.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_after,
+                "fixture-alpha-notes.md",
+                """---
+title: Fixture Alpha Notes
+published: 2026-05-20
+tags:
+  - fixture-alpha
+type: Lecture
+lead: Lecture handout after type field.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_before,
+                "fixture-alpha-lab1.md",
+                """---
+title: Fixture Alpha Lab 1
+published: 2026-05-21
+tags:
+  - fixture-alpha
+lead: Lab exercise before type field.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_after,
+                "fixture-alpha-lab1.md",
+                """---
+title: Fixture Alpha Lab 1
+published: 2026-05-21
+tags:
+  - fixture-alpha
+type: Laboratory
+lead: Lab exercise after type field.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_before,
+                output_before,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-alpha",
+            )
+            self._run_generate_feed(
+                content_after,
+                output_after,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-alpha-lec,fixture-alpha-lab",
+            )
+
+            for feed_name in ("feed.xml", "feed-fixture-alpha.xml"):
+                before_root = ET.fromstring(Path(output_before, feed_name).read_text(encoding="utf-8"))
+                after_root = ET.fromstring(Path(output_after, feed_name).read_text(encoding="utf-8"))
+                before_guids = [item.findtext("guid") for item in before_root.findall("./channel/item")]
+                after_guids = [item.findtext("guid") for item in after_root.findall("./channel/item")]
+                self.assertEqual(
+                    [
+                        "https://renscourses.netlify.app/articles/fixture-alpha-lab1",
+                        "https://renscourses.netlify.app/articles/fixture-alpha-notes",
+                    ],
+                    before_guids,
+                )
+                self.assertEqual(before_guids, after_guids)
+
+            lec_root = ET.fromstring(Path(output_after, "feed-fixture-alpha-lec.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["https://renscourses.netlify.app/articles/fixture-alpha-notes"],
+                [item.findtext("guid") for item in lec_root.findall("./channel/item")],
+            )
+            lab_root = ET.fromstring(Path(output_after, "feed-fixture-alpha-lab.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["https://renscourses.netlify.app/articles/fixture-alpha-lab1"],
+                [item.findtext("guid") for item in lab_root.findall("./channel/item")],
+            )
+
+    def test_umbrella_and_component_feeds_partition_active_items_accurately(self):
+        with tempfile.TemporaryDirectory() as content_dir, tempfile.TemporaryDirectory() as output_dir:
+            self._write_post(
+                content_dir,
+                "fixture-124-lec1.md",
+                """---
+title: Fixture 124 Lecture 1
+published: 2026-05-20
+tags:
+  - fixture-124
+type: Lecture
+lead: Lecture notes.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "fixture-124-lab1.md",
+                """---
+title: Fixture 124 Lab 1
+published: 2026-05-21
+tags:
+  - fixture-124
+type: Laboratory
+lead: Lab activity.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "fixture-131-lec1.md",
+                """---
+title: Fixture 131 Lecture 1
+published: 2026-05-20
+tags:
+  - fixture-131
+type: Lecture
+lead: Inactive lecture.
+---
+Body
+""",
+            )
+            self._write_post(
+                content_dir,
+                "fixture-131-lab1.md",
+                """---
+title: Fixture 131 Lab 1
+published: 2026-05-22
+tags:
+  - fixture-131
+type: Laboratory
+lead: Active lab.
+---
+Body
+""",
+            )
+
+            self._run_generate_feed(
+                content_dir,
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-124-lec,fixture-124-lab,fixture-131-lab",
+            )
+
+            tag_feeds = sorted(path.name for path in Path(output_dir).glob("feed-*.xml"))
+            self.assertEqual(
+                [
+                    "feed-fixture-124-lab.xml",
+                    "feed-fixture-124-lec.xml",
+                    "feed-fixture-124.xml",
+                    "feed-fixture-131-lab.xml",
+                    "feed-fixture-131.xml",
+                ],
+                tag_feeds,
+            )
+
+            umbrella_124 = ET.fromstring(Path(output_dir, "feed-fixture-124.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["Fixture 124 Lab 1", "Fixture 124 Lecture 1"],
+                [item.findtext("title") for item in umbrella_124.findall("./channel/item")],
+            )
+
+            lec_124 = ET.fromstring(Path(output_dir, "feed-fixture-124-lec.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["Fixture 124 Lecture 1"],
+                [item.findtext("title") for item in lec_124.findall("./channel/item")],
+            )
+
+            lab_124 = ET.fromstring(Path(output_dir, "feed-fixture-124-lab.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["Fixture 124 Lab 1"],
+                [item.findtext("title") for item in lab_124.findall("./channel/item")],
+            )
+
+            umbrella_131 = ET.fromstring(Path(output_dir, "feed-fixture-131.xml").read_text(encoding="utf-8"))
+            self.assertEqual(
+                ["Fixture 131 Lab 1"],
+                [item.findtext("title") for item in umbrella_131.findall("./channel/item")],
+            )
+
+    def test_sibling_courses_metadata_directory_is_never_scanned_into_rss(self):
+        self.assertEqual("Content/Materials", generate_feed.CONTENT_DIR)
+        with tempfile.TemporaryDirectory() as root_dir, tempfile.TemporaryDirectory() as output_dir:
+            materials_dir = Path(root_dir, "Materials")
+            courses_dir = Path(root_dir, "Courses")
+            materials_dir.mkdir(parents=True)
+            courses_dir.mkdir(parents=True)
+
+            self._write_post(
+                str(materials_dir),
+                "fixture-course-a-lec1.md",
+                """---
+title: Fixture Material One
+published: 2026-05-20
+tags:
+  - fixture-course-a
+type: Lecture
+lead: Active material.
+---
+Body
+""",
+            )
+            # Course metadata file beside Materials/ even with a published date must never appear in RSS.
+            self._write_post(
+                str(courses_dir),
+                "fixture-course-a.md",
+                """---
+title: Synthetic Course Overview Metadata
+code: FIX 101
+published: 2026-05-20
+tags:
+  - fixture-course-a
+credits: 3.0
+description: Course catalog entry sitting in Courses/.
+---
+""",
+            )
+
+            self._run_generate_feed(
+                str(materials_dir),
+                output_dir,
+                static_gen_time="2026-05-25T23:20:01Z",
+                term_start="2026-01-19",
+                term_end="2026-05-26",
+                active_courses="fixture-course-a-lec",
+            )
+
+            for feed_file in Path(output_dir).glob("feed*.xml"):
+                xml_text = feed_file.read_text(encoding="utf-8")
+                self.assertNotIn("Synthetic Course Overview Metadata", xml_text)
+                root = ET.fromstring(xml_text)
+                titles = [item.findtext("title") for item in root.findall("./channel/item")]
+                self.assertEqual(["Fixture Material One"], titles, feed_file.name)
 
     @staticmethod
     def _write_post(content_dir: str, file_name: str, content: str) -> None:

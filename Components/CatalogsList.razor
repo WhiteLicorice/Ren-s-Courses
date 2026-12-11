@@ -6,7 +6,7 @@
     @{
         // Generic logic to extract effective course keys from any FrontMatter type.
         var tagsWithCount = Posts
-        .SelectMany(x => CourseIdentity.GetEffectiveCourseKeys(
+        .SelectMany(x => CourseIdentity.GetFilterCourseKeys(
             x.FrontMatter.Tags,
             (x.FrontMatter as ICourseTypedFrontMatter)?.Type))
         .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)

@@ -153,6 +153,8 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-047 | [Port multi-theme palette and switcher from cmsc-127-harness](backlog/B-047-port-multi-theme-switcher-from-cmsc-127-harness.md) | DONE | — |
 | B-048 | [Define formal CourseFrontMatter metadata schema](backlog/B-048-define-formal-course-frontmatter-metadata-schema.md) | DONE | — |
 | B-049 | [Split lecture and laboratory into separate courses](backlog/B-049-split-lecture-and-laboratory-into-separate-courses.md) | DONE | — |
+| B-050 | [Course metadata frontmatter, Moodle course overview UX, and umbrella course toggle](backlog/B-050-course-metadata-frontmatter-moodle-overview-and-umbrella-toggle.md) | DONE | B-049 |
+| B-051 | [Material Mailer umbrella RSS feed and GUID idempotency](backlog/B-051-material-mailer-umbrella-rss-feed-and-guid-idempotency.md) | DONE | B-049 |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 

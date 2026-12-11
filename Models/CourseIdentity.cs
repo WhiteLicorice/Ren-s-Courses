@@ -93,4 +93,38 @@ public static partial class CourseIdentity
             }
         }
     }
+
+    /// <summary>
+    /// Yields distinct (case-insensitive) filter keys for every non-blank tag in <paramref name="tags"/>,
+    /// including both the effective course key (e.g. <c>cmsc-124-lec</c>) and the bare base tag
+    /// (e.g. <c>cmsc-124</c>) so umbrella course filters match all component items.
+    /// </summary>
+    public static IEnumerable<string> GetFilterCourseKeys(IEnumerable<string>? tags, string? courseType)
+    {
+        if (tags is null)
+        {
+            yield break;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var tag in tags)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+            {
+                continue;
+            }
+
+            var baseTag = tag.Trim();
+            var effectiveKey = BuildCourseKey(baseTag, courseType);
+            if (!string.IsNullOrEmpty(effectiveKey) && seen.Add(effectiveKey))
+            {
+                yield return effectiveKey;
+            }
+
+            if (seen.Add(baseTag))
+            {
+                yield return baseTag;
+            }
+        }
+    }
 }

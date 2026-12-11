@@ -1,12 +1,15 @@
 @page "/materials"
 @page "/materials/{TagName?}"
+@using System.Globalization
 @using BlazorStatic
 @using BlazorStatic.Services
 @using BlazorStaticMinimalBlog.Models
 @using BlazorStaticMinimalBlog.Services
 @using BlazorStaticMinimalBlog
+@using Microsoft.Extensions.DependencyInjection
 @inject BlazorStaticContentService<CourseFrontMatter> blazorStaticContentService
 @inject CourseContentProvider CourseContentProvider
+@inject IServiceProvider ServiceProvider
 
 <div class="mx-auto max-w-6xl py-10 sm:py-16">
 
@@ -31,6 +34,9 @@
         @* VIEW 2: SPECIFIC TAG LISTING *@
         @{
             var materialCount = filteredPosts?.Count ?? 0;
+            var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
+            var resolvedSchedule = _courseMetadata?.ResolveSchedule(_activeComponentLabel);
+            var resolvedVenue = _courseMetadata?.ResolveVenue(_activeComponentLabel);
         }
         <div>
             <div class="text-center mb-12">
@@ -49,7 +55,7 @@
 
                 @* 4. Navigation *@
                 <div class="flex justify-center">
-                    <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl"
+                    <a href="@tagPageUrl"
                         class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-2 text-sm text-text-dim hover:text-accent transition-colors group">
                         <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
@@ -61,11 +67,119 @@
             </div>
 
             <div class="max-w-4xl mx-auto">
+                @if (_courseMetadata is not null)
+                {
+                    <section data-course-overview
+                             class="bg-surface border border-border-muted rounded-xl p-5 sm:p-6 mb-6 text-left">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-accent">
+                                    @CourseMetadataProvider.FormatCourseCode(TagName, _courseMetadata)
+                                </span>
+
+                                @if (!string.IsNullOrWhiteSpace(_componentBadgeLabel))
+                                {
+                                    <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-accent-dim border border-accent/30 text-accent"
+                                          data-course-component-badge>
+                                        @_componentBadgeLabel
+                                    </span>
+                                }
+
+                                @if (_courseMetadata.Credits.HasValue)
+                                {
+                                    <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim"
+                                          data-course-credits>
+                                        @_courseMetadata.Credits.Value.ToString("0.0", CultureInfo.InvariantCulture) units
+                                    </span>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(_courseMetadata.AcademicTerm))
+                                {
+                                    <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim">
+                                        @_courseMetadata.AcademicTerm
+                                    </span>
+                                }
+                            </div>
+
+                            @if (_componentKeys.Count >= 2)
+                            {
+                                var isAllActive = string.Equals(TagName, _baseCourseKey, StringComparison.OrdinalIgnoreCase);
+                                <nav aria-label="Course component views" data-course-component-switcher class="flex flex-wrap items-center gap-1.5">
+                                    <a href="@tagPageUrl/@_baseCourseKey"
+                                       aria-current="@(isAllActive ? "page" : null)"
+                                       class="@GetSwitcherLinkClass(isAllActive)">
+                                        All
+                                    </a>
+                                    @foreach (var componentKey in _componentKeys)
+                                    {
+                                        var isActive = string.Equals(TagName, componentKey, StringComparison.OrdinalIgnoreCase);
+                                        var componentName = CourseMetadataProvider.ResolveComponentLabel(componentKey) ?? componentKey;
+                                        <a href="@tagPageUrl/@componentKey"
+                                           aria-current="@(isActive ? "page" : null)"
+                                           class="@GetSwitcherLinkClass(isActive)">
+                                            @componentName
+                                        </a>
+                                    }
+                                </nav>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(_courseMetadata.Title))
+                        {
+                            <h2 class="text-lg sm:text-xl font-bold text-text-main leading-snug mb-2">
+                                @_courseMetadata.Title
+                            </h2>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(_courseMetadata.Description))
+                        {
+                            <p class="text-sm text-text-dim leading-relaxed mb-4">
+                                @_courseMetadata.Description
+                            </p>
+                        }
+
+                        @if (_courseMetadata.Prerequisites.Count > 0)
+                        {
+                            <div class="flex flex-wrap items-center gap-2 mb-4" data-course-prerequisites>
+                                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-text-dim">
+                                    Prerequisites
+                                </span>
+                                @foreach (var prereq in _courseMetadata.Prerequisites)
+                                {
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-border-muted bg-bg-base text-text-main font-mono text-xs">
+                                        @(string.IsNullOrWhiteSpace(prereq.Title) ? prereq.Code : $"{prereq.Code} \u00B7 {prereq.Title}")
+                                    </span>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(resolvedSchedule) || !string.IsNullOrWhiteSpace(resolvedVenue))
+                        {
+                            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-border-muted text-xs sm:text-sm">
+                                @if (!string.IsNullOrWhiteSpace(resolvedSchedule))
+                                {
+                                    <div>
+                                        <dt class="font-mono text-xs uppercase tracking-wider text-text-dim mb-0.5">Schedule</dt>
+                                        <dd class="font-mono text-text-main">@resolvedSchedule</dd>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(resolvedVenue))
+                                {
+                                    <div>
+                                        <dt class="font-mono text-xs uppercase tracking-wider text-text-dim mb-0.5">Venue</dt>
+                                        <dd class="font-mono text-text-main">@resolvedVenue</dd>
+                                    </div>
+                                }
+                            </dl>
+                        }
+                    </section>
+                }
+
                 @if (filteredPosts != null && !filteredPosts.Any())
                 {
                     <div class="text-center py-20 text-text-dim">
                         <p class="text-lg mb-4 font-mono">No materials found for <span class="text-accent font-bold">#@TagName</span></p>
-                        <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl"
+                        <a href="@tagPageUrl"
                            class="text-accent hover:underline font-mono text-sm">View all materials</a>
                     </div>
                 }
@@ -88,7 +202,7 @@
             </div>
 
             <div class="mt-16 pt-8 border-t border-border-muted flex justify-center">
-                <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl"
+                <a href="@tagPageUrl"
                     class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-6 py-2 rounded border border-border-muted text-sm font-medium text-text-dim hover:border-accent hover:text-accent transition-all">
                     View Other Materials
                 </a>
@@ -102,6 +216,11 @@
 
     List<Post<CourseFrontMatter>>? filteredPosts;
     string _academicYearLabel = string.Empty;
+    CourseMetadataFrontMatter? _courseMetadata;
+    string _baseCourseKey = string.Empty;
+    string? _activeComponentLabel;
+    string? _componentBadgeLabel;
+    List<string> _componentKeys = [];
 
     private IEnumerable<Post<CourseFrontMatter>> GetVisiblePosts()
     {
@@ -114,13 +233,52 @@
 
         if (!string.IsNullOrWhiteSpace(TagName))
         {
-            filteredPosts = CourseContentProvider.GetVisiblePosts()
-                .Where(x => CourseIdentity.GetEffectiveCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
-                        .Contains(TagName, StringComparer.OrdinalIgnoreCase)
-                    || x.FrontMatter.Tags.Contains(TagName, StringComparer.OrdinalIgnoreCase))
+            var visiblePosts = CourseContentProvider.GetVisiblePosts().ToList();
+            filteredPosts = visiblePosts
+                .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
+                    .Contains(TagName, StringComparer.OrdinalIgnoreCase))
                 .ToList();
+
+            var metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
+            _courseMetadata = metadataProvider?.GetMetadata(TagName);
+            _baseCourseKey = CourseMetadataProvider.GetBaseCourseKey(TagName);
+            _activeComponentLabel = CourseMetadataProvider.ResolveComponentLabel(TagName);
+
+            _componentKeys = visiblePosts
+                .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
+                    .Contains(_baseCourseKey, StringComparer.OrdinalIgnoreCase))
+                .SelectMany(x => CourseIdentity.GetEffectiveCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type))
+                .Where(k => !string.Equals(k, _baseCourseKey, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(CourseMetadataProvider.GetBaseCourseKey(k), _baseCourseKey, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(k => CourseMetadataProvider.ResolveComponentLabel(k) switch
+                {
+                    "Lecture" => 0,
+                    "Laboratory" => 1,
+                    _ => 2
+                })
+                .ThenBy(k => k, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (!string.IsNullOrWhiteSpace(_activeComponentLabel))
+            {
+                _componentBadgeLabel = _activeComponentLabel;
+            }
+            else if (_componentKeys.Count >= 2)
+            {
+                _componentBadgeLabel = string.Join(" + ",
+                    _componentKeys.Select(k => CourseMetadataProvider.ResolveComponentLabel(k) ?? k));
+            }
+            else if (_componentKeys.Count == 1)
+            {
+                _componentBadgeLabel = CourseMetadataProvider.ResolveComponentLabel(_componentKeys[0]);
+            }
         }
     }
+
+    private static string GetSwitcherLinkClass(bool isActive) => isActive
+        ? "inline-flex items-center px-2.5 py-1 rounded-full border border-accent bg-accent text-white font-mono text-xs font-semibold transition-colors"
+        : "inline-flex items-center px-2.5 py-1 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover hover:text-accent font-mono text-xs font-medium transition-colors";
 
     private static string GetAcademicYearLabel(DateTime localTermStart)
     {

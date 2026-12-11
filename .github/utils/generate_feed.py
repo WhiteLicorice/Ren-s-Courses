@@ -87,6 +87,24 @@ def effective_course_keys(tags: List[str], raw_type: Optional[object]) -> List[s
             keys.append(key)
     return keys
 
+
+def feed_course_keys(tags: List[str], raw_type: Optional[object]) -> List[str]:
+    """Mirror CourseIdentity.GetFilterCourseKeys: effective keys plus bare base tags for umbrella feeds."""
+    slug = normalize_course_type_slug(raw_type)
+    seen = set()
+    keys: List[str] = []
+    for tag in tags or []:
+        trimmed = str(tag).strip()
+        if not trimmed:
+            continue
+        effective = f"{trimmed}-{slug}" if slug else trimmed
+        for candidate in (effective, trimmed):
+            lowered = candidate.lower()
+            if lowered not in seen:
+                seen.add(lowered)
+                keys.append(candidate)
+    return keys
+
 def parse_date(date_obj: Union[str, datetime.date, datetime.datetime]) -> Optional[datetime.datetime]:
     """
     Robustly parses a date input into a timezone-aware UTC datetime object.
@@ -311,7 +329,7 @@ def generate_feed() -> None:
                 "subtitle": subtitle,
                 "url": url,
                 "date": pub_date,
-                "tags": course_keys,
+                "tags": feed_course_keys(tags, raw_type),
                 "abstract": abstract
             })
 

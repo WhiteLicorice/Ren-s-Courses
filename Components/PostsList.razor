@@ -40,6 +40,41 @@
                 </span>
             </summary>
 
+            @if (!GroupBySection && sectionGroup.Metadata is not null)
+            {
+                <div data-course-summary
+                     class="px-4 py-3 sm:px-5 border-t border-border-muted bg-bg-base/50 text-left flex flex-col gap-2">
+                    @if (!string.IsNullOrWhiteSpace(sectionGroup.Metadata.Description))
+                    {
+                        <p class="text-xs sm:text-sm text-text-dim leading-relaxed">
+                            @sectionGroup.Metadata.Description
+                        </p>
+                    }
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        @if (sectionGroup.Metadata.Prerequisites.Count > 0)
+                        {
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                <span class="font-mono font-semibold uppercase tracking-wider text-text-dim">Prereqs:</span>
+                                @foreach (var prereq in sectionGroup.Metadata.Prerequisites)
+                                {
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-border-muted bg-surface text-text-main font-mono text-xs">
+                                        @(string.IsNullOrWhiteSpace(prereq.Title) ? prereq.Code : $"{prereq.Code} · {prereq.Title}")
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(sectionGroup.CourseHref))
+                        {
+                            <a href="@sectionGroup.CourseHref"
+                               class="inline-flex items-center gap-1 font-mono text-xs font-semibold text-accent hover:underline underline-offset-4 ml-auto">
+                                <span>Course overview</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
             <div class="divide-y divide-border-muted border-t border-border-muted">
                 @foreach (var post in sectionGroup.Items)
                 {
@@ -52,7 +87,7 @@
                     var effectiveDate = StatusService.GetEffectiveDate(fm);
                     var pdfInfo = ResolvePdf(post);
 
-                    <article data-course-tags="@string.Join(" ", fm.GetCourseKeys())"
+                    <article data-course-tags="@string.Join(" ", CourseIdentity.GetFilterCourseKeys(fm.Tags, fm.Type))"
                         data-material-kind="@kind"
                         class="grid grid-cols-[36px_minmax(0,1fr)] sm:grid-cols-[36px_minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 sm:gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4 bg-surface hover:bg-surface-hover/30 transition-colors text-left">
 
@@ -193,7 +228,9 @@
         string Key,
         string Badge,
         string? Title,
-        List<Post<CourseFrontMatter>> Items);
+        List<Post<CourseFrontMatter>> Items,
+        CourseMetadataFrontMatter? Metadata,
+        string? CourseHref);
 
     private readonly record struct PdfLinkInfo(
         bool Show,
@@ -203,6 +240,7 @@
 
     private List<MaterialSection> _sections = new();
     private PdfGenerationManifest? _pdfManifest;
+    private CourseMetadataProvider? _metadataProvider;
 
     [Parameter]
     public List<Post<CourseFrontMatter>>? Posts { get; set; }
@@ -213,6 +251,7 @@
     protected override void OnInitialized()
     {
         _pdfManifest = ServiceProvider.GetService<PdfGenerationManifest>();
+        _metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
 
         var sourcePosts = Posts ?? blazorStaticContentService.Posts;
         var visiblePosts = ContentProvider.GetVisiblePosts(sourcePosts).ToList();
@@ -228,12 +267,14 @@
                 {
                     var items = OrderSectionItems(g);
                     var label = items[0].FrontMatter.GetSectionLabel();
-                    return new MaterialSection(label, label, null, items);
+                    return new MaterialSection(label, label, null, items, null, null);
                 })
                 .ToList();
         }
         else
         {
+            var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
+
             _sections = visiblePosts
                 .GroupBy(p => p.FrontMatter.GetPrimaryCourse(), StringComparer.OrdinalIgnoreCase)
                 .OrderBy(g => string.Equals(g.Key, "General", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
@@ -242,10 +283,15 @@
                 {
                     var items = OrderSectionItems(g);
                     var courseCode = items[0].FrontMatter.GetPrimaryCourse();
+                    var metadata = _metadataProvider?.GetMetadata(courseCode);
                     var courseTitle = items
                         .Select(p => p.FrontMatter.CourseTitle?.Trim())
-                        .FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
-                    return new MaterialSection(courseCode, courseCode, courseTitle, items);
+                        .FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
+                        ?? metadata?.Title?.Trim();
+                    var courseHref = string.Equals(courseCode, "General", StringComparison.OrdinalIgnoreCase)
+                        ? null
+                        : $"{tagPageUrl}/{courseCode}";
+                    return new MaterialSection(courseCode, courseCode, courseTitle, items, metadata, courseHref);
                 })
                 .ToList();
         }

@@ -33,7 +33,7 @@
         {
             @* data-course-tags includes all tags from every FAQ in this section
                so the filter chip for any secondary tag still shows the section. *@
-            <section data-course-tags="@string.Join(' ', group.Value.SelectMany(f => CourseIdentity.GetEffectiveCourseKeys(f.FrontMatter.Tags, f.FrontMatter.Type)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t))"
+            <section data-course-tags="@string.Join(' ', group.Value.SelectMany(f => CourseIdentity.GetFilterCourseKeys(f.FrontMatter.Tags, f.FrontMatter.Type)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(t => t))"
                      class="mb-16">
 
                 @* Section heading *@
@@ -98,11 +98,9 @@
     {
         _visiblePosts = FAQContentProvider.GetVisiblePosts().ToList();
 
-        _allTags = _visiblePosts
-            .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        _allTags = CourseMetadataProvider.BuildOrderedFilterTags(
+            _visiblePosts
+                .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)));
 
         _groupedFaqs = _visiblePosts
             .GroupBy(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type).FirstOrDefault() ?? "general")

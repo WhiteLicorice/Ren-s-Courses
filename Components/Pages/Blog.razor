@@ -295,16 +295,15 @@
 
         _visiblePosts = CourseContentProvider.GetVisiblePosts(blazorStaticContentService.Posts)
             .ToList();
-        // Chips derive from visible posts only — inactive courses are not offered.
-        _allTags = _visiblePosts
+        // Chips derive from visible posts only; umbrella base courses precede their component chips.
+        var effectiveTags = _visiblePosts
             .SelectMany(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        _allTags = CourseMetadataProvider.BuildOrderedFilterTags(effectiveTags);
 
         _tagCounts = _allTags.ToDictionary(
             tag => tag,
-            tag => _visiblePosts.Count(p => CourseIdentity.GetEffectiveCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)
+            tag => _visiblePosts.Count(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type)
                 .Contains(tag, StringComparer.OrdinalIgnoreCase)),
             StringComparer.OrdinalIgnoreCase);
 

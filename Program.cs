@@ -100,6 +100,7 @@ await holidaysProvider.InitializeAsync();
 builder.Services.AddSingleton(holidaysProvider);
 
 builder.Services.AddSingleton<CourseContentProvider>();
+builder.Services.AddSingleton<CourseMetadataProvider>();
 builder.Services.AddSingleton<FAQContentProvider>();
 builder.Services.AddSingleton<BookingContentProvider>();
 builder.Services.AddSingleton<FrontmatterStatusService>();
@@ -341,6 +342,11 @@ public static class WebsiteKeys
         public const string UrlPrefix = "articles";
     }
 
+    public static class Courses
+    {
+        public static string SourcePath => $"{ContentRoot}/Courses";
+    }
+
     public static class Projects
     {
         public static string SourcePath => $"{ContentRoot}/Projects";
@@ -414,7 +420,13 @@ public static class WebsiteKeys
             .Select(p => p.Url)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var key in new CourseContentProvider(contentService).GetAllTags())
+        var visiblePosts = new CourseContentProvider(contentService).GetVisiblePosts().ToList();
+        var routeKeys = visiblePosts
+            .SelectMany(p => CourseIdentity.GetFilterCourseKeys(p.FrontMatter.Tags, p.FrontMatter.Type))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var key in routeKeys)
         {
             var url = $"{tagPageUrl}/{key}";
             if (existing.Add(url))

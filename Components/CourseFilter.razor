@@ -2,9 +2,14 @@
    Calls toggleCourseFilter(tag), clearCourseFilter(), and toggleAllCourseSections()
    from course-filter.js. Callers pass tags derived from visible posts only, so
    inactive courses do not appear as chip options. *@
+@using BlazorStaticMinimalBlog.Services
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider ServiceProvider
 
 @if (Tags.Any())
 {
+    var metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
+
     <div class="bg-surface border border-border-muted rounded-xl p-3 sm:p-4 mb-4">
         <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-dim mb-2.5">
             <span>Courses</span>
@@ -27,12 +32,15 @@
 
             @foreach (var tag in Tags)
             {
+                var metadata = metadataProvider?.GetMetadata(tag);
+                var label = CourseMetadataProvider.FormatChipLabel(tag, metadata);
+
                 <button type="button"
                         onclick="toggleCourseFilter('@tag')"
                         data-tag="@tag"
                         aria-pressed="false"
                         class="course-filter-chip inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full border border-border-muted bg-bg-base text-text-main hover:bg-surface-hover font-mono font-medium text-xs sm:text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-accent">
-                    <span>#@tag</span>
+                    <span>@label</span>
                     @if (TagCounts is not null && TagCounts.TryGetValue(tag, out var count))
                     {
                         <span class="font-mono text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-surface-hover text-text-dim" data-chip-count>@count</span>

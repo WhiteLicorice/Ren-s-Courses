@@ -307,3 +307,108 @@ describe('toggleAllCourseSections', () => {
         expect(toggleBtn.textContent).toBe('Collapse all');
     });
 });
+
+// --- umbrella course toggle ---
+
+describe('umbrella course filtering', () => {
+    const UMBRELLA_FIXTURE = {
+        chips: [
+            { tag: 'fixture-124', label: 'FIX 124' },
+            { tag: 'fixture-124-lec', label: 'FIX 124 · LEC' },
+            { tag: 'fixture-124-lab', label: 'FIX 124 · LAB' },
+            { tag: 'fixture-131', label: 'FIX 131' },
+            { tag: 'fixture-131-lab', label: 'FIX 131 · LAB' },
+        ],
+        sections: [
+            {
+                key: 'fixture-124-lec',
+                items: [
+                    { tags: ['fixture-124-lec', 'fixture-124'], label: 'FIX 124 Lecture 1' },
+                ],
+            },
+            {
+                key: 'fixture-124-lab',
+                items: [
+                    { tags: ['fixture-124-lab', 'fixture-124'], label: 'FIX 124 Lab 1' },
+                ],
+            },
+            {
+                key: 'fixture-131-lab',
+                items: [
+                    { tags: ['fixture-131-lab', 'fixture-131'], label: 'FIX 131 Lab 1' },
+                ],
+            },
+        ],
+    };
+
+    function buildUmbrellaDOM() {
+        const totalItems = UMBRELLA_FIXTURE.sections.reduce((sum, s) => sum + s.items.length, 0);
+        const allChipHTML = `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-white font-semibold"><span>All Courses</span><span data-chip-count>${totalItems}</span></button>`;
+        const chipHTML = UMBRELLA_FIXTURE.chips.map(c =>
+            `<button type="button" class="course-filter-chip bg-bg-base border-border-muted text-text-main font-medium" data-tag="${c.tag}" aria-pressed="false"><span>${c.label}</span><span data-chip-count>1</span></button>`
+        ).join('');
+        const clearBtn = `<button type="button" id="course-filter-clear" style="display:none">Show All</button>`;
+        const utilityHTML = `<div class="utility-bar"><span id="materials-count" data-materials-count>${totalItems} materials</span><button type="button" id="materials-toggle-all" data-materials-toggle-all aria-expanded="true">Collapse all</button></div>`;
+        const sectionsHTML = UMBRELLA_FIXTURE.sections.map(section => `
+            <details open data-course-section="${section.key}">
+                <summary>
+                    <span>${section.key}</span>
+                    <span data-course-section-count>${section.items.length} item</span>
+                </summary>
+                <div>
+                    ${section.items.map(item =>
+                        `<article data-course-tags="${item.tags.join(' ')}">${item.label}</article>`
+                    ).join('')}
+                </div>
+            </details>
+        `).join('');
+        const emptyHTML = `<div class="hidden" data-materials-empty hidden>No materials match.</div>`;
+        document.body.innerHTML = allChipHTML + chipHTML + clearBtn + utilityHTML + sectionsHTML + emptyHTML;
+    }
+
+    test('selecting umbrella chip shows both lecture and lab items and hides other courses', () => {
+        buildUmbrellaDOM();
+        loadScript();
+
+        window.toggleCourseFilter('fixture-124');
+
+        const visibleRows = [...document.querySelectorAll('article[data-course-tags]')]
+            .filter(el => el.style.display !== 'none' && !el.hidden);
+        expect(visibleRows.map(el => el.textContent)).toEqual([
+            'FIX 124 Lecture 1',
+            'FIX 124 Lab 1',
+        ]);
+
+        const section131 = document.querySelector('[data-course-section="fixture-131-lab"]');
+        expect(section131.hidden).toBe(true);
+        expect(section131.style.display).toBe('none');
+        expect(document.querySelector('[data-materials-count]').textContent).toBe('2 materials');
+    });
+
+    test('selecting a component chip shows only that component', () => {
+        buildUmbrellaDOM();
+        loadScript();
+
+        window.toggleCourseFilter('fixture-124-lec');
+
+        const visibleRows = [...document.querySelectorAll('article[data-course-tags]')]
+            .filter(el => el.style.display !== 'none' && !el.hidden);
+        expect(visibleRows.map(el => el.textContent)).toEqual(['FIX 124 Lecture 1']);
+        expect(document.querySelector('[data-course-section="fixture-124-lab"]').hidden).toBe(true);
+        expect(document.querySelector('[data-course-section="fixture-131-lab"]').hidden).toBe(true);
+        expect(document.querySelector('[data-materials-count]').textContent).toBe('1 material');
+    });
+
+    test('umbrella chips omit (All) suffix in rendered markup and component source', () => {
+        buildUmbrellaDOM();
+        loadScript();
+
+        const umbrellaChip = document.querySelector('[data-tag="fixture-124"]');
+        expect(umbrellaChip.textContent).not.toContain('(All)');
+
+        const razorSource = fs.readFileSync(path.join(__dirname, '../../../Components/CourseFilter.razor'), 'utf8');
+        const providerSource = fs.readFileSync(path.join(__dirname, '../../../Services/CourseMetadataProvider.cs'), 'utf8');
+        expect(razorSource).not.toContain('(All)');
+        expect(providerSource).not.toContain('(All)');
+    });
+});
