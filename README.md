@@ -89,11 +89,11 @@ artifacts/      Toolchain and PDF caches. Not tracked.
 * [x] Project showcase: student projects organized by school year and course, with tag filtering
 * [x] RSS feeds: per-course RSS 2.0 feeds generated at build time by a Python sidecar script
 * [ ] Search: a full-text search engine across all frontmatter (low priority, content volume is still manageable by hand)
-* [ ] Custom themes: more themes beyond light and dark, plus an API to extend them (low priority)
+* [x] Custom themes: 17 WCAG-audited themes across Ren's Courses, UP, GitHub, and Community palettes
 
 ## How It Works
 
-`.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. A `check` job decides whether a build is needed. It compares the depot commit and the release dates with the metadata on both deploy branches. When nothing changed, the run ends after the check. A push or a dispatch with `mode=force` always builds. A build freezes a UTC timestamp, runs the JS, .NET, and Python gates, and generates the per-course RSS feeds. It then builds the static site twice: once with `base href="/"` for Netlify, and once with `base href="/Ren-s-Courses/"` for GitHub Pages. Both outputs get minified, stamped, and finalized with the offline manifest generator before they reach their deploy branches.
+`.github/workflows/build-and-publish.yml` runs on every push to `master`, on an hourly fastcron dispatch, and on the platform cron as a fallback. A `check` job inspects the depot commit and release dates against the metadata on both deploy branches. If nothing changed, the run stops there. A push or a `mode=force` dispatch always builds. Each build freezes a UTC timestamp, runs the JS, .NET, and Python gates, and generates the per-course RSS feeds. It then renders the static site twice, once with `base href="/"` for Netlify and once with `base href="/Ren-s-Courses/"` for GitHub Pages. Before reaching the deploy branches, both outputs are minified, stamped, and finalized with the offline manifest generator.
 
 `CourseContentProvider` publishes a material only when its `Published` date sits inside the `TERM_START` to `TERM_END` window and is no later than the frozen build time. After the term ends, current-term materials disappear unless showcase mode is on. CI pins these as environment variables, so the build is deterministic. [TESTING.md](./TESTING.md) has the full visibility rules and the local recipes.
 
@@ -103,7 +103,7 @@ All client-side behavior is vanilla JS with no framework. Theme, calendar, TOC, 
 
 ## Authoring Materials
 
-Materials are Markdown files under `Content/Materials`. The public repository does not track them. The deploy workflow clones the private material depot into `Content` before it builds. To run a local build with the real materials, follow the depot setup in Quick Start. Remove only `Content/.gitkeep`, clone the depot, then restore the placeholder. YAML frontmatter drives everything below.
+Materials are Markdown files under `Content/Materials`. The public repository does not track them. The deploy workflow clones the private material depot into `Content` before it builds. To run a local build with live course materials, follow the depot setup in Quick Start. Remove only `Content/.gitkeep`, clone the depot, then restore the placeholder. YAML frontmatter drives everything below.
 
 ### Material Layout
 
@@ -111,7 +111,7 @@ A material can sit directly in `Content/Materials`. It can also sit inside `Cont
 
 Put an image in a `media` folder beside the Markdown file. Reference it as `media/<file>`. The build publishes the image under `Content/Materials/<course>/<material>/media/`, and the PDF embeds it.
 
-Two materials in different folders must not share a slug. The build stops and names both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and names the file, the slug, and the allowed characters.
+Two materials in different folders must not share a slug. The build stops and prints both paths. The slug after the generator's normalization must match `^[A-Za-z0-9][A-Za-z0-9_-]*$`. It starts with an ASCII letter or digit and uses only ASCII letters, digits, underscores, and hyphens. The generator trims edge hyphens, so the PDF name and the duplicate key use `lesson`, while the page URL and the feed link keep `-lesson-`. The build stops on any other character and prints the file, the slug, and the allowed characters.
 
 ### Course Frontmatter Metadata
 
@@ -211,13 +211,13 @@ The renderer generates a `--dg-*` block for every registry entry, so no JavaScri
 
 ### Native Material PDFs
 
-The production entry point generates a PDF for every non-draft Markdown file under `Content/Materials` before it renders the static pages. The generator comes from the pinned `Dependencies/RensMarkdownTemplates` submodule. The first run downloads Pandoc, Tectonic, and browser dependencies into ignored cache directories. Later runs reuse the per-material cache and skip the toolchain when every fingerprint still matches.
+The production entry point generates a PDF for every non-draft Markdown file under `Content/Materials` before it renders the static pages. The generator comes from the pinned `Dependencies/RensMarkdownTemplates` submodule. The first run downloads Pandoc, Tectonic, and browser dependencies into ignored cache directories. Later runs reuse that per-material cache when every fingerprint matches.
 
-The complete Markdown file is part of its fingerprint, so a change to either frontmatter or body invalidates only that material. Shared templates, Mermaid configuration, pinned dependency metadata, and referenced local media are fingerprinted too. If one PDF fails, the site build continues and only that material loses its Download action.
+The complete Markdown file is part of its fingerprint, so a change to either frontmatter or body invalidates only that material. Shared templates, Mermaid configuration, pinned dependency metadata, and referenced local media also enter the fingerprint. When one PDF fails, the site build still finishes and omits only that material's Download action.
 
 ### Opting Out With `downloadLink`
 
-A material without `downloadLink` takes the default path above. Add the key to exempt one material from generation. The generator then skips it, reports it as `External` in the build summary, and prunes any PDF that material held before. The article page links the URL exactly as written and opens it in a new tab.
+A material without `downloadLink` takes the default path above. Add the key to exempt one material from generation. The generator skips it, marks it `External` in the build summary, and prunes any older PDF for that material. The article page links the URL exactly as written and opens it in a new tab.
 
 Use this when the download has to carry more than the PDF, such as a Drive folder that bundles starter files. Remove the key to return that material to native generation. A blank value counts as absent.
 
@@ -292,9 +292,9 @@ The template reads variables as `$pdf.variables.<key>$`. String and numeric valu
 
 A production build generates `output/offline-manifest.json` and `output/service-worker.js` after static pages, feeds, minification, and build metadata are complete. The manifest lists clean generated routes and exact local assets. It records a SHA-256 content hash for each entry. The generator embeds its build ID in the worker. A new build copies unchanged entries from the previous offline snapshot, so a reader downloads only the entries that changed or are new.
 
-The worker installs an immutable `ren-courses-offline-<buildId>` snapshot. It validates every route, stylesheet, script, local font, media file, generated PDF, and web manifest before it activates. A failed update keeps the current snapshot and its error state across reloads. Offline navigation uses the clean route and trailing-slash aliases with a three-second cached fallback. An unknown route returns HTTP 503.
+The worker installs an immutable `ren-courses-offline-<buildId>` snapshot. Before activating, it validates every route, stylesheet, script, local font, media file, generated PDF, and web manifest. Failed updates keep the previous snapshot and error state across reloads. Offline navigation checks clean and trailing-slash routes with a three-second cached fallback, returning HTTP 503 for unknown paths.
 
-The navbar carries a compact status icon beside Ren's Courses. The ready icon needs no action. The updating icon ignores clicks. The error icon starts a retry or repairs missing entries. The icon uses an accessible tooltip and a separate live region. Development pages hide the control. A production browser without service worker support gets a non-actionable message recommending a current browser.
+A compact status control sits beside Ren's Courses in the navbar with an accessible tooltip and a separate live region. Ready needs no action, updating waits for the snapshot to finish, and error retries or repairs missing entries. Development pages hide the control. Browsers without service worker support show a plain status message recommending a current browser.
 
 The generator includes local icons, screenshots, and shortcut icons listed by the linked web manifest, and it includes those files in the build ID. Production generation resets `output/` before it writes the site. Development generation suppresses static file output. The finalizer removes stale compressed offline files and copied JavaScript tests.
 
@@ -332,7 +332,7 @@ The Material Mailer is a private Google Apps Script, deployed as a time-driven t
 
 **Send order and throttling.** An RSS feed lists newest first, so the script reverses the array and materials send in chronological order. "Lab 1" arrives before "Lab 2". A configurable timeout between sends, 5 seconds by default, prevents Gmail spam-filter drops on a large batch.
 
-**Proxy sender.** When `SENDER_EMAIL` holds a Google Group address, email originates from the group instead of the instructor's personal account. `replyTo` points at the same address, so a student reply reaches the shared inbox.
+**Proxy sender.** When `SENDER_EMAIL` holds a Google Group address, outgoing mail uses the group address and sets `replyTo` to that shared inbox.
 
 **Email template.** GitHub-dark colors, so `#0d1117` background, `#161b22` card, and `#ef4444` accent. It uses a table-based layout for email-client compatibility. The subtitle renders in monospace with a `//` prefix when present. The footer identifies the course and suppresses replies.
 
