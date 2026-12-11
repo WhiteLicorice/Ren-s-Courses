@@ -829,45 +829,75 @@ async function commitVariant(state, name) {
 }
 
 async function refresh(state, { rerender = false } = {}) {
-    const availableWidth = readAvailableWidth(state);
-    if (availableWidth <= 0) return;
-
-    if (rerender) {
-        Object.values(state.variants).forEach(variant => {
-            variant.stale = true;
-        });
+    if (state.refreshInFlight) {
+        state.pendingRefresh = {
+            rerender: Boolean(state.pendingRefresh?.rerender || rerender)
+        };
+        return state.refreshInFlight;
     }
 
-    const canonical = await measureVariant(state, 'canonical');
-    if (state.committed && !canonical.measurements.some(Boolean)) return;
+    const run = async (opts) => {
+        const token = (state.refreshToken || 0) + 1;
+        state.refreshToken = token;
 
-    let selected = 'canonical';
-    let plan = planLayout(canonical.measurements, availableWidth);
-    let mode = plan.fits ? 'fit' : 'pan';
+        const availableWidth = readAvailableWidth(state);
+        if (availableWidth <= 0) return;
 
-    if (!plan.fits && state.sources.narrow) {
-        const narrow = await measureVariant(state, 'narrow');
-        const narrowPlan = planLayout(narrow.measurements, availableWidth);
-        if (narrow.measurements.some(Boolean) && narrowPlan.fits) {
-            selected = 'narrow';
-            plan = narrowPlan;
-            mode = 'narrow';
+        if (opts.rerender) {
+            Object.values(state.variants).forEach(variant => {
+                variant.stale = true;
+            });
         }
-    }
 
-    if (rerender || !state.committed || state.selected !== selected) {
-        if (!await commitVariant(state, selected)) return;
-        state.selected = selected;
-    }
+        const canonical = await measureVariant(state, 'canonical');
+        if (state.refreshToken !== token) return;
+        if (state.committed && !canonical.measurements.some(Boolean)) return;
 
-    state.mode = mode;
-    state.availableWidth = availableWidth;
-    state.widget.dataset.diagramLayout = mode;
-    applyLayout(state, plan, availableWidth);
-    // Overflow cues toggle [data-diagram-scroll-hint], so they must settle
-    // before step heights are measured and reserved.
-    state.steps.forEach(updateOverflowCues);
-    reserveStepHeight(state);
+        let selected = 'canonical';
+        let plan = planLayout(canonical.measurements, availableWidth);
+        let mode = plan.fits ? 'fit' : 'pan';
+
+        if (!plan.fits && state.sources.narrow) {
+            const narrow = await measureVariant(state, 'narrow');
+            if (state.refreshToken !== token) return;
+            const narrowPlan = planLayout(narrow.measurements, availableWidth);
+            if (narrow.measurements.some(Boolean) && narrowPlan.fits) {
+                selected = 'narrow';
+                plan = narrowPlan;
+                mode = 'narrow';
+            }
+        }
+
+        if (opts.rerender || !state.committed || state.selected !== selected) {
+            if (!await commitVariant(state, selected)) return;
+            if (state.refreshToken !== token) return;
+            state.selected = selected;
+        }
+
+        state.mode = mode;
+        state.availableWidth = availableWidth;
+        state.widget.dataset.diagramLayout = mode;
+        applyLayout(state, plan, availableWidth);
+        // Overflow cues toggle [data-diagram-scroll-hint], so they must settle
+        // before step heights are measured and reserved.
+        state.steps.forEach(updateOverflowCues);
+        reserveStepHeight(state);
+    };
+
+    state.refreshInFlight = (async () => {
+        let next = { rerender };
+        try {
+            while (next) {
+                await run(next);
+                next = state.pendingRefresh || null;
+                state.pendingRefresh = null;
+            }
+        } finally {
+            state.refreshInFlight = null;
+        }
+    })();
+
+    return state.refreshInFlight;
 }
 
 function observeResize(state) {

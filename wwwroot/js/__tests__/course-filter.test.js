@@ -15,7 +15,7 @@ function buildMoodleDOM({ chips = [], sections = [], includeUtilityBar = true } 
     const totalItems = sections.reduce((sum, s) => sum + s.items.length, 0);
 
     const allChipHTML = chips.length > 0
-        ? `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-accent-contrast font-semibold"><span>All Courses</span><span data-chip-count class="bg-accent-contrast/20 text-accent-contrast">${totalItems}</span></button>`
+        ? `<button type="button" id="course-filter-all" data-course-all aria-pressed="true" class="course-filter-all bg-accent border-accent text-accent-contrast font-semibold"><span>All Courses</span><span data-chip-count class="bg-transparent border border-accent-contrast/40 text-accent-contrast">${totalItems}</span></button>`
         : '';
 
     const chipHTML = chips.map(tag =>
@@ -457,7 +457,7 @@ describe('umbrella course filtering', () => {
         expect(chip.classList.contains('bg-accent')).toBe(true);
         expect(chip.classList.contains('text-accent-contrast')).toBe(true);
         expect(chip.classList.contains('text-white')).toBe(false);
-        expect(count.classList.contains('bg-accent-contrast/20')).toBe(true);
+        expect(count.classList.contains('border-accent-contrast/40')).toBe(true);
         expect(count.classList.contains('text-accent-contrast')).toBe(true);
     });
 });

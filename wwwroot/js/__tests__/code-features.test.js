@@ -161,4 +161,22 @@ describe('copy-code screen reader live region (B-043)', () => {
         expect(region.getAttribute('aria-live')).toBe('polite');
         expect(region.textContent).toBe('Code copied to clipboard');
     });
+
+    test('guards missing navigator.clipboard.writeText and announces failure', () => {
+        buildDOM('language-js');
+        Object.defineProperty(navigator, 'clipboard', {
+            value: undefined,
+            configurable: true,
+        });
+        loadScript();
+
+        window.addCodeFeatures();
+        const btn = document.querySelector('.copy-button');
+        expect(() => btn.click()).not.toThrow();
+
+        const region = document.getElementById('copy-code-live-region');
+        expect(region).not.toBeNull();
+        expect(region.textContent).toBe('Failed to copy code');
+        expect(btn.classList.contains('copied')).toBe(false);
+    });
 });

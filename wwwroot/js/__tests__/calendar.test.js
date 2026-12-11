@@ -619,3 +619,105 @@ describe('initCalendarExpansion — Tab focus trap inside #calendar-popover', ()
         expect(event.defaultPrevented).toBe(false);
     });
 });
+
+describe('calendar Wave 3 regression guards', () => {
+    test('guards non-array data-events JSON in updateCalendarDesktopOverflow', () => {
+        document.body.innerHTML = `
+            <div>
+                <button class="show-more-btn"
+                    data-date-label="January 5"
+                    data-overflow='[{"title":"Old"}]'
+                    data-events='{"not":"an-array"}'>
+                    +1 more
+                </button>
+                <div class="calendar-cell-events">
+                    <div class="calendar-event tag-holiday">Holiday event</div>
+                </div>
+            </div>
+        `;
+        loadScript();
+
+        expect(() => window.filterCalendarMulti(['holiday'])).not.toThrow();
+
+        const btn = document.querySelector('.show-more-btn');
+        expect(btn.style.display).toBe('none');
+        expect(btn.dataset.overflow).toBe('[]');
+    });
+
+    test('rejects javascript: URLs in openEventPopoverFromData and renders <div> instead of <a>', () => {
+        const overflow = [
+            { title: 'Malicious', url: 'javascript:alert(1)', cssClass: 'tag-deadline', tooltip: 'Bad link' },
+            { title: 'Safe', url: 'https://example.com/safe', cssClass: 'tag-holiday', tooltip: 'Good link' },
+        ];
+        document.body.innerHTML = `
+            <div id="calendar-popover" class="hidden" style="position:fixed">
+                <div id="calendar-popover-title"></div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
+                <div id="calendar-popover-events"></div>
+            </div>
+            <button class="show-more-btn"
+                data-cell="2026-01-05"
+                data-date-label="January 5"
+                data-overflow='${JSON.stringify(overflow)}'>
+                +2 more
+            </button>
+        `;
+        loadScript();
+        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+            top: 100, bottom: 120, left: 50, right: 150, width: 100, height: 20,
+        }));
+
+        window.openEventPopoverFromData(document.querySelector('.show-more-btn'));
+
+        const items = [...document.getElementById('calendar-popover-events').children];
+        expect(items).toHaveLength(2);
+        expect(items[0].tagName).toBe('DIV');
+        expect(items[0].getAttribute('href')).toBeNull();
+        expect(items[0].textContent).toBe('Malicious');
+
+        expect(items[1].tagName).toBe('A');
+        expect(items[1].getAttribute('href')).toBe('https://example.com/safe');
+        expect(items[1].textContent).toBe('Safe');
+    });
+
+    test('resets aria-expanded="false" on previous .show-more-btn when opening a second cell directly', () => {
+        document.body.innerHTML = `
+            <div id="calendar-popover" class="hidden" style="position:fixed">
+                <div id="calendar-popover-title"></div>
+                <button type="button" id="popover-close-btn" aria-label="Close popover">x</button>
+                <div id="calendar-popover-events"></div>
+            </div>
+            <button id="cell-btn-1" class="show-more-btn"
+                aria-expanded="false"
+                data-cell="2026-01-05"
+                data-date-label="January 5"
+                data-overflow='[{"title":"Event A","cssClass":"tag-holiday","tooltip":"A"}]'>
+                +1 more
+            </button>
+            <button id="cell-btn-2" class="show-more-btn"
+                aria-expanded="false"
+                data-cell="2026-01-06"
+                data-date-label="January 6"
+                data-overflow='[{"title":"Event B","cssClass":"tag-deadline","tooltip":"B"}]'>
+                +1 more
+            </button>
+        `;
+        loadScript();
+        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+            top: 100, bottom: 120, left: 50, right: 150, width: 100, height: 20,
+        }));
+
+        const btn1 = document.getElementById('cell-btn-1');
+        const btn2 = document.getElementById('cell-btn-2');
+        const popover = document.getElementById('calendar-popover');
+
+        window.openEventPopoverFromData(btn1);
+        expect(btn1.getAttribute('aria-expanded')).toBe('true');
+        expect(popover.dataset.activeCell).toBe('2026-01-05');
+
+        window.openEventPopoverFromData(btn2);
+        expect(btn1.getAttribute('aria-expanded')).toBe('false');
+        expect(btn2.getAttribute('aria-expanded')).toBe('true');
+        expect(popover.dataset.activeCell).toBe('2026-01-06');
+    });
+});

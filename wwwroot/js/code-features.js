@@ -66,6 +66,11 @@ window.addCodeFeatures = () => {
             const code = pre.querySelector('code');
             if (!code) return;
 
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                announce('Failed to copy code');
+                return;
+            }
+
             navigator.clipboard.writeText(code.innerText).then(() => {
                 btn.classList.add('copied');
                 btn.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24">${iconCheck}</svg>`;

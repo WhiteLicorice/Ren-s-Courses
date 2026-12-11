@@ -181,9 +181,9 @@ test.describe('Article Page (/articles/fixture-course-a-lab1)', () => {
   });
 
   test('unlabelled code blocks keep readable colors in light mode', async ({ page }) => {
-    await page.evaluate(() => localStorage.setItem('user-theme', 'light'));
+    await page.evaluate(() => localStorage.setItem('user-theme', 'rens-courses-light'));
     await page.reload();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'rens-courses-light');
     await page.waitForSelector('.code-wrapper', { timeout: 5000 });
 
     const code = page.locator('.code-wrapper pre').filter({ hasText: 'repo-root' });
@@ -204,9 +204,9 @@ test.describe('Article Page (/articles/fixture-course-a-lab1)', () => {
   });
 
   test('dragging a code scrollbar applies the accent state', async ({ page }) => {
-    await page.evaluate(() => localStorage.setItem('user-theme', 'light'));
+    await page.evaluate(() => localStorage.setItem('user-theme', 'rens-courses-light'));
     await page.reload();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'rens-courses-light');
     await page.waitForSelector('.code-wrapper', { timeout: 5000 });
 
     const code = page.locator('.code-wrapper pre').filter({ hasText: 'repo-root' });

@@ -19,7 +19,7 @@ const {
  * for them and no PDF cache entry changes.
  */
 const PAGES = ['/', COURSE_PAGE_ROUTE];
-const THEMES = ['light', 'dark'];
+const THEMES = ['rens-courses-light', 'rens-courses-dark'];
 const STATUSES = ['Expired', 'DueToday', 'Future'];
 const MIN_CONTRAST = 4.5;
 
@@ -214,10 +214,11 @@ function readBadges() {
 
 async function visit(page, viewport, theme, route) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    // Drive the theme through the system preference. The site boot script
-    // resolves it on load, the same path a reader takes. A direct data-theme
-    // write is not stable here, because the theme script re-resolves it.
-    await page.emulateMedia({ colorScheme: theme });
+    // Seed localStorage before navigation so the inline theme boot script
+    // applies the requested registry theme on load.
+    await page.addInitScript(wanted => {
+        localStorage.setItem('user-theme', wanted);
+    }, theme);
     await page.goto(route);
     await page.waitForLoadState('load');
     await page.waitForFunction(
