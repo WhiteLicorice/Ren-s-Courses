@@ -26,9 +26,11 @@ module.exports = defineConfig({
   // Run tests within each file in parallel; files themselves run in parallel too.
   fullyParallel: true,
 
-  // The global timeout is 60 seconds, not the 30-second default. B-002 owns
-  // the value, so keep it as it stands.
-  timeout: 60 * 1000,
+  // Use Playwright's 30-second default timeout (no global override). Measured
+  // on 2026-12-11 after playback tests were removed in B-001: the slowest
+  // passing test was the Firefox installed-PWA offline startup check in
+  // edge-cases.spec.js at 10.59s, followed by the Firefox eight-diagram
+  // palette coverage test in interactive-diagrams.spec.js at 10.30s.
 
   // Prevent accidentally committed .only calls from silently passing CI.
   forbidOnly: !!process.env.CI,
