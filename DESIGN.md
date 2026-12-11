@@ -6,7 +6,7 @@ Ren's Courses uses a dark-first, developer-inspired academic workspace aesthetic
 
 ## Color tokens (`wwwroot/css/site.css` & `Styles/app.css`)
 
-| Semantic class (`@theme`) | CSS variable | `rens-courses-dark` (`:root`, default) | `rens-courses-light` | Role |
+| Semantic class (`@theme`) / CSS hook | CSS variable | `rens-courses-dark` (`:root`, default) | `rens-courses-light` | Role |
 | --- | --- | --- | --- | --- |
 | `bg-bg-base` | `--bg-base` | `#0d1117` | `#ffffff` | Page canvas, navbar, and footer background |
 | `bg-surface` | `--bg-surface` | `#161b22` | `#f6f8fa` | Cards, panels, tooltips, diagram frames |
@@ -16,9 +16,9 @@ Ren's Courses uses a dark-first, developer-inspired academic workspace aesthetic
 | `text-text-dim` | `--text-dim` | `#9198a1` | `#59636e` | Secondary text, metadata, inactive navigation |
 | `text-accent` / `bg-accent` | `--accent` | `#f87171` | `#cf222e` | Brand accent, active states, focus rings |
 | `bg-accent-dim` | `--accent-dim` | `rgba(248, 113, 113, 0.14)` | `rgba(207, 34, 46, 0.07)` | Active chips, inline code, course tag fill |
-| `text-offline-ready` | `--offline-ready` | `#3fb950` | `#1a7f37` | Offline badge ready state |
-| `text-offline-updating` | `--offline-updating` | `#d29922` | `#9a6700` | Offline badge updating state |
-| `text-offline-error` | `--offline-error` | `#f87171` | `#cf222e` | Offline badge error/unsupported state |
+| `#offline-status-badge[data-offline-state="ready"]` (`site.css`) | `--offline-ready` | `#3fb950` | `#1a7f37` | Offline badge ready state |
+| `#offline-status-badge[data-offline-state="updating"]` (`site.css`) | `--offline-updating` | `#d29922` | `#9a6700` | Offline badge updating state |
+| `#offline-status-badge[data-offline-state="error"]` (`site.css`) | `--offline-error` | `#f87171` | `#cf222e` | Offline badge error/unsupported state |
 
 ### Contrast rules
 

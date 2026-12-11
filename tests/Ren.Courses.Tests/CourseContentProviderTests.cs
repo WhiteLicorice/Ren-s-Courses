@@ -339,7 +339,7 @@ public class CourseContentProviderTests
     /// Creates a <see cref="CourseContentProvider"/> backed by a service
     /// whose <c>Posts</c> list is empty. Only the pure filtering overload
     /// <see cref="CourseContentProvider.GetVisiblePosts(IEnumerable{Post{CourseFrontMatter}})"/>
-    /// is exercised by the callers; the no-arg overload works but returns nothing.
+    /// is exercised by the callers, while the no-arg overload works but returns nothing.
     /// </summary>
     // ================================================================
     // Showcase Mode Tests

@@ -770,6 +770,15 @@
         --offline-updating: #9a6700;
         --offline-error: #cf222e;
     }
+
+    #main-navbar,
+    .navbar-spacer,
+    #main-navbar + .h-16,
+    #scroll-btn,
+    #mobile-menu-container,
+    .copy-button {
+        display: none !important;
+    }
 }
 
 /* --- Mobile-First Grouped Theme Switcher (<select>) --- */
@@ -1266,7 +1275,7 @@ summary:focus-visible {
 /*
    The viewport fills the article width and scrolls sideways. The stage inside
    it carries the size interactive-diagrams.js measured, which is never smaller
-   than the size that keeps labels at 14px. A wide diagram therefore pans; it
+   than the size that keeps labels at 14px. A wide diagram therefore pans and
    does not shrink below the readability floor.
 */
 .diagram-viewport {

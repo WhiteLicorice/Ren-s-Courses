@@ -37,7 +37,7 @@ public class BookingContentProviderTests
     }
 
     // ----------------------------------------------------------------
-    // 3. Untagged booking is not course-scoped — always visible
+    // 3. Untagged booking is not course-scoped (always visible)
     // ----------------------------------------------------------------
     [Fact]
     public void GetVisiblePosts_Untagged_Included()

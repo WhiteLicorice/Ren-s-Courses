@@ -144,7 +144,7 @@ builder.Services.AddSingleton(new MenuConfigService(menuFilePath));
 var app = builder.Build();
 
 // Run PDF generation before middleware and BlazorStatic.
-// Must not fail the build — catch all exceptions and log warnings.
+// Must not fail the build. Catch all exceptions and log warnings.
 try
 {
     var pdfGenerator = app.Services.GetRequiredService<PdfGeneratorService>();

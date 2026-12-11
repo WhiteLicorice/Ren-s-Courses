@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BlazorStaticMinimalBlog.Tests;
 
-// No [Collection("BuildTimeProvider")] needed — CalendarViewModel.Build() takes explicit params.
+// No [Collection("BuildTimeProvider")] needed because CalendarViewModel.Build() takes explicit params.
 public class CalendarViewModelTests
 {
     private static readonly DateTime TermStart = new(2026, 3, 1);

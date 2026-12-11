@@ -6,7 +6,7 @@ namespace Ren.Courses.Tests;
 
 /// <summary>
 /// Ephemeral markdown post harness. Creates frontmatter-backed markdown
-/// entirely in memory — no fixture files on disk. Exists only for the
+/// entirely in memory, with no fixture files on disk. Exists only for the
 /// lifetime of the test that creates it.
 ///
 /// Usage:
