@@ -21,12 +21,12 @@ The public repository does not track the course materials. The workflow clones t
 |---|---|---|---|
 | JS | `npm test` | 16 suites, 303 tests | Yes |
 | .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 274 tests | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 80 tests | Yes |
+| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 83 tests | Yes |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 352 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate now has 16 suites and 303 tests, and the Python gate now has 80 tests after the B-052 to B-054 audit wave. The .NET gate baseline was 274 tests on 2026-11-16, with additional regression tests added through B-052 and verified in CI. The end-to-end count was measured on 2026-11-11 on `master`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate now has 16 suites and 303 tests, and the Python gate now has 83 tests after the B-052 to B-054 audit wave. The .NET gate baseline was 274 tests on 2026-11-16, with additional regression tests added through B-052 and verified in CI. The end-to-end count was measured on 2026-11-11 on `master`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -109,7 +109,7 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 80 tests across four modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_pdf_generation.py` and `check_conflict_markers.sh` verify PDF build logs and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 83 tests across four modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_pdf_generation.py` and `check_conflict_markers.sh` verify PDF build logs and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
 python -m unittest discover -s .github/utils -p "test_*.py" -v

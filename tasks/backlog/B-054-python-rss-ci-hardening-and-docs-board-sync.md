@@ -47,6 +47,6 @@ Base commit: `b7f9863` on `staging` (`Ren-s-Courses`).
 
 ## Outcome
 
-- Hardened `.github/utils/generate_feed.py`, `.github/utils/check_pdf_generation.py`, and `.github/utils/check_conflict_markers.sh` with 6 new unit tests (80 Python utility tests total, all passing).
+- Hardened `.github/utils/generate_feed.py`, `.github/utils/check_pdf_generation.py`, and `.github/utils/check_conflict_markers.sh` with multi-root scanning and 9 new unit tests (83 Python utility tests total, all passing).
 - Cleaned up `.github/workflows/build-and-publish.yml`, `.github/workflows/ci-verify.yml`, and `.github/utils/requirements.txt`.
 - Synced `tasks/README.md`, `TESTING.md`, `PLAYBOOK.md`, and `README.md`, and passed all Python, board, conflict-marker, and Jest gates.

@@ -252,12 +252,8 @@ public class WebsiteKeysTests
                 ("materials/future-course", "<p>future tag</p>"),
             ]);
 
-        var tagsProp = contentService.Options.GetType().GetProperty("Tags")!;
-        var tagsObj = tagsProp.GetValue(contentService.Options)
-            ?? Activator.CreateInstance(tagsProp.PropertyType, nonPublic: true)!;
-        tagsProp.PropertyType.GetProperty("TagsPageUrl")!.SetValue(tagsObj, "materials");
-        tagsProp.PropertyType.GetProperty("AddTagPagesFromPosts")!.SetValue(tagsObj, true);
-        tagsProp.SetValue(contentService.Options, tagsObj);
+        contentService.Options.Tags.TagsPageUrl = "materials";
+        contentService.Options.Tags.AddTagPagesFromPosts = true;
 
         SetPosts(contentService, new List<Post<CourseFrontMatter>>
         {
@@ -355,7 +351,6 @@ public class WebsiteKeysTests
         where T : class, IFrontMatter, new()
     {
         var svcAsm = typeof(BlazorStaticService).Assembly;
-        var contentSvcAsm = typeof(BlazorStaticContentService<>).Assembly;
         var optionsAsm = typeof(BlazorStaticOptions).Assembly;
 
         // --- Create BlazorStaticService ---
@@ -404,14 +399,11 @@ public class WebsiteKeysTests
         var contentSvc = RuntimeHelpers.GetUninitializedObject(contentSvcType);
 
         // Create BlazorStaticContentOptions<T>
-        var genericOptType = contentSvcAsm.GetTypes()
-            .First(t => t.Name == "BlazorStaticContentOptions`1")
-            .MakeGenericType(typeof(T));
-
-        var contentOptions = RuntimeHelpers.GetUninitializedObject(genericOptType);
-
-        genericOptType.GetProperty("PageUrl")?.SetValue(contentOptions, pageUrl);
-        genericOptType.GetProperty("ContentPath")?.SetValue(contentOptions, "Content/Test");
+        var contentOptions = new BlazorStaticContentOptions<T>
+        {
+            PageUrl = pageUrl,
+            ContentPath = "Content/Test",
+        };
 
         var contentOptionsField = contentSvcType.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
             .FirstOrDefault(f => f.FieldType.IsGenericType &&

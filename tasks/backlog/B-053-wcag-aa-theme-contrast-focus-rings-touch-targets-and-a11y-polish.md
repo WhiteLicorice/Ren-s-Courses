@@ -47,5 +47,5 @@ Base commit: `b7f9863` on `staging` (`Ren-s-Courses`).
 ## Outcome
 
 - Verified programmatically across all 17 themes: `--accent-contrast` on `--accent` ranges from 5.19:1 (`github-light`) to 9.38:1 (`upv-dark`), `--text-dim` on `--surface-hover` is at least 4.58:1 (`one-dark`), and `--accent` on `--surface-hover` is at least 4.59:1 (`rens-courses-light`), with all 6 previously failing themes above 4.61:1.
-- Completed all focus-ring, touch-target, `/faqs` filter intersection, and Razor accessibility/microcopy fixes.
+- Completed all `bg-accent` + `text-accent-contrast` updates (including `MainLayout.razor`, `Bookings.razor`, and `Calendar.razor`), focus-ring, touch-target, `/faqs` filter intersection, and Razor accessibility/microcopy fixes.
 - Jest gate passed: 16 suites, 303 tests.

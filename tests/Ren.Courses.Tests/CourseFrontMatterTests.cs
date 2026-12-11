@@ -407,10 +407,10 @@ public class CourseFrontMatterTests
     }
 
     [Theory]
-    [InlineData("cmsc-124-lec", "Lecture", "cmsc-124-lec")]
-    [InlineData("CMSC-124-LAB", "Laboratory", "CMSC-124-LAB")]
-    [InlineData("cmsc-124-recitation", "Recitation", "cmsc-124-recitation")]
-    [InlineData("cmsc-124", "Lecture", "cmsc-124-lec")]
+    [InlineData("fixture-124-lec", "Lecture", "fixture-124-lec")]
+    [InlineData("FIXTURE-124-LAB", "Laboratory", "FIXTURE-124-LAB")]
+    [InlineData("fixture-124-recitation", "Recitation", "fixture-124-recitation")]
+    [InlineData("fixture-124", "Lecture", "fixture-124-lec")]
     public void CourseIdentity_BuildCourseKey_AvoidsDoubleSuffixing(
         string baseTag,
         string courseType,

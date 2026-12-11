@@ -254,28 +254,28 @@ public class CourseMetadataProviderTests
     public void PrefixFallback_RestrictedToRecognizedComponentSuffixes()
     {
         using var temp = new TempCoursesDir();
-        temp.WriteFile("cmsc-197.md", """
+        temp.WriteFile("fixture-197.md", """
             ---
             title: "Special Topics Base"
-            code: "CMSC 197"
-            tags: [cmsc-197]
+            code: "FIXTURE 197"
+            tags: [fixture-197]
             ---
             """);
-        temp.WriteFile("cmsc-124.md", """
+        temp.WriteFile("fixture-124.md", """
             ---
             title: "Programming Languages"
-            code: "CMSC 124"
-            tags: [cmsc-124]
+            code: "FIXTURE 124"
+            tags: [fixture-124]
             ---
             """);
 
         var provider = new CourseMetadataProvider(temp.Path);
 
-        Assert.NotNull(provider.GetMetadata("cmsc-197"));
-        Assert.NotNull(provider.GetMetadata("cmsc-197-lab"));
-        Assert.Null(provider.GetMetadata("cmsc-197-gdd"));
-        Assert.Null(provider.GetMetadata("cmsc-197-gdd-lab"));
-        Assert.NotNull(provider.GetMetadata("cmsc-124-studio-workshop"));
+        Assert.NotNull(provider.GetMetadata("fixture-197"));
+        Assert.NotNull(provider.GetMetadata("fixture-197-lab"));
+        Assert.Null(provider.GetMetadata("fixture-197-gdd"));
+        Assert.Null(provider.GetMetadata("fixture-197-gdd-lab"));
+        Assert.NotNull(provider.GetMetadata("fixture-124-studio-workshop"));
     }
 
     [Fact]

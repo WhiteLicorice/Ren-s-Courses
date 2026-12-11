@@ -1,6 +1,7 @@
 """Unit tests for .github/utils/check_conflict_markers.sh."""
 
 import os
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -19,11 +20,13 @@ def _run_git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _run_checker(repo: Path) -> subprocess.CompletedProcess[str]:
+def _run_checker(*repos: Path, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env.pop("BASH_ENV", None)
+    if extra_env:
+        env.update(extra_env)
     return subprocess.run(
-        ["bash", str(SCRIPT_PATH), str(repo)],
+        ["bash", str(SCRIPT_PATH), *(str(r) for r in repos)],
         env=env,
         text=True,
         capture_output=True,
@@ -100,7 +103,6 @@ class CheckConflictMarkersTests(unittest.TestCase):
             result = _run_checker(repo)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-
     def test_diff3_marker_is_caught(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -124,6 +126,69 @@ class CheckConflictMarkersTests(unittest.TestCase):
 
             result = _run_checker(repo)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_non_git_directory_fails_with_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            non_git = Path(tmp) / "not-a-repo"
+            non_git.mkdir()
+
+            result = _run_checker(non_git)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("is not a Git work tree", result.stdout)
+
+    def test_git_grep_error_status_gt_1_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            fake_git = fake_bin / "git"
+            fake_git.write_text(
+                "#!/usr/bin/env bash\n"
+                "for arg in \"$@\"; do\n"
+                "  if [ \"$arg\" = \"rev-parse\" ]; then exit 0; fi\n"
+                "  if [ \"$arg\" = \"grep\" ]; then exit 2; fi\n"
+                "done\n"
+                "exit 0\n",
+                encoding="utf-8",
+            )
+            fake_git.chmod(fake_git.stat().st_mode | stat.S_IXUSR)
+
+            result = _run_checker(
+                root,
+                extra_env={"PATH": f"{fake_bin}:{os.environ.get('PATH', '')}"},
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("git grep exited with status 2", result.stdout)
+
+    def test_multiple_roots_scans_every_repo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo_a = root / "repo-a"
+            repo_b = root / "repo-b"
+            repo_a.mkdir()
+            repo_b.mkdir()
+            _init_repo(repo_a)
+            _init_repo(repo_b)
+
+            (repo_a / "clean.md").write_text("# Clean\n", encoding="utf-8")
+            _run_git(repo_a, "add", "clean.md")
+            _run_git(repo_a, "commit", "-m", "clean a")
+
+            (repo_b / "clean.md").write_text("# Also clean\n", encoding="utf-8")
+            _run_git(repo_b, "add", "clean.md")
+            _run_git(repo_b, "commit", "-m", "clean b")
+
+            ok_result = _run_checker(repo_a, repo_b)
+            self.assertEqual(ok_result.returncode, 0, ok_result.stdout + ok_result.stderr)
+
+            marker = "<" * 7 + " HEAD"
+            (repo_b / "conflict.md").write_text(f"intro\n{marker}\n", encoding="utf-8")
+            _run_git(repo_b, "add", "conflict.md")
+            _run_git(repo_b, "commit", "-m", "plant conflict in second root")
+
+            fail_result = _run_checker(repo_a, repo_b)
+            self.assertNotEqual(fail_result.returncode, 0)
+            self.assertIn("conflict.md:2:", fail_result.stdout)
 
 
 if __name__ == "__main__":
