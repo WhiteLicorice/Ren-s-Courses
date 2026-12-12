@@ -1,6 +1,6 @@
 # B-080 — Restore headless LMS lead blurb on landing home page
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Owner spot-check request on 2026-12-12
 **Depends on:** —
@@ -22,10 +22,10 @@ Commit `84ebcd9` replaced `@WebsiteKeys.BlogLead` on the landing home page (`Com
 
 ## Acceptance criteria
 
-- [ ] `Components/Pages/Blog.razor` renders `@WebsiteKeys.BlogLead` on `/`.
-- [ ] No unused fields, helpers, or compiler warnings remain in `Components/Pages/Blog.razor`.
-- [ ] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant E2E tests pass.
-- [ ] `TESTING.md` reflects exact live test counts.
+- [x] `Components/Pages/Blog.razor` renders `@WebsiteKeys.BlogLead` on `/`.
+- [x] No unused fields, helpers, or compiler warnings remain in `Components/Pages/Blog.razor`.
+- [x] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant E2E tests pass.
+- [x] `TESTING.md` reflects exact live test counts.
 
 ## Verify
 
@@ -43,8 +43,8 @@ python3 -B tasks/validate_board.py && python3 -B -m unittest discover -s tasks -
 
 ## Started
 
-_Not started._
+2026-12-12 on branch `feat/b-080-restore-blog-lead` (base `67b59355fd80cb04c2c7a95363a25a9c1f6af7de`).
 
 ## Outcome
 
-_Pending._
+Completed on `feat/b-080-restore-blog-lead` (`16ed3b2`), verified by independent review (`VERDICT: PASS`), and fast-forward merged into `backlog`. Restored `@WebsiteKeys.BlogLead` on `/` in `Components/Pages/Blog.razor`, removed unused `_academicYearLabel` and `GetAcademicYearLabel`, updated `BlogPageTests.cs` and `tests/e2e/home.spec.js`, and synced `TESTING.md` (`521` .NET tests: `515` passing, `6` skipped).
