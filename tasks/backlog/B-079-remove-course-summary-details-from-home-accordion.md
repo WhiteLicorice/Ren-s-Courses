@@ -1,6 +1,6 @@
 # B-079 — Remove course description, prerequisites, and item count from landing home page accordions
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Owner spot-check screenshot on 2026-12-12
 **Depends on:** B-077
@@ -26,11 +26,11 @@ Although `B-077` moved course description, prerequisites, and material count off
 
 ## Acceptance criteria
 
-- [ ] Landing home page (`/`) course accordions omit the `N items` count badge, course description, and prerequisite chips.
-- [ ] The `Course overview ->` link remains cleanly positioned with `>= 44px` mobile tap target and points to `/courses/{baseKey}`.
-- [ ] `wwwroot/js/course-filter.js` and Jest tests pass with no errors when `[data-course-section-count]` is absent.
-- [ ] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant Playwright E2E tests pass.
-- [ ] `TESTING.md` reflects exact live test counts.
+- [x] Landing home page (`/`) course accordions omit the `N items` count badge, course description, and prerequisite chips.
+- [x] The `Course overview ->` link remains cleanly positioned with `>= 44px` mobile tap target and points to `/courses/{baseKey}`.
+- [x] `wwwroot/js/course-filter.js` and Jest tests pass with no errors when `[data-course-section-count]` is absent.
+- [x] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant Playwright E2E tests pass.
+- [x] `TESTING.md` reflects exact live test counts.
 
 ## Verify
 
@@ -47,8 +47,8 @@ python3 -B tasks/validate_board.py && python3 -B -m unittest discover -s tasks -
 
 ## Started
 
-_Not started._
+2026-12-12 on branch `feat/b-079-home-accordion-cleanup` (base `96e4c6790cbbcaf1ff5aa75f576b6a3ba4e1cedc`).
 
 ## Outcome
 
-_Pending._
+Completed on `feat/b-079-home-accordion-cleanup` (`584dd25`), verified by independent review (`VERDICT: PASS`), and fast-forward merged into `backlog`. Removed `[data-course-section-count]`, course description, and prerequisite chips from `Components/PostsList.razor`, pointed `Course overview ->` to lowercase `courses/{baseCourseKey}` when catalog-visible, removed dead count updates in `wwwroot/js/course-filter.js`, updated unit/JS tests, and synced `TESTING.md` (`520` .NET tests: `514` passing, `6` skipped).
