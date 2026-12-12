@@ -24,10 +24,10 @@ The public repository does not track the course materials. The workflow clones t
 | Python | `python -B -m unittest discover -s .github/utils -p "test_*.py"` | 109 tests | Yes |
 | Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (78 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
-| End-to-end | `npm run test:e2e` | 359 tests | No |
+| End-to-end | `npm run test:e2e` | 383 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (399 tests), the .NET gate runs 509 tests (503 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (399 tests), the .NET gate runs 509 tests (503 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (383 tests) reflects the 2026-12-12 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 

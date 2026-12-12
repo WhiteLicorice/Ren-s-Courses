@@ -146,6 +146,23 @@ test.describe('Course Detail Page (/courses/fixture-course-a)', () => {
   });
 });
 
+test.describe('Course Detail Desktop Layout (/courses/fixture-course-a)', () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test('has zero horizontal overflow at 1280px', async ({ page }) => {
+    await page.goto(`/courses/${COURSE}`);
+    await page.waitForLoadState('load');
+
+    await expect(page.locator('section[data-course-detail]')).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+  });
+});
+
 test.describe('Course Detail Mobile Layout (/courses/fixture-course-a) @mobile', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
