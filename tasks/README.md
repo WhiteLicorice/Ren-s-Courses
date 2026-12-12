@@ -182,7 +182,7 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-075 | [Wave 8 PLAYBOOK.md stale Blog.razor line anchor nit](backlog/B-075-wave-8-playbook-stale-blog-razor-line-anchor-nit.md) | DONE | — |
 | B-076 | [Wave 8 RensMarkdownTemplates test helper stdout, SHA256 disposal, and comment nits](backlog/B-076-wave-8-rensmarkdowntemplates-stdout-sha256-and-comment-nits.md) | DONE | — |
 | B-077 | [Add Courses tab, dedicated course pages, and slim down Materials course overview](backlog/B-077-add-courses-tab-and-move-course-details-from-materials.md) | DONE | B-050, B-052 |
-| B-078 | [Add Courses E2E mobile/desktop parity tests and sync documentation](backlog/B-078-courses-e2e-mobile-parity-and-docs-sync.md) | TODO | B-077 |
+| B-078 | [Add Courses E2E mobile/desktop parity tests and sync documentation](backlog/B-078-courses-e2e-mobile-parity-and-docs-sync.md) | DONE | B-077 |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 

@@ -1,6 +1,6 @@
 # B-078 — Add Courses E2E mobile/desktop parity tests and sync documentation
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner priority request on 2026-12-12
 **Depends on:** B-077
@@ -28,10 +28,10 @@ Adding the `Courses` tab and moving course description, prerequisites, and mater
 
 ## Acceptance criteria
 
-- [ ] `tests/e2e/navigation.spec.js`, `tests/e2e/mobile.spec.js`, and `tests/e2e/courses.spec.js` pass against rebuilt `output-e2e/`.
-- [ ] Desktop (`1280px`) and mobile (`375px`) Playwright checks confirm zero horizontal overflow and `>= 44px` mobile tap targets on `/courses` and `/courses/fixture-course-a`.
-- [ ] `PRODUCT.md`, `DESIGN.md`, and `TESTING.md` are updated accurately.
-- [ ] All CI gates (`.NET`, `JS`, `Python`, `Task board`, `Conflict markers`) pass.
+- [x] `tests/e2e/navigation.spec.js`, `tests/e2e/mobile.spec.js`, and `tests/e2e/courses.spec.js` pass against rebuilt `output-e2e/`.
+- [x] Desktop (`1280px`) and mobile (`375px`) Playwright checks confirm zero horizontal overflow and `>= 44px` mobile tap targets on `/courses` and `/courses/fixture-course-a`.
+- [x] `PRODUCT.md`, `DESIGN.md`, and `TESTING.md` are updated accurately.
+- [x] All CI gates (`.NET`, `JS`, `Python`, `Task board`, `Conflict markers`) pass.
 
 ## Verify
 
@@ -49,8 +49,8 @@ python3 -B tasks/validate_board.py && python3 -B -m unittest discover -s tasks -
 
 ## Started
 
-_Not started._
+2026-12-12 on branch `feat/b-078-courses-e2e-docs` (base `9a65983b024100af5aa276e8e32477658f5be565`).
 
 ## Outcome
 
-_Pending._
+Completed on `feat/b-078-courses-e2e-docs` (`9f74651`, `fda4d05`), verified by independent Round 2 review (`VERDICT: PASS`), and fast-forward merged into `backlog`. Added `tests/e2e/courses.spec.js` (desktop `1280px` and mobile `375px` parity, zero horizontal overflow, `>= 44px` tap targets), updated `tests/e2e/navigation.spec.js` and `tests/e2e/mobile.spec.js`, and synced `PRODUCT.md`, `DESIGN.md`, and `TESTING.md` (`383 tests` in 17 files; 58/58 targeted Playwright tests passed).
