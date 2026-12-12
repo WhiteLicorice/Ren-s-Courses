@@ -4,6 +4,7 @@ using BlazorStatic;
 using BlazorStatic.Services;
 using BlazorStaticMinimalBlog.Components.Layout;
 using BlazorStaticMinimalBlog.Components.Pages;
+using CoursesPage = BlazorStaticMinimalBlog.Components.Pages.Courses;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -97,6 +98,24 @@ public class PageTitleAndStylesRegressionTests
         var tagHead = tagCtx.Render<HeadOutlet>();
         tagCtx.Render<Materials>(p => p.Add(m => m.TagName, "fixture-course-a"));
         Assert.Equal($"fixture-course-a | Materials | {WebsiteKeys.Title}", Assert.Single(tagHead.FindAll("title")).TextContent);
+    }
+
+    [Fact]
+    public void CoursesCatalog_AndDetailPage_EmitDistinctTitles()
+    {
+        using var catalogCtx = CreateFullContext();
+        var catalogHead = catalogCtx.Render<HeadOutlet>();
+        catalogCtx.Render<CoursesPage>();
+        Assert.Equal($"Courses | {WebsiteKeys.Title}", Assert.Single(catalogHead.FindAll("title")).TextContent);
+
+        using var detailCtx = CreateFullContext(coursePosts:
+        [
+            MakeCoursePost("Fixture Lesson", "fixture-lesson", "fixture-course-a")
+        ]);
+        var detailHead = detailCtx.Render<HeadOutlet>();
+        detailCtx.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-a"));
+        Assert.Equal($"FIXTURE COURSE A | Courses | {WebsiteKeys.Title}",
+            Assert.Single(detailHead.FindAll("title")).TextContent);
     }
 
     [Fact]

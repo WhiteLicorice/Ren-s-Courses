@@ -1,0 +1,408 @@
+@page "/courses"
+@page "/courses/{CourseKey?}"
+@using System.Globalization
+@using BlazorStatic
+@using BlazorStatic.Services
+@using BlazorStaticMinimalBlog
+@using BlazorStaticMinimalBlog.Models
+@using BlazorStaticMinimalBlog.Services
+@using Microsoft.Extensions.DependencyInjection
+@inject BlazorStaticContentService<CourseFrontMatter> blazorStaticContentService
+@inject CourseContentProvider CourseContentProvider
+@inject IServiceProvider ServiceProvider
+
+<div class="mx-auto max-w-6xl py-10 sm:py-16">
+
+    @if (string.IsNullOrWhiteSpace(CourseKey))
+    {
+        <PageTitle>Courses | @WebsiteKeys.Title</PageTitle>
+        <div class="text-center mb-12">
+            <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-5xl mb-4 font-mono">
+                <span class="text-accent" aria-hidden="true">./</span>Courses
+            </h1>
+            <p class="text-text-dim max-w-2xl mx-auto">
+                Course descriptions and overviews for A.Y. @_academicYearLabel.
+            </p>
+            <div class="mt-12 mb-12 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
+        </div>
+
+        @if (_courses.Count == 0)
+        {
+            <div class="text-center py-16 text-text-dim font-mono text-sm">
+                No courses available yet.
+            </div>
+        }
+        else
+        {
+            <div data-courses-grid class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                @foreach (var course in _courses)
+                {
+                    <article data-course-card="@course.BaseKey"
+                             class="bg-surface border border-border-muted rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
+                        <div class="space-y-3 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-accent">
+                                    @course.Code
+                                </span>
+
+                                @if (!string.IsNullOrWhiteSpace(course.ComponentBadge))
+                                {
+                                    <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-accent-dim border border-accent/30 text-accent"
+                                          data-course-component-badge>
+                                        @course.ComponentBadge
+                                    </span>
+                                }
+
+                                @if (course.Credits.HasValue)
+                                {
+                                    <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim"
+                                          data-course-credits>
+                                        @FormatUnits(course.Credits.Value)
+                                    </span>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(course.AcademicTerm))
+                                {
+                                    <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim">
+                                        @course.AcademicTerm
+                                    </span>
+                                }
+                            </div>
+
+                            <h2 class="text-lg sm:text-xl font-bold text-text-main leading-snug break-words">
+                                @course.Title
+                            </h2>
+
+                            @if (!string.IsNullOrWhiteSpace(course.Description))
+                            {
+                                <p data-course-description class="text-sm text-text-dim leading-relaxed break-words">
+                                    @course.Description
+                                </p>
+                            }
+                        </div>
+
+                        <div class="pt-3 border-t border-border-muted flex items-center justify-between gap-3">
+                            <span class="font-mono text-xs tabular-nums text-text-dim">
+                                @FormatMaterialCount(course.MaterialCount)
+                            </span>
+                            <a href="@($"{WebsiteKeys.Courses.PageUrl}/{course.BaseKey}")"
+                               class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:border-accent hover:text-accent font-mono text-xs sm:text-sm font-medium transition-colors group">
+                                <span>Course details</span>
+                                <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    }
+    else if (!_courseExists)
+    {
+        <PageTitle>Course Not Found | Courses | @WebsiteKeys.Title</PageTitle>
+        <div class="max-w-2xl mx-auto text-center py-20">
+            <h1 class="text-2xl sm:text-4xl font-bold text-text-main font-mono mb-4">
+                404 - Course not found
+            </h1>
+            <p class="text-sm sm:text-base text-text-dim mb-8">
+                No course details were found for <span class="font-mono text-accent">@CourseKey</span>.
+            </p>
+            <a href="@WebsiteKeys.Courses.PageUrl"
+               class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-lg border border-border-muted bg-surface text-text-main hover:border-accent hover:text-accent font-mono text-sm font-medium transition-colors">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                All Courses
+            </a>
+        </div>
+    }
+    else
+    {
+        var displayTitle = !string.IsNullOrWhiteSpace(_courseMetadata?.Title)
+            ? _courseMetadata.Title
+            : CourseMetadataProvider.FormatCourseCode(_baseCourseKey, _courseMetadata);
+        var courseCode = CourseMetadataProvider.FormatCourseCode(_baseCourseKey, _courseMetadata);
+        var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
+        var activeComponentLabels = _componentKeys
+            .Select(CourseMetadataProvider.ResolveComponentLabel)
+            .Where(label => !string.IsNullOrWhiteSpace(label))
+            .Cast<string>()
+            .ToList();
+        var resolvedSchedule = _courseMetadata?.ResolveSchedule(activeComponentLabels);
+        var resolvedVenue = _courseMetadata?.ResolveVenue(activeComponentLabels);
+
+        <PageTitle>@displayTitle | Courses | @WebsiteKeys.Title</PageTitle>
+
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-6">
+                <a href="@WebsiteKeys.Courses.PageUrl"
+                   class="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-2 -ml-2 text-sm text-text-dim hover:text-accent transition-colors group">
+                    <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    All Courses
+                </a>
+            </div>
+
+            <section data-course-detail aria-label="Course details"
+                     class="bg-surface border border-border-muted rounded-xl p-5 sm:p-8 text-left space-y-6">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-accent">
+                            @courseCode
+                        </span>
+
+                        @if (!string.IsNullOrWhiteSpace(_componentBadgeLabel))
+                        {
+                            <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-accent-dim border border-accent/30 text-accent"
+                                  data-course-component-badge>
+                                @_componentBadgeLabel
+                            </span>
+                        }
+
+                        @if (_courseMetadata?.Credits.HasValue == true)
+                        {
+                            <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim"
+                                  data-course-credits>
+                                @FormatUnits(_courseMetadata.Credits.Value)
+                            </span>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(_courseMetadata?.AcademicTerm))
+                        {
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim">
+                                @_courseMetadata.AcademicTerm
+                            </span>
+                        }
+
+                        <span class="font-mono text-xs tabular-nums px-2.5 py-1 rounded-md bg-bg-base border border-border-muted text-text-dim"
+                              data-course-materials-count>
+                            @FormatMaterialCount(_materialCount)
+                        </span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-text-main leading-tight break-words">
+                        @displayTitle
+                    </h1>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(_courseMetadata?.Description))
+                {
+                    <p data-course-description class="text-sm sm:text-base text-text-dim leading-relaxed break-words">
+                        @_courseMetadata.Description
+                    </p>
+                }
+
+                @if (_courseMetadata?.Prerequisites is { Count: > 0 })
+                {
+                    <div class="flex flex-wrap items-center gap-2" data-course-prerequisites>
+                        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-text-dim">
+                            @(_courseMetadata.Prerequisites.Count == 1 ? "Prerequisite" : "Prerequisites")
+                        </span>
+                        @foreach (var prereq in _courseMetadata.Prerequisites)
+                        {
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-border-muted bg-bg-base text-text-main font-mono text-xs">
+                                @(string.IsNullOrWhiteSpace(prereq.Title) ? prereq.Code : $"{prereq.Code} \u00B7 {prereq.Title}")
+                            </span>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(resolvedSchedule) || !string.IsNullOrWhiteSpace(resolvedVenue))
+                {
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border-muted text-xs sm:text-sm">
+                        @if (!string.IsNullOrWhiteSpace(resolvedSchedule))
+                        {
+                            <div>
+                                <dt class="font-mono text-xs uppercase tracking-wider text-text-dim mb-1">Schedule</dt>
+                                <dd class="font-mono text-text-main break-words">@resolvedSchedule</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(resolvedVenue))
+                        {
+                            <div>
+                                <dt class="font-mono text-xs uppercase tracking-wider text-text-dim mb-1">Venue</dt>
+                                <dd class="font-mono text-text-main break-words">@resolvedVenue</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+
+                <div class="pt-4 border-t border-border-muted flex flex-wrap items-center gap-3">
+                    <a href="@($"{tagPageUrl}/{_baseCourseKey}")"
+                       class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-lg border border-accent bg-accent text-accent-contrast font-mono text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity">
+                        <span>@(_componentKeys.Count >= 2 ? "View all materials" : "View materials")</span>
+                        <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+
+                    @if (_componentKeys.Count >= 2)
+                    {
+                        @foreach (var componentKey in _componentKeys)
+                        {
+                            var componentName = CourseMetadataProvider.ResolveComponentLabel(componentKey) ?? componentKey;
+                            <a href="@($"{tagPageUrl}/{componentKey}")"
+                               class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:border-accent hover:text-accent font-mono text-xs sm:text-sm font-medium transition-colors">
+                                @componentName materials
+                            </a>
+                        }
+                    }
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? CourseKey { get; set; }
+
+    string _academicYearLabel = string.Empty;
+    List<CourseCardModel> _courses = [];
+    bool _courseExists;
+    string _baseCourseKey = string.Empty;
+    CourseMetadataFrontMatter? _courseMetadata;
+    List<string> _componentKeys = [];
+    string? _componentBadgeLabel;
+    int _materialCount;
+
+    protected override void OnInitialized()
+    {
+        _academicYearLabel = GetAcademicYearLabel(BuildTimeProvider.LocalTermStart);
+
+        var visiblePosts = CourseContentProvider.GetVisiblePosts().ToList();
+        var metadataProvider = ServiceProvider.GetService<CourseMetadataProvider>();
+
+        if (string.IsNullOrWhiteSpace(CourseKey))
+        {
+            var baseKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (metadataProvider is not null)
+            {
+                foreach (var key in metadataProvider.AllMetadata.Keys)
+                {
+                    var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
+                    if (!string.IsNullOrWhiteSpace(baseKey))
+                    {
+                        baseKeys.Add(baseKey.ToLowerInvariant());
+                    }
+                }
+            }
+
+            foreach (var post in visiblePosts)
+            {
+                foreach (var key in CourseIdentity.GetFilterCourseKeys(post.FrontMatter.Tags, post.FrontMatter.Type))
+                {
+                    var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
+                    if (!string.IsNullOrWhiteSpace(baseKey))
+                    {
+                        baseKeys.Add(baseKey.ToLowerInvariant());
+                    }
+                }
+            }
+
+            _courses = baseKeys
+                .OrderBy(k => k, StringComparer.Ordinal)
+                .Select(baseKey => BuildCourseCard(baseKey, visiblePosts, metadataProvider))
+                .ToList();
+        }
+        else
+        {
+            _baseCourseKey = CourseMetadataProvider.GetBaseCourseKey(CourseKey).ToLowerInvariant();
+            _courseMetadata = metadataProvider?.GetMetadata(_baseCourseKey)
+                ?? metadataProvider?.GetMetadata(CourseKey);
+
+            var matchingPosts = visiblePosts
+                .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
+                    .Contains(_baseCourseKey, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            _materialCount = matchingPosts.Count;
+            _courseExists = _courseMetadata is not null || _materialCount > 0;
+
+            if (_courseExists)
+            {
+                _componentKeys = ResolveComponentKeys(matchingPosts, _baseCourseKey);
+                _componentBadgeLabel = ResolveComponentBadge(_componentKeys);
+            }
+        }
+    }
+
+    private static CourseCardModel BuildCourseCard(
+        string baseKey,
+        List<Post<CourseFrontMatter>> visiblePosts,
+        CourseMetadataProvider? metadataProvider)
+    {
+        var metadata = metadataProvider?.GetMetadata(baseKey);
+        var matchingPosts = visiblePosts
+            .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
+                .Contains(baseKey, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        var componentKeys = ResolveComponentKeys(matchingPosts, baseKey);
+        var code = CourseMetadataProvider.FormatCourseCode(baseKey, metadata);
+        var title = !string.IsNullOrWhiteSpace(metadata?.Title) ? metadata.Title : code;
+
+        return new CourseCardModel(
+            baseKey,
+            code,
+            title,
+            metadata?.Description,
+            metadata?.Credits,
+            metadata?.AcademicTerm,
+            ResolveComponentBadge(componentKeys),
+            matchingPosts.Count);
+    }
+
+    private static List<string> ResolveComponentKeys(List<Post<CourseFrontMatter>> matchingPosts, string baseCourseKey)
+    {
+        return matchingPosts
+            .SelectMany(x => CourseIdentity.GetEffectiveCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type))
+            .Where(k => !string.Equals(k, baseCourseKey, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(CourseMetadataProvider.GetBaseCourseKey(k), baseCourseKey, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(k => CourseMetadataProvider.ResolveComponentLabel(k) switch
+            {
+                "Lecture" => 0,
+                "Laboratory" => 1,
+                _ => 2
+            })
+            .ThenBy(k => k, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static string? ResolveComponentBadge(List<string> componentKeys)
+    {
+        if (componentKeys.Count >= 2)
+        {
+            return string.Join(" + ",
+                componentKeys.Select(k => CourseMetadataProvider.ResolveComponentLabel(k) ?? k));
+        }
+
+        return componentKeys.Count == 1
+            ? CourseMetadataProvider.ResolveComponentLabel(componentKeys[0])
+            : null;
+    }
+
+    private static string FormatUnits(double credits) =>
+        $"{credits.ToString("0.#", CultureInfo.InvariantCulture)} {(Math.Abs(credits - 1.0) < 0.0001 ? "unit" : "units")}";
+
+    private static string FormatMaterialCount(int count) =>
+        count == 1 ? "1 material" : $"{count} materials";
+
+    private static string GetAcademicYearLabel(DateTime localTermStart)
+    {
+        var startYear = localTermStart.Month >= 8 ? localTermStart.Year : localTermStart.Year - 1;
+        return $"{startYear}-{startYear + 1}";
+    }
+
+    private sealed record CourseCardModel(
+        string BaseKey,
+        string Code,
+        string Title,
+        string? Description,
+        double? Credits,
+        string? AcademicTerm,
+        string? ComponentBadge,
+        int MaterialCount);
+}

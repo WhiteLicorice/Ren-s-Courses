@@ -18,6 +18,12 @@
     "target": "_self"
   },
   {
+    "name": "Courses",
+    "link": "courses",
+    "icon": null,
+    "target": "_self"
+  },
+  {
     "name": "Materials",
     "link": "materials",
     "icon": null,

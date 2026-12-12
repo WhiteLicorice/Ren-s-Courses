@@ -35,6 +35,9 @@ if (args.Contains("--finalize-offline", StringComparer.Ordinal))
 MaterialLayout.ValidateUniqueSlugs(Path.GetFullPath(
     Path.Combine(contentRootPath, siteLayout.MaterialsDirectory)));
 
+var courseMetadataProvider = new CourseMetadataProvider(
+    Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.CoursesDirectory)));
+
 builder.Services.AddBlazorStaticService(opt =>
 {
     opt.OutputFolderPath = productionOutputPath;
@@ -58,7 +61,7 @@ builder.Services.AddBlazorStaticService(opt =>
     opt.PageUrl = WebsiteKeys.Materials.UrlPrefix;
     opt.AfterContentParsedAndAddedAction = (svc, content) =>
         WebsiteKeys.PrepareArticlePages(
-            svc, content, Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.MaterialsDirectory)));
+            svc, content, Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.MaterialsDirectory)), courseMetadataProvider);
 })
 .AddBlazorStaticContentService<ProjectFrontMatter>(opt =>
 {
@@ -102,8 +105,7 @@ await holidaysProvider.InitializeAsync();
 builder.Services.AddSingleton(holidaysProvider);
 
 builder.Services.AddSingleton<CourseContentProvider>();
-builder.Services.AddSingleton(new CourseMetadataProvider(
-    Path.GetFullPath(Path.Combine(contentRootPath, siteLayout.CoursesDirectory))));
+builder.Services.AddSingleton(courseMetadataProvider);
 builder.Services.AddSingleton<FAQContentProvider>();
 builder.Services.AddSingleton<BookingContentProvider>();
 builder.Services.AddSingleton<FrontmatterStatusService>();
@@ -396,6 +398,11 @@ public static class WebsiteKeys
     // Set once at startup from the SiteLayout. Every SourcePath below derives from it.
     public static string ContentRoot { get; set; } = SiteLayout.Production.ContentRoot;
 
+    public static class Courses
+    {
+        public const string PageUrl = "courses";
+    }
+
     public static class Materials
     {
         public static string SourcePath => $"{ContentRoot}/Materials";
@@ -449,11 +456,97 @@ public static class WebsiteKeys
     // Listing and tag pages are untouched. Mirrors CourseContentProvider.GetVisiblePosts.
     internal static void PrepareArticlePages(
         BlazorStaticService svc, BlazorStaticContentService<CourseFrontMatter> contentService,
-        string materialsDirectory)
+        string materialsDirectory, CourseMetadataProvider? metadataProvider = null)
     {
         MaterialLayout.Normalize(svc, contentService, materialsDirectory);
         RemoveHiddenArticlePages(svc, contentService);
         AddEffectiveTagPages(svc, contentService);
+        AddCoursePages(svc, contentService, metadataProvider);
+    }
+
+    internal static void AddCoursePages(
+        BlazorStaticService svc,
+        BlazorStaticContentService<CourseFrontMatter> contentService,
+        CourseMetadataProvider? metadataProvider)
+    {
+        var normalizedCoursesPageUrl = Courses.PageUrl.TrimEnd('/');
+        var visiblePosts = new CourseContentProvider(contentService).GetVisiblePosts().ToList();
+
+        var rawCourseKeys = new List<string>();
+        if (metadataProvider is not null)
+        {
+            foreach (var key in metadataProvider.AllMetadata.Keys)
+            {
+                var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
+                if (!string.IsNullOrWhiteSpace(baseKey))
+                    rawCourseKeys.Add(baseKey);
+            }
+        }
+
+        foreach (var post in visiblePosts)
+        {
+            foreach (var key in CourseIdentity.GetFilterCourseKeys(post.FrontMatter.Tags, post.FrontMatter.Type))
+            {
+                var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
+                if (!string.IsNullOrWhiteSpace(baseKey))
+                    rawCourseKeys.Add(baseKey);
+            }
+        }
+
+        foreach (var rawKey in rawCourseKeys)
+        {
+            if (Path.IsPathRooted(rawKey)
+                || !CourseIdentity.IsValidRouteKey(rawKey)
+                || MaterialLayout.UrlSlugProblem(rawKey) is not null)
+            {
+                var problem = MaterialLayout.UrlSlugProblem(rawKey) ?? "invalid route key";
+                throw new InvalidOperationException(
+                    $"Invalid course route key '{rawKey}': {problem}.");
+            }
+        }
+
+        var routeKeys = rawCourseKeys
+            .Select(k => k.ToLowerInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ToList();
+        var validKeySet = routeKeys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var prefix = normalizedCoursesPageUrl + "/";
+        var stalePages = svc.Options.PagesToGenerate
+            .Where(p => p.Url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && !validKeySet.Contains(p.Url[prefix.Length..]))
+            .ToList();
+        foreach (var stale in stalePages)
+            svc.Options.PagesToGenerate.Remove(stale);
+
+        var existing = svc.Options.PagesToGenerate
+            .Select(p => p.Url)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var coursePageRoot = Path.GetFullPath(normalizedCoursesPageUrl);
+        foreach (var key in routeKeys)
+        {
+            var outputFile = Path.Combine(normalizedCoursesPageUrl, $"{key}.html");
+            var fullOutputPath = Path.GetFullPath(outputFile);
+            var relativeOutputPath = Path.GetRelativePath(coursePageRoot, fullOutputPath);
+            if (Path.IsPathRooted(relativeOutputPath)
+                || relativeOutputPath.Equals("..", StringComparison.Ordinal)
+                || relativeOutputPath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"Course route key '{key}' resolves outside '{normalizedCoursesPageUrl}'.");
+            }
+
+            var url = $"{normalizedCoursesPageUrl}/{key}";
+            if (existing.Add(url))
+            {
+                svc.Options.PagesToGenerate.Add(new PageToGenerate(
+                    url,
+                    outputFile,
+                    null));
+            }
+        }
     }
 
     internal static void AddEffectiveTagPages(
