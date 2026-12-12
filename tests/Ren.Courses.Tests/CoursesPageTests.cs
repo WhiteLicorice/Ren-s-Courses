@@ -218,6 +218,10 @@ public class CoursesPageTests
             using var ctxZero = CreateContext(posts, temp.Path);
             var cutZero = ctxZero.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-b"));
             Assert.Equal("0 materials", cutZero.Find("[data-course-materials-count]").TextContent.Trim());
+            Assert.Empty(cutZero.FindAll("a[href='materials/fixture-course-b']"));
+            Assert.Contains("No materials published yet.", cutZero.Markup);
+            var browseMaterialsLink = cutZero.Find("a[href='materials']");
+            Assert.Contains("min-h-[44px]", browseMaterialsLink.ClassName);
         }
         finally
         {
