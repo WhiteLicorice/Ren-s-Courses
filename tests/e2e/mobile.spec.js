@@ -8,7 +8,7 @@ test.describe('Mobile phone viewport gates @mobile', () => {
     await context.route('**/service-worker.js', route => route.abort());
   });
 
-  const routes = ['/', '/materials/', '/calendar/', '/projects/', '/bookings/', '/faqs/'];
+  const routes = ['/', '/courses/', '/courses/fixture-course-a', '/materials/', '/calendar/', '/projects/', '/bookings/', '/faqs/'];
 
   for (const route of routes) {
     test(`no horizontal overflow on ${route} @mobile`, async ({ page }) => {

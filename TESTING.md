@@ -20,14 +20,14 @@ The public repository does not track the course materials. The workflow clones t
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
 | JS | `npm test` | 18 suites, 399 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 494 tests (6 skipped without depot) | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 509 tests (503 passing, 6 skipped without depot) | Yes |
 | Python | `python -B -m unittest discover -s .github/utils -p "test_*.py"` | 109 tests | Yes |
-| Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (76 records) | Yes (`ci-verify.yml`) |
+| Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (78 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
 | End-to-end | `npm run test:e2e` | 359 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (399 tests), the .NET gate runs 494 tests (488 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 76 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (399 tests), the .NET gate runs 509 tests (503 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -210,6 +210,7 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | Spec file | What it covers |
 |---|---|
 | `home.spec.js` | `/`, the title, the glitch text, the lead, and the chip filter |
+| `courses.spec.js` | `/courses`, `/courses/fixture-course-a`, and `/materials/fixture-course-a` parity: catalog cards, descriptions, prerequisites, material count, schedule/venue, cross-links, desktop 2-column vs. mobile single-column layout, zero horizontal overflow, and 44px mobile tap targets |
 | `materials.spec.js` | `/materials`, `/materials/{tag}`, `/articles/{slug}`, the tag cloud, post cards, the generated and external download actions, code blocks, and the copy button |
 | `nested-materials.spec.js` | The nested fixture: the flat article URL, the image beside the file, the generated PDF link, and the image entry in the offline manifest |
 | `relative-materials.spec.js` | The fixture content built with a relative ContentPath, served under `/` and `/Ren-s-Courses/`: exact article URL, image natural width, linked PDF, and worker readiness |
@@ -220,8 +221,8 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | `table-code.spec.js` | An in-memory article on a synthetic route. Inline code in a table cell computes to 13px or more at 360px, 390px, and 430px. Paragraph inline code stays at 14px. The table stays inside its scroll box |
 | `toc.spec.js` | An in-memory article on a synthetic route. The outline without diagram headings, click navigation, the article path in the URL, the highlight, the at-bottom rule, navbar clearance, hash load, the scroll spy after a click, the sidebar follow, in-body fragment links, a guard that no test requests an `/articles/` route, the full heading and 44px tap height of the mobile list at 375px, and the unchanged truncation of the desktop sidebar at 1440px |
 | `badge-contrast.spec.js` | The status badge on material cards at 360px, 390px, and 430px with touch emulation. Expired, due today, and future measure at least 4.5 to 1 in the light and dark themes, on `/` and on a course page |
-| `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes, `hover: none` and `pointer: coarse` media queries, mobile menu with 44px grouped theme select, and 44px offline tooltip toggle |
-| `navigation.spec.js` | Desktop navigation with 7 menu entries and the scroll hide-and-show, plus the mobile overlay |
+| `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes (including `/courses/` and `/courses/fixture-course-a`), `hover: none` and `pointer: coarse` media queries, mobile menu with 44px grouped theme select, and 44px offline tooltip toggle |
+| `navigation.spec.js` | Desktop navigation with 8 menu entries (3 top-level + 5 dropdown including Courses) and the scroll hide-and-show, plus the mobile overlay |
 | `theme.spec.js` | The 17-theme grouped `#theme-select` switcher (4 optgroups), `rens-courses-dark` default, `localStorage` persistence and legacy `light` migration, Prism CSS and `theme-color` sync, semantic token resolution, and the 44px mobile switcher target |
 | `edge-cases.spec.js` | `/null`, missing articles, offline snapshots, repair, and every major route checked for JS errors |
 | `fixture-site.spec.js` | Guards: the server under test is the fixture site, and it publishes no live article, course, or PDF |
