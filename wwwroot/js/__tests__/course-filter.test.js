@@ -34,7 +34,6 @@ function buildMoodleDOM({ chips = [], sections = [], includeUtilityBar = true } 
         <details open data-course-section="${section.key}">
             <summary>
                 <span>${section.key}</span>
-                <span data-course-section-count>${section.items.length} ${section.items.length === 1 ? 'item' : 'items'}</span>
             </summary>
             <div>
                 ${section.items.map(item =>
@@ -144,7 +143,7 @@ describe('toggleCourseFilter', () => {
         expect(sectionC.style.display).toBe('none');
         expect(sectionC.hidden).toBe(true);
 
-        expect(sectionB.querySelector('[data-course-section-count]').textContent).toBe('1 item');
+        expect(sectionB.querySelector('[data-course-section-count]')).toBeNull();
         expect(document.querySelector('[data-materials-count]').textContent).toBe('1 material');
         expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('false');
         expect(document.getElementById('course-filter-clear').style.display).toBe('inline-flex');
@@ -171,12 +170,9 @@ describe('toggleCourseFilter', () => {
         const sectionC = document.querySelector('[data-course-section="fixture-course-c"]');
 
         expect(sectionA.style.display).toBe('');
-        expect(sectionA.querySelector('[data-course-section-count]').textContent).toBe('2 items');
         expect(sectionB.style.display).toBe('');
-        expect(sectionB.querySelector('[data-course-section-count]').textContent).toBe('1 item');
         // Section C remains visible with 1 item because of the cross-listed guide tagged fixture-course-a.
         expect(sectionC.style.display).toBe('');
-        expect(sectionC.querySelector('[data-course-section-count]').textContent).toBe('1 item');
         expect(document.querySelector('[data-materials-count]').textContent).toBe('4 materials');
     });
 
@@ -244,7 +240,7 @@ describe('clearCourseFilter', () => {
         window.toggleCourseFilter('fixture-course-b');
     });
 
-    test('resets all courses, restores section counts, and activates All Courses chip', () => {
+    test('resets all courses, restores total count, and activates All Courses chip', () => {
         window.clearCourseFilter();
 
         expect(document.querySelector('[data-course-all]').getAttribute('aria-pressed')).toBe('true');
@@ -353,7 +349,6 @@ describe('umbrella course filtering', () => {
             <details open data-course-section="${section.key}">
                 <summary>
                     <span>${section.key}</span>
-                    <span data-course-section-count>${section.items.length} item</span>
                 </summary>
                 <div>
                     ${section.items.map(item =>

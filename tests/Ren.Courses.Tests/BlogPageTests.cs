@@ -726,8 +726,7 @@ public class BlogPageTests
             Assert.Equal(2, sections.Count);
             Assert.All(sections, s => Assert.True(s.HasAttribute("open")));
             Assert.Contains("Synthetic Systems", sections[0].TextContent);
-            Assert.Contains("2 items", sections[0].QuerySelector("[data-course-section-count]")!.TextContent);
-            Assert.Contains("1 item", sections[1].QuerySelector("[data-course-section-count]")!.TextContent);
+            Assert.Empty(cut.FindAll("[data-course-section-count]"));
 
             // Activity rows consume CourseFrontMatter.GetMaterialKind() / GetMaterialTypeLabel()
             var rows = cut.FindAll("article[data-course-tags]");
@@ -800,6 +799,101 @@ public class BlogPageTests
         finally
         {
             BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+        }
+    }
+
+    [Fact]
+    public void Home_CourseAccordionsOmitCountDescriptionAndPrerequisites_AndLinkToCourseOverview()
+    {
+        var tempCoursesDir = Path.Combine(Path.GetTempPath(), $"ren-courses-b079-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempCoursesDir);
+        try
+        {
+            File.WriteAllText(Path.Combine(tempCoursesDir, "fixture-course-a.md"), """
+                ---
+                title: "Synthetic Systems Design"
+                code: "FIX 101"
+                tags: [fixture-course-a]
+                description: "Course description that belongs on the dedicated course page."
+                prerequisites:
+                  - code: "FIX 99"
+                    title: "Foundations of Computing"
+                ---
+                """);
+
+            using var ctx = new BunitContext();
+            var labPost = new Post<CourseFrontMatter>
+            {
+                Url = "fixture-a-lab1",
+                HtmlContent = "<p>Lab body</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Fixture Lab 1",
+                    Published = new DateTime(2026, 3, 10),
+                    Tags = ["fixture-course-a"],
+                    Type = "Laboratory",
+                }
+            };
+            var generalPost = new Post<CourseFrontMatter>
+            {
+                Url = "fixture-general-1",
+                HtmlContent = "<p>General body</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "General Notice",
+                    Published = new DateTime(2026, 3, 9),
+                    Tags = [],
+                }
+            };
+
+            ctx.Services.AddSingleton(CreateServiceWithPosts([labPost, generalPost]));
+            ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+            ctx.Services.AddSingleton<FrontmatterStatusService>();
+            ctx.Services.AddSingleton(new CourseMetadataProvider(tempCoursesDir));
+            ConfigureArticleScripts(ctx);
+
+            var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+            try
+            {
+                BuildTimeProvider.IsShowcaseMode = true;
+                var cut = ctx.Render<Blog>();
+
+                // Count badge, description, and prerequisite chips are removed from home accordions.
+                Assert.Empty(cut.FindAll("[data-course-section-count]"));
+                Assert.DoesNotContain("Course description that belongs on the dedicated course page.", cut.Markup);
+                Assert.DoesNotContain("Prerequisite", cut.Markup);
+                Assert.DoesNotContain("FIX 99", cut.Markup);
+                Assert.DoesNotContain("Foundations of Computing", cut.Markup);
+
+                // Catalog course accordion renders a compact Course overview link to /courses/{baseKey}.
+                var courseSection = cut.Find("details[data-course-section='fixture-course-a-lab']");
+                var summaryStrip = courseSection.QuerySelector("[data-course-summary]");
+                Assert.NotNull(summaryStrip);
+
+                var overviewLink = summaryStrip!.QuerySelector("a[href='courses/fixture-course-a']");
+                Assert.NotNull(overviewLink);
+                Assert.Contains("Course overview", overviewLink!.TextContent);
+                Assert.Equal("Course overview for FIX 101 · LAB", overviewLink.GetAttribute("aria-label"));
+                Assert.Contains("min-h-[44px]", overviewLink.ClassName);
+                var decorativeArrow = overviewLink.QuerySelector("span[aria-hidden='true']");
+                Assert.NotNull(decorativeArrow);
+                Assert.Equal("→", decorativeArrow!.TextContent.Trim());
+
+                // General section has no course page, so the summary strip is omitted entirely.
+                var generalSection = cut.Find("details[data-course-section='General']");
+                Assert.Null(generalSection.QuerySelector("[data-course-summary]"));
+            }
+            finally
+            {
+                BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempCoursesDir))
+            {
+                Directory.Delete(tempCoursesDir, recursive: true);
+            }
         }
     }
 
