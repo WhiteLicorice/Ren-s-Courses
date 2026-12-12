@@ -56,10 +56,10 @@ test.describe('Desktop Navigation', () => {
   test('first three nav items match the first three menu.json entries', async ({ page }) => {
     const topLinks = page.locator('#main-navbar nav > a');
     const texts = await topLinks.allTextContents();
-    // menu.json order: Home, Showcase, FAQs
+    // menu.json order: Home, Showcase, Courses
     expect(texts[0].trim()).toBe('Home');
     expect(texts[1].trim()).toBe('Showcase');
-    expect(texts[2].trim()).toBe('FAQs');
+    expect(texts[2].trim()).toBe('Courses');
   });
 
   test('desktop dropdown button (#desktop-dropdown-btn) is visible', async ({ page }) => {
@@ -80,22 +80,22 @@ test.describe('Desktop Navigation', () => {
     await expect(page.locator('#desktop-dropdown-menu')).toBeVisible();
 
     const items = page.locator('#desktop-dropdown-menu a');
-    // 8 total menu items − 3 shown directly (Home, Showcase, FAQs) = 5 in the dropdown
-    // (Courses, Materials, Bookings, Calendar, Grades).
+    // 8 total menu items − 3 shown directly (Home, Showcase, Courses) = 5 in the dropdown
+    // (FAQs, Materials, Bookings, Calendar, Grades).
     expect(await items.count()).toBe(5);
   });
 
-  test('Courses link is in #desktop-dropdown-menu and navigates to /courses', async ({ page }) => {
+  test('FAQs link is in #desktop-dropdown-menu and navigates to /faqs', async ({ page }) => {
     await page.locator('#desktop-dropdown-btn').click();
     await expect(page.locator('#desktop-dropdown-menu')).toBeVisible();
 
-    const coursesLink = page.locator('#desktop-dropdown-menu a', { hasText: 'Courses' });
-    await expect(coursesLink).toBeVisible();
-    await expect(coursesLink).toHaveAttribute('href', 'courses');
+    const faqsLink = page.locator('#desktop-dropdown-menu a', { hasText: 'FAQs' });
+    await expect(faqsLink).toBeVisible();
+    await expect(faqsLink).toHaveAttribute('href', 'faqs');
 
-    await coursesLink.click();
-    await page.waitForURL(/\/courses\/?$/);
-    expect(page.url()).toMatch(/\/courses\/?$/);
+    await faqsLink.click();
+    await page.waitForURL(/\/faqs\/?$/);
+    expect(page.url()).toMatch(/\/faqs\/?$/);
   });
 
   test('clicking outside the dropdown closes it', async ({ page }) => {

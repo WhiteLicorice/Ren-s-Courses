@@ -12,14 +12,14 @@
     "target": "_self"
   },
   {
-    "name": "FAQs",
-    "link": "faqs",
+    "name": "Courses",
+    "link": "courses",
     "icon": null,
     "target": "_self"
   },
   {
-    "name": "Courses",
-    "link": "courses",
+    "name": "FAQs",
+    "link": "faqs",
     "icon": null,
     "target": "_self"
   },
