@@ -20,14 +20,14 @@ The public repository does not track the course materials. The workflow clones t
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
 | JS | `npm test` | 18 suites, 399 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 509 tests (503 passing, 6 skipped without depot) | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 516 tests (510 passing, 6 skipped without depot) | Yes |
 | Python | `python -B -m unittest discover -s .github/utils -p "test_*.py"` | 109 tests | Yes |
 | Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (78 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
-| End-to-end | `npm run test:e2e` | 383 tests | No |
+| End-to-end | `npm run test:e2e` | 385 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (399 tests), the .NET gate runs 509 tests (503 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (383 tests) reflects the 2026-12-12 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (399 tests), the .NET gate runs 516 tests (510 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (385 tests) reflects the 2026-12-12 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -55,7 +55,7 @@ The frozen time is `2026-03-15T10:00:00Z`. That is 18:00 Philippine time.
 
 `InternalsVisibleTo` gives the test project access to `internal` members. The testability helpers `BuildEvents()`, `CalculateFallbackHolidays()`, and `GetVisiblePosts(IEnumerable)` are `internal` on purpose. Do not widen them.
 
-`PostGrid` renders through bUnit with `TestContext.Render<PostGrid>()`. It needs no dependency injection. Every input arrives as a parameter.
+`PostGrid` renders through bUnit with `BunitContext.Render<PostGrid>()`. It needs no dependency injection. Every input arrives as a parameter.
 
 Extract complex logic as an `internal static` method. A static method is testable without a container.
 
