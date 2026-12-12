@@ -319,6 +319,7 @@
             }
 
             _courses = baseKeys
+                .Where(BuildTimeProvider.IsCourseVisibleInCatalog)
                 .OrderBy(k => k, StringComparer.Ordinal)
                 .Select(baseKey => BuildCourseCard(baseKey, visiblePosts, metadataProvider))
                 .ToList();
@@ -326,6 +327,12 @@
         else
         {
             _baseCourseKey = CourseMetadataProvider.GetBaseCourseKey(CourseKey).ToLowerInvariant();
+            if (!BuildTimeProvider.IsCourseVisibleInCatalog(_baseCourseKey))
+            {
+                _courseExists = false;
+                return;
+            }
+
             _courseMetadata = metadataProvider?.GetMetadata(_baseCourseKey)
                 ?? metadataProvider?.GetMetadata(CourseKey);
 

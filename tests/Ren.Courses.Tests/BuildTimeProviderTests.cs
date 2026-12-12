@@ -51,6 +51,21 @@ public class BuildTimeProviderTests
         Assert.False(BuildTimeProvider.ActiveCourses.Contains("fixture-course-c"));
     }
 
+    [Fact]
+    public void IsBaseCourseActive_MatchesExactBaseAndComponentTaggedActiveCoursesOnly()
+    {
+        var active = BuildTimeProvider.ParseActiveCourses("fixture-course-a-lec,cmsc-197-gdd");
+
+        Assert.True(BuildTimeProvider.IsBaseCourseActive("fixture-course-a", active));
+        Assert.True(BuildTimeProvider.IsBaseCourseActive("FIXTURE-COURSE-A", active));
+        Assert.True(BuildTimeProvider.IsBaseCourseActive("fixture-course-a-lab", active));
+        Assert.True(BuildTimeProvider.IsBaseCourseActive("cmsc-197-gdd", active));
+        Assert.False(BuildTimeProvider.IsBaseCourseActive("cmsc-197", active));
+        Assert.False(BuildTimeProvider.IsBaseCourseActive("fixture-course-z", active));
+        Assert.False(BuildTimeProvider.IsBaseCourseActive("", active));
+        Assert.False(BuildTimeProvider.IsBaseCourseActive(null, active));
+    }
+
     // ================================================================
     // ParseActiveCourses (direct unit tests, no static-ctor re-run)
     // ================================================================

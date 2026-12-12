@@ -298,6 +298,9 @@ public class CoursesPageTests
             Assert.NotNull(detailsLink);
             Assert.Contains("Course details", detailsLink!.TextContent);
             Assert.Contains("min-h-[44px]", detailsLink.ClassName);
+            var decorativeArrow = detailsLink.QuerySelector("span[aria-hidden='true']");
+            Assert.NotNull(decorativeArrow);
+            Assert.Equal("\u2192", decorativeArrow!.TextContent.Trim());
 
             // Toggle-all button remains right-aligned
             var toggleBtn = cut.Find("[data-materials-toggle-all]");
@@ -306,6 +309,144 @@ public class CoursesPageTests
         finally
         {
             BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void CoursesCatalog_NonShowcaseMode_FiltersToActiveCoursesIncludingComponentTaggedActiveCourses()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-course-a.md", """
+            ---
+            title: "Synthetic Systems Design"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            description: "Active via component tag."
+            ---
+            """);
+        temp.WriteFile("fixture-course-z.md", """
+            ---
+            title: "Synthetic Inactive Course"
+            code: "FIX 999"
+            tags: [fixture-course-z]
+            description: "Should be hidden when not active."
+            ---
+            """);
+
+        var posts = new List<Post<CourseFrontMatter>>
+        {
+            MakePost("fixture-a-lec1", "Lecture 1", "fixture-course-a", "Lecture"),
+            MakePost("fixture-a-lab1", "Lab 1", "fixture-course-a", "Laboratory"),
+            MakePost("fixture-z-note1", "Note 1", "fixture-course-z", null),
+        };
+
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        BuildTimeProvider.IsShowcaseMode = false;
+        BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("fixture-course-a-lec");
+        try
+        {
+            using var ctx = CreateContext(posts, temp.Path);
+            var cut = ctx.Render<CoursesPage>();
+
+            var cards = cut.FindAll("article[data-course-card]");
+            Assert.Single(cards);
+            Assert.Equal("fixture-course-a", cards[0].GetAttribute("data-course-card"));
+            Assert.Contains("1 material", cards[0].TextContent);
+            Assert.DoesNotContain("fixture-course-z", cut.Markup);
+
+            using var ctxActiveDetail = CreateContext(posts, temp.Path);
+            var activeDetail = ctxActiveDetail.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-a"));
+            Assert.Equal("Synthetic Systems Design", activeDetail.Find("h1").TextContent.Trim());
+
+            using var ctxInactiveDetail = CreateContext(posts, temp.Path);
+            var inactiveDetail = ctxInactiveDetail.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-z"));
+            Assert.Contains("404 - Course not found", inactiveDetail.Markup);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
+        }
+    }
+
+    [Fact]
+    public void CoursesCatalog_ShowcaseMode_ShowsInactiveCoursesAsWell()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-course-a.md", """
+            ---
+            title: "Synthetic Systems Design"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            ---
+            """);
+        temp.WriteFile("fixture-course-z.md", """
+            ---
+            title: "Synthetic Inactive Course"
+            code: "FIX 999"
+            tags: [fixture-course-z]
+            ---
+            """);
+
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        BuildTimeProvider.IsShowcaseMode = true;
+        BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("fixture-course-a-lec");
+        try
+        {
+            using var ctx = CreateContext([], temp.Path);
+            var cut = ctx.Render<CoursesPage>();
+
+            var cards = cut.FindAll("article[data-course-card]");
+            Assert.Equal(2, cards.Count);
+            Assert.Equal("fixture-course-a", cards[0].GetAttribute("data-course-card"));
+            Assert.Equal("fixture-course-z", cards[1].GetAttribute("data-course-card"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
+        }
+    }
+
+    [Fact]
+    public void CoursesCatalog_EmptyActiveCourses_NonShowcaseMode_PreservesUnrestrictedBehavior()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-course-a.md", """
+            ---
+            title: "Synthetic Systems Design"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            ---
+            """);
+        temp.WriteFile("fixture-course-z.md", """
+            ---
+            title: "Synthetic Inactive Course"
+            code: "FIX 999"
+            tags: [fixture-course-z]
+            ---
+            """);
+
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        BuildTimeProvider.IsShowcaseMode = false;
+        BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("");
+        try
+        {
+            using var ctx = CreateContext([], temp.Path);
+            var cut = ctx.Render<CoursesPage>();
+
+            var cards = cut.FindAll("article[data-course-card]");
+            Assert.Equal(2, cards.Count);
+            Assert.Equal("fixture-course-a", cards[0].GetAttribute("data-course-card"));
+            Assert.Equal("fixture-course-z", cards[1].GetAttribute("data-course-card"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
         }
     }
 

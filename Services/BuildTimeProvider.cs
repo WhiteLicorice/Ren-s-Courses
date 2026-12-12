@@ -17,7 +17,7 @@ public static class BuildTimeProvider
     public static DateTime LocalNow => TimeZoneInfo.ConvertTimeFromUtc(UtcNow, LocalTimeZone);
     public static DateTime LocalTermStart => TimeZoneInfo.ConvertTimeFromUtc(TermStart, LocalTimeZone);
     public static DateTime LocalTermEnd => TimeZoneInfo.ConvertTimeFromUtc(TermEnd, LocalTimeZone);
-    public static IReadOnlySet<string> ActiveCourses { get; } = ParseActiveCourses(Environment.GetEnvironmentVariable("ACTIVE_COURSES"));
+    public static IReadOnlySet<string> ActiveCourses { get; internal set; } = ParseActiveCourses(Environment.GetEnvironmentVariable("ACTIVE_COURSES"));
 
     // Tagged content is course-scoped: it is visible only when at least one of
     // its tags (or effective course key with type) matches an active course.
@@ -48,6 +48,54 @@ public static class BuildTimeProvider
 
         return false;
     }
+
+    /// <summary>
+    /// Returns true when <paramref name="courseKey"/> (or any active component tag belonging
+    /// to its base course, e.g. <c>fixture-course-a-lec</c> for <c>fixture-course-a</c>)
+    /// is present in <see cref="ActiveCourses"/>.
+    /// </summary>
+    public static bool IsBaseCourseActive(string? courseKey) =>
+        IsBaseCourseActive(courseKey, ActiveCourses);
+
+    internal static bool IsBaseCourseActive(string? courseKey, IReadOnlySet<string> activeCourses)
+    {
+        if (string.IsNullOrWhiteSpace(courseKey))
+            return false;
+
+        var baseKey = CourseMetadataProvider.GetBaseCourseKey(courseKey);
+        if (string.IsNullOrEmpty(baseKey))
+            return false;
+
+        if (activeCourses.Contains(baseKey))
+            return true;
+
+        foreach (var activeKey in activeCourses)
+        {
+            if (string.Equals(
+                CourseMetadataProvider.GetBaseCourseKey(activeKey),
+                baseKey,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a course should appear in the Courses catalog and receive a
+    /// static <c>/courses/{CourseKey}</c> page: unrestricted in showcase mode or when
+    /// <see cref="ActiveCourses"/> is empty, otherwise restricted to active courses.
+    /// </summary>
+    public static bool IsCourseVisibleInCatalog(string? courseKey) =>
+        IsCourseVisibleInCatalog(courseKey, IsShowcaseMode, ActiveCourses);
+
+    internal static bool IsCourseVisibleInCatalog(
+        string? courseKey,
+        bool showcaseMode,
+        IReadOnlySet<string> activeCourses) =>
+        showcaseMode || activeCourses.Count == 0 || IsBaseCourseActive(courseKey, activeCourses);
 
     // Internal for direct unit testing via InternalsVisibleTo.
     internal static HashSet<string> ParseActiveCourses(string? raw)

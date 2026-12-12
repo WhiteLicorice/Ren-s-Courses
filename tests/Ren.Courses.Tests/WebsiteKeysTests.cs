@@ -537,6 +537,170 @@ public class WebsiteKeysTests
     }
 
     [Fact]
+    public void AddCoursePages_NonShowcaseMode_FiltersToActiveCoursesIncludingComponentTaggedActiveCourses()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"wk-courses-active-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        try
+        {
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-a.md"), """
+                ---
+                title: "Fixture Course A"
+                code: "FIX 101"
+                tags: [fixture-course-a]
+                ---
+                """);
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-z.md"), """
+                ---
+                title: "Fixture Course Z"
+                code: "FIX 999"
+                tags: [fixture-course-z]
+                ---
+                """);
+            var metadataProvider = new CourseMetadataProvider(tempDir);
+
+            var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+                pageUrl: "articles",
+                pages: [
+                    ("courses", "<p>catalog</p>"),
+                    ("courses/fixture-course-z", "<p>inactive</p>"),
+                ]);
+
+            SetPosts(contentService, new List<Post<CourseFrontMatter>>
+            {
+                new()
+                {
+                    Url = "active-lec",
+                    HtmlContent = "<p>active</p>",
+                    FrontMatter = new CourseFrontMatter
+                    {
+                        Title = "Active Lec",
+                        Published = new DateTime(2026, 3, 1),
+                        Tags = ["fixture-course-a"],
+                        Type = "Lecture",
+                    },
+                },
+                MakePost("inactive-post", "fixture-course-z"),
+            });
+
+            BuildTimeProvider.IsShowcaseMode = false;
+            BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("fixture-course-a-lec");
+
+            WebsiteKeys.AddCoursePages(svc, contentService, metadataProvider);
+
+            var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
+            Assert.Contains("courses", remaining);
+            Assert.Contains("courses/fixture-course-a", remaining);
+            Assert.DoesNotContain("courses/fixture-course-z", remaining);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AddCoursePages_ShowcaseMode_EmitsInactiveCourseRoutes()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"wk-courses-showcase-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        try
+        {
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-a.md"), """
+                ---
+                title: "Fixture Course A"
+                code: "FIX 101"
+                tags: [fixture-course-a]
+                ---
+                """);
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-z.md"), """
+                ---
+                title: "Fixture Course Z"
+                code: "FIX 999"
+                tags: [fixture-course-z]
+                ---
+                """);
+            var metadataProvider = new CourseMetadataProvider(tempDir);
+
+            var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+                pageUrl: "articles",
+                pages: [("courses", "<p>catalog</p>")]);
+            SetPosts(contentService, []);
+
+            BuildTimeProvider.IsShowcaseMode = true;
+            BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("fixture-course-a-lec");
+
+            WebsiteKeys.AddCoursePages(svc, contentService, metadataProvider);
+
+            var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
+            Assert.Contains("courses/fixture-course-a", remaining);
+            Assert.Contains("courses/fixture-course-z", remaining);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AddCoursePages_EmptyActiveCourses_NonShowcaseMode_PreservesUnrestrictedBehavior()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"wk-courses-empty-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var prevShowcase = BuildTimeProvider.IsShowcaseMode;
+        var prevActive = BuildTimeProvider.ActiveCourses;
+        try
+        {
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-a.md"), """
+                ---
+                title: "Fixture Course A"
+                code: "FIX 101"
+                tags: [fixture-course-a]
+                ---
+                """);
+            File.WriteAllText(Path.Combine(tempDir, "fixture-course-z.md"), """
+                ---
+                title: "Fixture Course Z"
+                code: "FIX 999"
+                tags: [fixture-course-z]
+                ---
+                """);
+            var metadataProvider = new CourseMetadataProvider(tempDir);
+
+            var (svc, contentService) = CreateServicePair<CourseFrontMatter>(
+                pageUrl: "articles",
+                pages: [("courses", "<p>catalog</p>")]);
+            SetPosts(contentService, []);
+
+            BuildTimeProvider.IsShowcaseMode = false;
+            BuildTimeProvider.ActiveCourses = BuildTimeProvider.ParseActiveCourses("");
+
+            WebsiteKeys.AddCoursePages(svc, contentService, metadataProvider);
+
+            var remaining = svc.Options.PagesToGenerate.Select(p => GetUrl(p)).ToList();
+            Assert.Contains("courses/fixture-course-a", remaining);
+            Assert.Contains("courses/fixture-course-z", remaining);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = prevShowcase;
+            BuildTimeProvider.ActiveCourses = prevActive;
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void SiteLayout_CoursesDirectory_IsolatesRelativeFixture()
     {
         Assert.Equal(Path.Combine("Content", "Courses"), SiteLayout.Production.CoursesDirectory);

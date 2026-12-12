@@ -517,6 +517,7 @@ test.describe('Edge Cases', () => {
   test.describe('All major routes load without JavaScript errors', () => {
     const routes = [
       '/',
+      '/courses',
       '/materials',
       '/projects',
       '/faqs',

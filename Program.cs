@@ -478,7 +478,7 @@ public static class WebsiteKeys
             foreach (var key in metadataProvider.AllMetadata.Keys)
             {
                 var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
-                if (!string.IsNullOrWhiteSpace(baseKey))
+                if (!string.IsNullOrWhiteSpace(baseKey) && BuildTimeProvider.IsCourseVisibleInCatalog(baseKey))
                     rawCourseKeys.Add(baseKey);
             }
         }
@@ -488,7 +488,7 @@ public static class WebsiteKeys
             foreach (var key in CourseIdentity.GetFilterCourseKeys(post.FrontMatter.Tags, post.FrontMatter.Type))
             {
                 var baseKey = CourseMetadataProvider.GetBaseCourseKey(key);
-                if (!string.IsNullOrWhiteSpace(baseKey))
+                if (!string.IsNullOrWhiteSpace(baseKey) && BuildTimeProvider.IsCourseVisibleInCatalog(baseKey))
                     rawCourseKeys.Add(baseKey);
             }
         }
