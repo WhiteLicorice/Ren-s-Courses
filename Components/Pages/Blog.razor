@@ -23,7 +23,7 @@
             <span class="animate-pulse" aria-hidden="true">_</span>
         </h1>
         <p class="mt-4 text-base sm:text-lg leading-7 text-text-dim max-w-2xl mx-auto">
-            Materials for A.Y. @_academicYearLabel.
+            @WebsiteKeys.BlogLead
         </p>
         <div class="mt-10 mb-10 w-full h-px bg-linear-to-r from-transparent via-accent/50 to-transparent"></div>
 
@@ -291,12 +291,9 @@
     Dictionary<string, int> _tagCounts = new(StringComparer.OrdinalIgnoreCase);
     List<Post<CourseFrontMatter>> _visiblePosts = [];
     List<DiagramMarkers.BodySegment> _bodySegments = [];
-    string _academicYearLabel = string.Empty;
 
     protected override void OnInitialized()
     {
-        _academicYearLabel = GetAcademicYearLabel(BuildTimeProvider.LocalTermStart);
-
         _visiblePosts = CourseContentProvider.GetVisiblePosts(blazorStaticContentService.Posts)
             .ToList();
         // Chips derive from visible posts only. Umbrella base courses precede their component chips.
@@ -322,11 +319,5 @@
                 Logger.LogWarning("Duplicate diagram key '{Key}' in {Url}; first declaration wins",
                     dup, post.Url);
         }
-    }
-
-    private static string GetAcademicYearLabel(DateTime localTermStart)
-    {
-        var startYear = localTermStart.Month >= 8 ? localTermStart.Year : localTermStart.Year - 1;
-        return $"{startYear}-{startYear + 1}";
     }
 }

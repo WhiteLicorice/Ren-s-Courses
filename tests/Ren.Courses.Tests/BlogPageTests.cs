@@ -713,9 +713,9 @@ public class BlogPageTests
             BuildTimeProvider.IsShowcaseMode = true;
             var cut = ctx.Render<Blog>();
 
-            // Exact lead copy: Materials for A.Y. ... (never old copy)
-            Assert.Contains("Materials for A.Y.", cut.Markup);
-            Assert.DoesNotContain("Lectures, lab exercises, and machine problems", cut.Markup);
+            // Lead blurb uses WebsiteKeys.BlogLead (never the /materials A.Y. subtitle)
+            Assert.Equal(WebsiteKeys.BlogLead, cut.Find("p.text-text-dim").TextContent.Trim());
+            Assert.DoesNotContain("Materials for A.Y.", cut.Markup);
 
             // Card grid footer ($ ./read.sh) and line-clamp-2 truncation are gone
             Assert.DoesNotContain("./read.sh", cut.Markup);
@@ -895,6 +895,22 @@ public class BlogPageTests
                 Directory.Delete(tempCoursesDir, recursive: true);
             }
         }
+    }
+
+    [Fact]
+    public void Home_RendersWebsiteKeysBlogLeadInsteadOfAcademicYearSubtitle()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton(CreateServiceWithPosts([]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var cut = ctx.Render<Blog>();
+
+        var lead = cut.Find("p.text-text-dim");
+        Assert.Equal(WebsiteKeys.BlogLead, lead.TextContent.Trim());
+        Assert.DoesNotContain("Materials for A.Y.", cut.Markup);
     }
 
     [Fact]
