@@ -31,19 +31,23 @@ test.describe('Mobile phone viewport gates @mobile', () => {
     expect(media.pointerCoarse).toBe(true);
   });
 
-  test('mobile menu opens, exposes grouped theme select, and closes @mobile', async ({ page }) => {
+  test('mobile menu opens, exposes Palette theme switcher, and closes @mobile', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const menuBtn = page.locator('#toggle-button');
     await expect(menuBtn).toBeVisible();
     await menuBtn.tap();
 
-    const mobileSelect = page.locator('#theme-select-mobile');
-    await expect(mobileSelect).toBeVisible();
-    const box = await mobileSelect.boundingBox();
+    const mobileTrigger = page.locator('#theme-switcher-mobile-btn');
+    await expect(mobileTrigger).toBeVisible();
+    const box = await mobileTrigger.boundingBox();
     expect(box && box.height).toBeGreaterThanOrEqual(44);
+    expect(box && box.width).toBeGreaterThanOrEqual(44);
+
+    await mobileTrigger.tap();
+    await expect(page.locator('#theme-switcher-mobile-menu')).toBeVisible();
 
     await page.locator('#close-mobile-menu-button').tap();
-    await expect(mobileSelect).toBeHidden();
+    await expect(mobileTrigger).toBeHidden();
   });
 
   test('offline tooltip toggles on tap and dismisses cleanly @mobile', async ({ page }) => {

@@ -5,7 +5,13 @@ const { test, expect } = require('@playwright/test');
 const EXPECTED_GROUPS = ["Ren's Courses", 'UP', 'GitHub', 'Community'];
 const EXPECTED_THEME_COUNT = 17;
 
-test.describe('Multi-Theme Switcher (B-047)', () => {
+async function selectDesktopTheme(page, themeName) {
+  await page.locator('#theme-switcher-btn').click();
+  await expect(page.locator('#theme-switcher-menu')).toBeVisible();
+  await page.locator(`#theme-switcher-menu [data-theme-option="${themeName}"]`).click();
+}
+
+test.describe('Multi-Theme Palette Switcher (B-047 / B-081)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('load');
@@ -25,27 +31,46 @@ test.describe('Multi-Theme Switcher (B-047)', () => {
     expect(metaColor).toBe('#0d1117');
   });
 
-  test('renders grouped #theme-select with 4 optgroups and 17 themes', async ({ page }) => {
-    const select = page.locator('#theme-select');
-    await expect(select).toBeVisible();
-    await expect(select).toHaveValue('rens-courses-dark');
+  test('renders compact Palette icon button and grouped popover with 4 groups and 17 themes', async ({ page }) => {
+    const trigger = page.locator('#theme-switcher-btn');
+    const menu = page.locator('#theme-switcher-menu');
 
-    const groups = await select.locator('optgroup').evaluateAll(els =>
-      els.map(el => el.getAttribute('label'))
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-label', 'Color theme');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toHaveAttribute('title', "Color theme: Ren's Courses Dark");
+    await expect(menu).toBeHidden();
+
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
+
+    const groups = await menu.locator('[data-theme-group]').evaluateAll(els =>
+      els.map(el => el.getAttribute('data-theme-group'))
     );
     expect(groups).toEqual(EXPECTED_GROUPS);
 
-    const optionCount = await select.locator('option').count();
+    const optionCount = await menu.locator('[data-theme-option]').count();
     expect(optionCount).toBe(EXPECTED_THEME_COUNT);
+
+    const activeOption = menu.locator('[data-theme-option][aria-checked="true"]');
+    await expect(activeOption).toHaveCount(1);
+    await expect(activeOption).toHaveAttribute('data-theme-option', 'rens-courses-dark');
+
+    // Escape closes popover and restores focus to trigger.
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   // ── Selection & sync ────────────────────────────────────────────────────────
 
   test('selecting a light theme updates data-theme, localStorage, Prism, and theme-color', async ({ page }) => {
-    const select = page.locator('#theme-select');
-    await select.selectOption('upv-light');
+    await selectDesktopTheme(page, 'upv-light');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'upv-light');
+    await expect(page.locator('#theme-switcher-menu')).toBeHidden();
+    await expect(page.locator('#theme-switcher-btn')).toHaveAttribute('title', 'Color theme: UPV Light');
 
     const stored = await page.evaluate(() => localStorage.getItem('user-theme'));
     expect(stored).toBe('upv-light');
@@ -66,7 +91,7 @@ test.describe('Multi-Theme Switcher (B-047)', () => {
     ];
 
     for (const sample of samples) {
-      await page.locator('#theme-select').selectOption(sample.theme);
+      await selectDesktopTheme(page, sample.theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', sample.theme);
 
       const values = await page.evaluate(() => {
@@ -87,14 +112,15 @@ test.describe('Multi-Theme Switcher (B-047)', () => {
   // ── Persistence & legacy migration ──────────────────────────────────────────
 
   test('persisted theme is restored on reload', async ({ page }) => {
-    await page.locator('#theme-select').selectOption('catppuccin-mocha');
+    await selectDesktopTheme(page, 'catppuccin-mocha');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'catppuccin-mocha');
 
     await page.reload();
     await page.waitForLoadState('load');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'catppuccin-mocha');
-    await expect(page.locator('#theme-select')).toHaveValue('catppuccin-mocha');
+    await expect(page.locator('#theme-switcher-btn')).toHaveAttribute('title', 'Color theme: Catppuccin Mocha');
+    await expect(page.locator('#theme-switcher-menu [data-theme-option="catppuccin-mocha"]')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('migrates legacy "light" in localStorage to "rens-courses-light" on reload', async ({ page }) => {
@@ -107,15 +133,31 @@ test.describe('Multi-Theme Switcher (B-047)', () => {
     expect(stored).toBe('rens-courses-light');
   });
 
-  test('mobile switcher has >= 44px touch target height', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test('mobile Palette switcher has >= 44px touch targets and zero horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.locator('#toggle-button').click();
 
-    const mobileSelect = page.locator('#theme-select-mobile');
-    await expect(mobileSelect).toBeVisible();
+    const mobileTrigger = page.locator('#theme-switcher-mobile-btn');
+    await expect(mobileTrigger).toBeVisible();
 
-    const box = await mobileSelect.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    const triggerBox = await mobileTrigger.boundingBox();
+    expect(triggerBox).not.toBeNull();
+    expect(triggerBox.height).toBeGreaterThanOrEqual(44);
+    expect(triggerBox.width).toBeGreaterThanOrEqual(44);
+
+    await mobileTrigger.click();
+    const mobileMenu = page.locator('#theme-switcher-mobile-menu');
+    await expect(mobileMenu).toBeVisible();
+
+    const firstOption = mobileMenu.locator('[data-theme-option]').first();
+    const optionBox = await firstOption.boundingBox();
+    expect(optionBox).not.toBeNull();
+    expect(optionBox.height).toBeGreaterThanOrEqual(44);
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
   });
 });

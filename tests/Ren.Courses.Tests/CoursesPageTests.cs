@@ -608,10 +608,11 @@ public class CoursesPageTests
         var service = new MenuConfigService(menuPath);
 
         Assert.True(service.Items.Count >= 8, "Expected 8 menu items including Courses");
-        Assert.Equal(["Home", "Showcase", "FAQs"], service.Items.Take(3).Select(i => i.Name).ToList());
-        Assert.Equal("Courses", service.Items[3].Name);
-        Assert.Equal("courses", service.Items[3].Link);
-        Assert.Equal("_self", service.Items[3].Target);
+        Assert.Equal(["Home", "Showcase", "Courses"], service.Items.Take(3).Select(i => i.Name).ToList());
+        Assert.Equal("Courses", service.Items[2].Name);
+        Assert.Equal("courses", service.Items[2].Link);
+        Assert.Equal("_self", service.Items[2].Target);
+        Assert.Equal("FAQs", service.Items[3].Name);
         Assert.Equal("Materials", service.Items[4].Name);
     }
 

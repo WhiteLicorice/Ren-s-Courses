@@ -34,7 +34,7 @@
             </a>
         </div>
 
-        @* DESKTOP NAV: Items + Dropdown + Grouped Theme Switcher *@
+        @* DESKTOP NAV: Items + Dropdown + Palette Theme Switcher *@
         <nav aria-label="Primary navigation" class="hidden space-x-6 sm:flex items-center">
 
             @* 1. Render the first 3 items normally *@
@@ -89,8 +89,8 @@
                 </div>
             }
 
-            @* 3. GROUPED THEME SWITCHER (DESKTOP) *@
-            <ThemeSwitcher SelectId="theme-select" />
+            @* 3. PALETTE THEME SWITCHER (DESKTOP) *@
+            <ThemeSwitcher TriggerId="theme-switcher-btn" MenuId="theme-switcher-menu" />
 
         </nav>
 
@@ -127,6 +127,9 @@
             <span class="font-bold text-text-main">Navigate</span>
 
             <div class="flex items-center gap-2">
+                <ThemeSwitcher TriggerId="theme-switcher-mobile-btn"
+                    MenuId="theme-switcher-mobile-menu"
+                    TriggerClass="min-h-[44px] min-w-[44px] bg-surface rounded-md border border-border-muted" />
                 <button id="close-mobile-menu-button" type="button" aria-label="Close menu"
                     class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-text-dim hover:text-accent bg-surface rounded-md border border-border-muted">
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -134,10 +137,6 @@
                     </svg>
                 </button>
             </div>
-        </div>
-
-        <div class="px-6 pt-4 pb-2 border-b border-border-muted/50">
-            <ThemeSwitcher SelectId="theme-select-mobile" SelectClass="w-full" />
         </div>
 
         <div class="px-6 py-6 space-y-2 pb-24">
@@ -209,6 +208,9 @@
 
     const closeMobileMenu = () => {
         const wasOpen = !menuContainer.classList.contains('hidden');
+        if (typeof window.closeThemeSwitchers === 'function') {
+            window.closeThemeSwitchers();
+        }
         menuContainer.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
@@ -240,6 +242,9 @@
     const setDropdownOpen = (open) => {
         if (!desktopBtn || !desktopMenu) return;
         if (open) {
+            if (typeof window.closeThemeSwitchers === 'function') {
+                window.closeThemeSwitchers();
+            }
             desktopMenu.classList.remove('hidden');
             desktopBtn.setAttribute('aria-expanded', 'true');
         } else {
@@ -265,6 +270,9 @@
     // --- Keyboard: Escape closes menus ---
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            if (document.querySelector('[data-theme-menu]:not(.hidden)')) {
+                return;
+            }
             if (!menuContainer.classList.contains('hidden')) {
                 closeMobileMenu();
             }
@@ -303,6 +311,9 @@
             if (scrollTop > lastScrollTop) {
                 if (desktopMenu && !desktopMenu.classList.contains('hidden')) {
                     setDropdownOpen(false);
+                }
+                if (typeof window.closeThemeSwitchers === 'function') {
+                    window.closeThemeSwitchers();
                 }
 
                 if (menuContainer.classList.contains('hidden')) {
