@@ -24,10 +24,11 @@ test.describe('Home Page (/)', () => {
     expect(dataText).toContain('Welcome_Traveler');
   });
 
-  test('lead paragraph displays "Materials for A.Y." copy', async ({ page }) => {
+  test('lead paragraph displays headless LMS blurb', async ({ page }) => {
     const lead = page.locator('p.text-text-dim').first();
     await expect(lead).toBeVisible();
-    await expect(lead).toContainText(/Materials for A\.Y\. \d{4}-\d{4}\./);
+    await expect(lead).toContainText("Ren's Courses is a headless Learning Management System");
+    await expect(lead).not.toContainText('Materials for A.Y.');
   });
 
   // ── Course filter chips ─────────────────────────────────────────────────────

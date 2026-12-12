@@ -116,7 +116,7 @@ function entryHashes(manifest) {
 
     const byUrl = new Map();
     for (const entry of [...manifest.routes, ...manifest.assets]) {
-        const hash = hashes[entry];
+        const hash = Object.prototype.hasOwnProperty.call(hashes, entry) ? hashes[entry] : undefined;
         if (typeof hash !== 'string' || !/^[0-9a-f]{64}$/.test(hash)) {
             throw new Error(`Offline manifest hash is missing or invalid: ${entry}`);
         }
@@ -477,15 +477,12 @@ async function repairOfflineCache() {
         if (fetched.manifest.buildId !== buildId) throw error;
         manifest = fetched.manifest;
         manifestResponse = fetched.response;
-        await cache.put(requestFor(scopeUrl(MANIFEST_PATH), 'default'), fetched.response.clone());
     }
 
-    const missing = await missingSnapshotResources(cache, manifest);
-    const resources = missing.map(resource => resource.manifest
-        ? { ...resource, response: manifestResponse }
-        : resource);
+    const missing = (await missingSnapshotResources(cache, manifest))
+        .filter(resource => !resource.manifest);
 
-    const results = await mapLimited(resources, CACHE_CONCURRENCY,
+    const results = await mapLimited(missing, CACHE_CONCURRENCY,
         resource => fetchRequiredResource(resource));
     const failure = results.find(result => result.status === 'rejected');
     if (failure) throw failure.reason;
@@ -493,6 +490,10 @@ async function repairOfflineCache() {
         result => storeResource(cache, result));
     const storeFailure = storeResults.find(result => result.status === 'rejected');
     if (storeFailure) throw storeFailure.reason;
+
+    if (manifestResponse) {
+        await cache.put(requestFor(scopeUrl(MANIFEST_PATH), 'default'), manifestResponse.clone());
+    }
 
     const remaining = await validateSnapshot(cache, manifest);
     if (remaining.length) throw new Error(`Offline repair is incomplete: ${remaining.join(', ')}`);

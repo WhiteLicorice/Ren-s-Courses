@@ -107,12 +107,6 @@ window.generateTOC = () => {
             ? 'flex flex-col gap-2 font-mono text-sm text-text-dim'
             : 'flex flex-col gap-2 font-mono text-xs text-text-dim';
 
-        // 1. Add "On this page" Header (Seems ugly lol)
-        //const tocHeader = document.createElement('li');
-        //tocHeader.className = 'mb-2 font-bold uppercase tracking-wider text-text-dim';
-        //tocHeader.innerText = 'On this page';
-        //ul.appendChild(tocHeader);
-
         headers.forEach((header) => {
 
             const li = document.createElement('li');
@@ -126,19 +120,17 @@ window.generateTOC = () => {
             a.setAttribute('role', 'link');
 
             // 2. Handle Long Headers
-            // The desktop sidebar truncates at ~35 chars to prevent blowout, and
+            // The desktop sidebar relies on CSS truncate to prevent blowout, and
             // a 'title' tooltip still shows the full text on hover. The mobile list
             // wraps the full heading instead, because a phone cannot hover.
             const rawText = header.innerText || header.textContent || '';
+            a.innerText = rawText;
             if (mobile) {
-                a.innerText = rawText;
                 // 44px clears the 24px WCAG 2.5.8 minimum and the ticket's dense
                 // alternative, and the 8px gap between entries stays.
                 a.style.display = 'flex';
                 a.style.alignItems = 'center';
                 a.style.minHeight = '44px';
-            } else {
-                a.innerText = rawText.length > 35 ? rawText.substring(0, 35) + '...' : rawText;
             }
             a.title = rawText;
 
@@ -150,6 +142,7 @@ window.generateTOC = () => {
             // Indentation based on hierarchy
             if (header.tagName === 'H1') {
                 a.classList.add('border-l', 'border-border-muted');
+                a.style.paddingLeft = '8px';
             }
             else if (header.tagName === 'H2') {
                 a.classList.add('border-l', 'border-border-muted');

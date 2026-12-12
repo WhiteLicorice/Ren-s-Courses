@@ -123,11 +123,6 @@ function _updateSectionsAndCounts() {
             var showSection = visibleInSection > 0;
             section.style.display = showSection ? '' : 'none';
             section.hidden = !showSection;
-
-            var sectionCountEl = section.querySelector('[data-course-section-count]');
-            if (sectionCountEl) {
-                sectionCountEl.textContent = _formatCount(visibleInSection, 'item', 'items');
-            }
         });
     } else {
         document.querySelectorAll('[data-course-tags]').forEach(function (el) {

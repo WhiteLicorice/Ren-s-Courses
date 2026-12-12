@@ -1,30 +1,83 @@
 @using BlazorStaticMinimalBlog.Models
 
 @* Static markup plus vanilla JS. This project ships no Blazor runtime, so a
-   component cannot use @@onclick or reach IJSRuntime. Renders a mobile-first
-   grouped <select> backed by SiteThemeRegistry.Groups (>=44px touch target). *@
-<div class="theme-switcher" data-theme-switcher>
-    <label for="@SelectId" class="sr-only">Color theme</label>
-    <select id="@SelectId"
-            data-theme-select
+   component cannot use @@onclick or reach IJSRuntime. Renders a compact
+   Palette icon trigger and a grouped 17-theme popover backed by
+   SiteThemeRegistry.Groups (>=44px mobile touch targets). *@
+<div class="theme-switcher relative" data-theme-switcher>
+    <button id="@TriggerId"
+            type="button"
+            data-theme-trigger
             aria-label="Color theme"
-            class="@($"theme-select {SelectClass}".Trim())">
-        @foreach (var group in SiteThemeRegistry.Groups)
-        {
-            <optgroup label="@group.Key">
-                @foreach (var theme in group)
-                {
-                    <option value="@theme.Name" selected="@(theme.Name == SiteThemeRegistry.DefaultThemeName)">@theme.DisplayName</option>
-                }
-            </optgroup>
-        }
-    </select>
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="@MenuId"
+            title="@($"Color theme: {SiteThemeRegistry.RootDefault.DisplayName}")"
+            class="@($"theme-switcher-trigger {TriggerClass}".Trim())">
+        <svg aria-hidden="true"
+             class="theme-switcher-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.75"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".75" fill="currentColor" stroke="none" />
+            <circle cx="17.5" cy="10.5" r=".75" fill="currentColor" stroke="none" />
+            <circle cx="8.5" cy="7.5" r=".75" fill="currentColor" stroke="none" />
+            <circle cx="6.5" cy="12.5" r=".75" fill="currentColor" stroke="none" />
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+        </svg>
+    </button>
+
+    <div id="@MenuId"
+         data-theme-menu
+         role="menu"
+         aria-label="Color themes"
+         class="@($"theme-switcher-menu hidden {MenuClass}".Trim())">
+        <div class="theme-switcher-menu-header">
+            <span class="theme-switcher-menu-title">Theme</span>
+            <span class="theme-switcher-current-label" data-theme-current-label>@SiteThemeRegistry.RootDefault.DisplayName</span>
+        </div>
+        <div class="theme-switcher-list max-h-72 overflow-y-auto scrollbar-slim">
+            @foreach (var group in SiteThemeRegistry.Groups)
+            {
+                <div class="theme-switcher-group" role="group" aria-label="@group.Key" data-theme-group="@group.Key">
+                    <div class="theme-switcher-group-label" aria-hidden="true">@group.Key</div>
+                    @foreach (var theme in group)
+                    {
+                        var isDefault = theme.Name == SiteThemeRegistry.DefaultThemeName;
+                        <button type="button"
+                                role="menuitemradio"
+                                data-theme-option="@theme.Name"
+                                data-theme-label="@theme.DisplayName"
+                                aria-checked="@(isDefault ? "true" : "false")"
+                                class="@(isDefault ? "theme-switcher-option is-active" : "theme-switcher-option")">
+                            <span class="theme-switcher-swatch"
+                                  style="@($"background-color: {theme.ThemeColor};")"
+                                  aria-hidden="true"></span>
+                            <span class="theme-switcher-option-name">@theme.DisplayName</span>
+                            <svg class="theme-switcher-check" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
 </div>
 
 @code {
     [Parameter]
-    public string SelectId { get; set; } = "theme-select";
+    public string TriggerId { get; set; } = "theme-switcher-btn";
 
     [Parameter]
-    public string? SelectClass { get; set; }
+    public string MenuId { get; set; } = "theme-switcher-menu";
+
+    [Parameter]
+    public string? TriggerClass { get; set; }
+
+    [Parameter]
+    public string? MenuClass { get; set; }
 }

@@ -1,6 +1,6 @@
 # B-057 — Client JS, service worker, and Jest fixture polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Ponytail Client JS and test audit on 2026-12-11.
 **Depends on:** —
@@ -26,3 +26,7 @@ Small defense-in-depth hardening, minor timer/style cleanup, and legacy `cmsc` t
 ## Acceptance criteria
 
 - `npx jest` and Playwright E2E suites pass with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

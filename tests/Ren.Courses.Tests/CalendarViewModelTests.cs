@@ -5,7 +5,7 @@ using BlazorStaticMinimalBlog.ViewModels;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BlazorStaticMinimalBlog.Tests;
+namespace Ren.Courses.Tests;
 
 // No [Collection("BuildTimeProvider")] needed because CalendarViewModel.Build() takes explicit params.
 public class CalendarViewModelTests

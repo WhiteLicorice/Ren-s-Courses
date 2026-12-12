@@ -267,9 +267,23 @@ test.describe('Table of contents on a phone', () => {
 
     const link = page.locator(`#toc-content a[data-target="${LONG_HEADING_ID}"]`);
     await expect(link).toBeVisible();
-    expect((await link.textContent()).trim()).toBe(`${LONG_HEADING_TEXT.slice(0, 35)}...`);
+    expect((await link.textContent()).trim()).toBe(LONG_HEADING_TEXT);
+    await expect(link).toHaveAttribute('title', LONG_HEADING_TEXT);
+    await expect(link).toHaveClass(/\btruncate\b/);
 
-    const height = await link.evaluate(element => element.getBoundingClientRect().height);
-    expect(height).toBeLessThanOrEqual(24);
+    const measured = await link.evaluate(element => {
+      const style = getComputedStyle(element);
+      return {
+        height: element.getBoundingClientRect().height,
+        overflow: style.overflow,
+        overflowX: style.overflowX,
+        textOverflow: style.textOverflow,
+        whiteSpace: style.whiteSpace,
+      };
+    });
+    expect(measured.overflowX).toBe('hidden');
+    expect(measured.textOverflow).toBe('ellipsis');
+    expect(measured.whiteSpace).toBe('nowrap');
+    expect(measured.height).toBeLessThanOrEqual(24);
   });
 });

@@ -1,6 +1,6 @@
 # B-065 — Wave 6 TESTING.md and DESIGN.md minor wording alignment nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Impeccable docs and copy audit on 2026-12-11.
 **Depends on:** —
@@ -23,3 +23,7 @@ Four minor documentation details in `TESTING.md` and `DESIGN.md` drift slightly 
 ## Acceptance criteria
 
 - `TESTING.md` and `DESIGN.md` match current code and CI invocations with zero Humanifier violations.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

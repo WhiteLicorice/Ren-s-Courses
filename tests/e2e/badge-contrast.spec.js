@@ -285,6 +285,7 @@ test.describe('material card status badge contrast', () => {
 
     test('records every badge measurement', async ({ page }) => {
         const evidenceDir = process.env.B006_EVIDENCE_DIR;
+        test.skip(!evidenceDir, 'B006_EVIDENCE_DIR is not set');
         const lines = [];
         for (const viewport of VIEWPORTS) {
             for (const theme of THEMES) {

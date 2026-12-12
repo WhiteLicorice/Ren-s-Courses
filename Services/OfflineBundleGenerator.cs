@@ -90,8 +90,12 @@ public static class OfflineBundleGenerator
         foreach (var pair in routeHashes) hashes[pair.Key] = pair.Value;
         foreach (var pair in assetHashes) hashes.TryAdd(pair.Key, pair.Value);
 
-        var workerTemplate = File.ReadAllText(workerTemplatePath);
-        var buildId = CreateBuildId(routeHashes, assetHashes, workerTemplatePath);
+        var workerTemplateBytes = File.ReadAllBytes(workerTemplatePath);
+        var templateSpan = workerTemplateBytes.AsSpan();
+        if (templateSpan.StartsWith(Encoding.UTF8.Preamble))
+            templateSpan = templateSpan[Encoding.UTF8.Preamble.Length..];
+        var workerTemplate = Encoding.UTF8.GetString(templateSpan);
+        var buildId = CreateBuildId(routeHashes, assetHashes, HashBytes(workerTemplateBytes));
         var manifest = new OfflineManifest
         {
             SchemaVersion = SchemaVersion,
@@ -367,22 +371,24 @@ public static class OfflineBundleGenerator
     private static string CreateBuildId(
         IReadOnlyDictionary<string, string> routeHashes,
         IReadOnlyDictionary<string, string> assetHashes,
-        string workerTemplatePath)
+        string workerTemplateHash)
     {
         var pairs = new List<string>();
         foreach (var pair in routeHashes)
             pairs.Add($"route\n{pair.Key}\n{pair.Value}");
         foreach (var pair in assetHashes)
             pairs.Add($"asset\n{pair.Key}\n{pair.Value}");
-        pairs.Add($"worker-template\n{HashFile(workerTemplatePath)}");
+        pairs.Add($"worker-template\n{workerTemplateHash}");
 
         pairs.Sort(StringComparer.Ordinal);
         var input = $"schemaVersion\n{SchemaVersion}\n{string.Join("\n", pairs)}";
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant();
     }
 
-    private static string HashFile(string path) =>
-        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+    private static string HashBytes(byte[] bytes) =>
+        Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+
+    private static string HashFile(string path) => HashBytes(File.ReadAllBytes(path));
 
     private static bool IsCssPath(string url) =>
         url.Split('?', 2)[0].EndsWith(".css", StringComparison.OrdinalIgnoreCase);

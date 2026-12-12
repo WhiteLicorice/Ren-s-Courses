@@ -232,12 +232,6 @@
       "100%{box-shadow:0 0 0 0 rgba(211,47,47,0)}" +
     "}";
 
-  var style = document.createElement("style");
-  style.textContent = (size === "mini" ? cssMini : size === "minimal" ? cssMinimal : cssNormal)
-    + (params.animation === "off" ? "" : cssKaoPulse)
-    + cssCommon;
-  document.head.appendChild(style);
-
   // ── Check if previously dismissed (reappears after dismissDays) ─────
   if (showClose) {
     try {
@@ -249,6 +243,12 @@
       }
     } catch (e) {}
   }
+
+  var style = document.createElement("style");
+  style.textContent = (size === "mini" ? cssMini : size === "minimal" ? cssMinimal : cssNormal)
+    + (params.animation === "off" ? "" : cssKaoPulse)
+    + cssCommon;
+  document.head.appendChild(style);
 
   // ── Create banner DOM ─────────────────────────────────────────────────
   var banner = document.createElement("div");

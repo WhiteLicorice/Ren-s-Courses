@@ -1,4 +1,5 @@
 using System.Text.Json;
+using BlazorStaticMinimalBlog.Components;
 using BlazorStaticMinimalBlog.Services;
 
 namespace Ren.Courses.Tests;
@@ -26,6 +27,24 @@ public class MenuConfigServiceTests
         Assert.Equal("Repository", service.Items[1].Name);
         Assert.Equal("https://example.test/repo", service.Items[1].Link);
         Assert.Equal("_blank", service.Items[1].Target);
+    }
+
+    [Fact]
+    public void Constructor_ParsesKnownIconsCaseInsensitivelyAndIgnoresUnknownIcons()
+    {
+        using var temp = new TempFile("""
+            [
+              { "name": "GitHub", "link": "https://example.test/gh", "icon": "github" },
+              { "name": "Drive", "link": "https://example.test/drive", "icon": "DRIVE" },
+              { "name": "Unknown", "link": "https://example.test/other", "icon": "not-an-icon" }
+            ]
+            """);
+
+        var service = new MenuConfigService(temp.Path);
+
+        Assert.Equal(Svg.Icons.Github, service.Items[0].Icon);
+        Assert.Equal(Svg.Icons.Drive, service.Items[1].Icon);
+        Assert.Null(service.Items[2].Icon);
     }
 
     [Theory]

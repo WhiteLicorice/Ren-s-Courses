@@ -34,7 +34,6 @@
     {
         <PageTitle>@TagName | Materials | @WebsiteKeys.Title</PageTitle>
         @* VIEW 2: SPECIFIC TAG LISTING *@
-        var materialCount = filteredPosts?.Count ?? 0;
         var tagPageUrl = blazorStaticContentService.Options?.Tags?.TagsPageUrl ?? WebsiteKeys.Materials.TagPageUrl;
         var activeComponentLabels = string.IsNullOrWhiteSpace(_activeComponentLabel)
             ? _componentKeys
@@ -130,34 +129,21 @@
                             }
                         </div>
 
-                        @if (!string.IsNullOrWhiteSpace(_courseMetadata.Title))
-                        {
-                            <h2 class="text-lg sm:text-xl font-bold text-text-main leading-snug mb-2">
-                                @_courseMetadata.Title
-                            </h2>
-                        }
-
-                        @if (!string.IsNullOrWhiteSpace(_courseMetadata.Description))
-                        {
-                            <p class="text-sm text-text-dim leading-relaxed mb-4">
-                                @_courseMetadata.Description
-                            </p>
-                        }
-
-                        @if (_courseMetadata.Prerequisites is { Count: > 0 })
-                        {
-                            <div class="flex flex-wrap items-center gap-2 mb-4" data-course-prerequisites>
-                                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-text-dim">
-                                    @(_courseMetadata.Prerequisites.Count == 1 ? "Prerequisite" : "Prerequisites")
-                                </span>
-                                @foreach (var prereq in _courseMetadata.Prerequisites)
-                                {
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-border-muted bg-bg-base text-text-main font-mono text-xs">
-                                        @(string.IsNullOrWhiteSpace(prereq.Title) ? prereq.Code : $"{prereq.Code} \u00B7 {prereq.Title}")
-                                    </span>
-                                }
-                            </div>
-                        }
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            @if (!string.IsNullOrWhiteSpace(_courseMetadata.Title))
+                            {
+                                <h2 class="text-lg sm:text-xl font-bold text-text-main leading-snug">
+                                    @_courseMetadata.Title
+                                </h2>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(_baseCourseKey))
+                            {
+                                <a href="@($"{WebsiteKeys.Courses.PageUrl}/{_baseCourseKey.ToLowerInvariant()}")"
+                                   class="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 px-1 font-mono text-xs sm:text-sm font-medium text-accent hover:underline transition-colors">
+                                    Course details <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            }
+                        </div>
 
                         @if (!string.IsNullOrWhiteSpace(resolvedSchedule) || !string.IsNullOrWhiteSpace(resolvedVenue))
                         {
@@ -191,10 +177,7 @@
                 }
                 else
                 {
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm text-text-dim">
-                        <span class="font-mono tabular-nums" data-materials-count aria-live="polite">
-                            @(materialCount == 1 ? "1 material" : $"{materialCount} materials")
-                        </span>
+                    <div class="flex justify-end mb-4">
                         <button type="button"
                                 data-materials-toggle-all
                                 onclick="toggleAllCourseSections()"

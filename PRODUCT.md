@@ -16,6 +16,7 @@ Ren's Courses (`https://renscourses.netlify.app/`) is a static headless Learning
 | --- | --- |
 | `/` | Home page with course filter chips and visible course materials |
 | `/articles/{fileName}` | Material article with table of contents, Prism syntax highlighting, interactive Mermaid diagrams, PDF download, and submission links |
+| `/courses` & `/courses/{CourseKey}` | Course catalog and dedicated course detail pages with descriptions, prerequisites, material counts, schedule, venue, and links to materials |
 | `/materials` & `/materials/{TagName}` | Course and topic catalog and filtered material listings |
 | `/calendar` | Semester schedule (desktop month grid + mobile agenda), holiday and event-type filters, and overflow popover |
 | `/bookings` | Consultation booking cards |

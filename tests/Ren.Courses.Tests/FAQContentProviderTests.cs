@@ -326,6 +326,27 @@ public class FAQContentProviderTests
         Assert.Empty(preTerm);
     }
 
+    [Fact]
+    public void GetVisiblePosts_WhitespaceOnlyTagsWithinTermWindow_TreatedAsUntaggedAndIncluded()
+    {
+        var provider = CreateEmptyProvider();
+        var faq = new Post<FAQFrontmatter>
+        {
+            FrontMatter = new FAQFrontmatter
+            {
+                Question = "Fixture whitespace tag question?",
+                Tags = new List<string> { "", "   ", "	" },
+                Published = new DateTime(2026, 3, 1),
+            },
+            Url = "fixture-whitespace-tag-faq",
+            HtmlContent = "<p>Answer</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { faq }, showcaseMode: false);
+
+        Assert.Contains(faq, result);
+    }
+
     // ----------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------

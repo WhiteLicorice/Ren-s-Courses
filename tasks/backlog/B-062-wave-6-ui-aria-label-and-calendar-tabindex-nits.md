@@ -1,6 +1,6 @@
 # B-062 — Wave 6 UI aria-label and calendar tabindex polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 6 Impeccable UI, CSS, Razor, and accessibility audit on 2026-12-11.
 **Depends on:** —
@@ -22,3 +22,7 @@ Two minor accessibility polish items remain in Razor markup: a redundant `aria-l
 ## Acceptance criteria
 
 - Both Razor accessibility polish items are updated with no regressions in bUnit or Playwright suites.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

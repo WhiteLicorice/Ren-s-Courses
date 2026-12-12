@@ -1,6 +1,6 @@
 # B-073 — Wave 8 client JS fallback and passive scroll listener nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail client JS audit on 2026-12-11.
 **Depends on:** —
@@ -30,3 +30,7 @@ Promote during the next maintenance pass on `wwwroot/js/`.
 ## Acceptance criteria
 
 - `npm test` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

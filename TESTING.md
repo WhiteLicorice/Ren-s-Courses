@@ -19,15 +19,15 @@ The public repository does not track the course materials. The workflow clones t
 
 | Gate | Command | Count | Runs in CI |
 |---|---|---|---|
-| JS | `npm test` | 18 suites, 396 tests | Yes |
-| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 487 tests (6 skipped without depot) | Yes |
-| Python | `python -m unittest discover -s .github/utils -p "test_*.py"` | 107 tests | Yes |
-| Task board | `python tasks/validate_board.py && python -m unittest tasks/test_validate_board.py` | 16 tests (76 records) | Yes (`ci-verify.yml`) |
+| JS | `npm test` | 18 suites, 406 tests | Yes |
+| .NET | `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` | 523 tests (517 passing, 6 skipped without depot) | Yes |
+| Python | `python -B -m unittest discover -s .github/utils -p "test_*.py"` | 109 tests | Yes |
+| Task board | `python -B tasks/validate_board.py && python -B -m unittest tasks/test_validate_board.py` | 16 tests (78 records) | Yes (`ci-verify.yml`) |
 | Conflict markers | `bash .github/utils/check_conflict_markers.sh` | 0 markers | Yes |
-| End-to-end | `npm run test:e2e` | 359 tests | No |
+| End-to-end | `npm run test:e2e` | 385 tests | No |
 | Edge offline | `npx playwright test tests/e2e/edge-cases.spec.js --project=msedge --workers=1` | 26 tests | No |
 
-The JS gate runs 18 suites (396 tests), the .NET gate runs 487 tests (481 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 107 tests in `.github/utils/`, and the task-board gate validates 76 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (359 tests) reflects the 2026-12-11 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
+The JS gate runs 18 suites (406 tests), the .NET gate runs 523 tests (517 passing and 6 material-depot tests skipped when the private depot is absent), the Python gate runs 109 tests in `.github/utils/`, and the task-board gate validates 78 records alongside 16 tests in `tasks/test_validate_board.py`. The end-to-end count (385 tests) reflects the 2026-12-12 baseline across `chromium`, `firefox`, and `mobile-chromium`, and the Edge offline count remains from 2026-09-12 at commit `f595f1b`.
 
 ## .NET (xUnit)
 
@@ -55,7 +55,7 @@ The frozen time is `2026-03-15T10:00:00Z`. That is 18:00 Philippine time.
 
 `InternalsVisibleTo` gives the test project access to `internal` members. The testability helpers `BuildEvents()`, `CalculateFallbackHolidays()`, and `GetVisiblePosts(IEnumerable)` are `internal` on purpose. Do not widen them.
 
-`PostGrid` renders through bUnit with `TestContext.Render<PostGrid>()`. It needs no dependency injection. Every input arrives as a parameter.
+`PostGrid` renders through bUnit with `BunitContext.Render<PostGrid>()`. It needs no dependency injection. Every input arrives as a parameter.
 
 Extract complex logic as an `internal static` method. A static method is testable without a container.
 
@@ -98,7 +98,7 @@ npx jest --coverage       # with coverage
 | `scrollbars.js` | Custom scrollbar drag state and duplicate-listener guards, through `scrollbars.test.js` |
 | `showcase-filter.js` | Multi-select School Year and Course chip filtering, live cross-filtered counts, empty state, reset, collapse/expand all, `data-initial-course` deep links, and idempotent init |
 | `submission-menu.js` | Dropdown state, outside-click dismissal, Escape, and idempotent setup |
-| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile select sync, legacy `dark`/`light` migration, the `rens-courses-dark` default fallback, and WCAG AA contrast checks across all 17 themes (`theme-contrast.test.js`) |
+| `theme.js` | `switchPrismTheme` across all 17 themes, `data-theme`, `data-color-scheme`, `localStorage` and restricted-storage guards, the `theme-color` meta tag, desktop and mobile Palette popover sync (toggle, keyboard navigation, Escape and click-outside dismissal, plus legacy select compatibility), legacy `dark`/`light` migration, the `rens-courses-dark` default fallback, and WCAG AA contrast checks across all 17 themes (`theme-contrast.test.js`) |
 | `site.js` | Offline status and lifecycle (`offline-status.test.js`, `offline-lifecycle.test.js`), plus skip-to-main focus handling (`skip-to-main.test.js`) |
 | `Offline/service-worker.template.js` | Snapshot install, incremental update copy, validation, repair, and navigation fallback, through `service-worker.test.js` |
 
@@ -112,10 +112,10 @@ Each suite reads its script from disk and runs it with `new Function(source)()`.
 
 ## Python (unittest)
 
-The `.github/utils/` Python suite has 107 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
+The `.github/utils/` Python suite has 109 tests across five modules. `generate_feed.py` builds umbrella and component RSS 2.0 feeds at build time, covering active-tag filtering, deterministic tie-breaking, GUID invariance, date parsing, term boundaries, showcase mode, drafts, and nested materials. `should_build.py` decides whether a dispatch or scheduled run needs a full build, covering depot commits, releases, drafts, missing metadata, stale deploy branches, and the PHT midnight rule. `check_content.sh`, `check_pdf_generation.py`, and `check_conflict_markers.sh` verify depot content, PDF build logs, and merge conflict scanning. [PLAYBOOK.md](./PLAYBOOK.md), section Deployment Trigger, gives the fastcron setup.
 
 ```bash
-python -m unittest discover -s .github/utils -p "test_*.py" -v
+python -B -m unittest discover -s .github/utils -p "test_*.py" -v
 ```
 
 ## End-to-End (Playwright)
@@ -210,6 +210,7 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | Spec file | What it covers |
 |---|---|
 | `home.spec.js` | `/`, the title, the glitch text, the lead, and the chip filter |
+| `courses.spec.js` | `/courses`, `/courses/fixture-course-a`, and `/materials/fixture-course-a` parity: catalog cards, descriptions, prerequisites, material count, schedule/venue, cross-links, desktop 2-column vs. mobile single-column layout, zero horizontal overflow, and 44px mobile tap targets |
 | `materials.spec.js` | `/materials`, `/materials/{tag}`, `/articles/{slug}`, the tag cloud, post cards, the generated and external download actions, code blocks, and the copy button |
 | `nested-materials.spec.js` | The nested fixture: the flat article URL, the image beside the file, the generated PDF link, and the image entry in the offline manifest |
 | `relative-materials.spec.js` | The fixture content built with a relative ContentPath, served under `/` and `/Ren-s-Courses/`: exact article URL, image natural width, linked PDF, and worker readiness |
@@ -220,9 +221,9 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 | `table-code.spec.js` | An in-memory article on a synthetic route. Inline code in a table cell computes to 13px or more at 360px, 390px, and 430px. Paragraph inline code stays at 14px. The table stays inside its scroll box |
 | `toc.spec.js` | An in-memory article on a synthetic route. The outline without diagram headings, click navigation, the article path in the URL, the highlight, the at-bottom rule, navbar clearance, hash load, the scroll spy after a click, the sidebar follow, in-body fragment links, a guard that no test requests an `/articles/` route, the full heading and 44px tap height of the mobile list at 375px, and the unchanged truncation of the desktop sidebar at 1440px |
 | `badge-contrast.spec.js` | The status badge on material cards at 360px, 390px, and 430px with touch emulation. Expired, due today, and future measure at least 4.5 to 1 in the light and dark themes, on `/` and on a course page |
-| `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes, `hover: none` and `pointer: coarse` media queries, mobile menu with 44px grouped theme select, and 44px offline tooltip toggle |
-| `navigation.spec.js` | Desktop navigation with 7 menu entries and the scroll hide-and-show, plus the mobile overlay |
-| `theme.spec.js` | The 17-theme grouped `#theme-select` switcher (4 optgroups), `rens-courses-dark` default, `localStorage` persistence and legacy `light` migration, Prism CSS and `theme-color` sync, semantic token resolution, and the 44px mobile switcher target |
+| `mobile.spec.js` | Phone viewport gates (`@mobile`): zero horizontal overflow across main routes (including `/courses/` and `/courses/fixture-course-a`), `hover: none` and `pointer: coarse` media queries, mobile menu with 44px Palette theme switcher, and 44px offline tooltip toggle |
+| `navigation.spec.js` | Desktop navigation with 8 menu entries (3 top-level + 5 dropdown including Courses) and the scroll hide-and-show, plus the mobile overlay |
+| `theme.spec.js` | The 17-theme Palette icon switcher (`#theme-switcher-btn`, 4 groups), `rens-courses-dark` default, `localStorage` persistence and legacy `light` migration, Prism CSS and `theme-color` sync, semantic token resolution, and 44px mobile switcher targets with zero horizontal overflow |
 | `edge-cases.spec.js` | `/null`, missing articles, offline snapshots, repair, and every major route checked for JS errors |
 | `fixture-site.spec.js` | Guards: the server under test is the fixture site, and it publishes no live article, course, or PDF |
 
@@ -236,7 +237,7 @@ A full local run can show one or two Firefox failures. `playwright.config.js` us
 2. Stop when the check prints `build=false`. The heavy job does not start.
 3. Check out the repository with recursive submodules.
 4. Check out the private material depot into `Content`.
-5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh . Content`).
+5. Check tracked text files in the repository and `Content` for unresolved merge conflict markers (`bash .github/utils/check_conflict_markers.sh .` and `bash .github/utils/check_conflict_markers.sh Content`).
 6. Verify that `Content/Materials` holds a Markdown file.
 7. Freeze a UTC timestamp into `STATIC_GEN_TIME`.
 8. Restore the PDF toolchain cache and the generated PDF cache.
@@ -281,7 +282,7 @@ ASPNETCORE_ENVIRONMENT=Production \
 dotnet run --no-launch-profile --configuration Release
 ```
 
-`TERM_START` and `TERM_END` are not optional. Without them the static constructor of `BuildTimeProvider` calls `DateTime.Parse(null)`, throws `TypeInitializationException`, and the build exits 82.
+`TERM_START` and `TERM_END` are not optional. Without them the static constructor of `BuildTimeProvider` calls `ParseTermDate`, which throws `InvalidOperationException` (wrapped in `TypeInitializationException`), and the build exits 82.
 
 ## After a Change to `output/`
 

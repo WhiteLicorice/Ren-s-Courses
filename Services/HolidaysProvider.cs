@@ -5,6 +5,7 @@ namespace BlazorStaticMinimalBlog.Services;
 
 public class HolidaysProvider
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private List<Holiday> _holidaysCache = new();
     private const string TIMEZONE_STR = "PH";
 
@@ -52,8 +53,7 @@ public class HolidaysProvider
                 try
                 {
                     var json = await client.GetStringAsync($"https://date.nager.at/api/v3/PublicHolidays/{year}/{TIMEZONE_STR}");
-                    var apiHolidays = JsonSerializer.Deserialize<List<NagerHoliday>>(json,
-                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    var apiHolidays = JsonSerializer.Deserialize<List<NagerHoliday>>(json, JsonOptions);
 
                     if (apiHolidays != null && apiHolidays.Any())
                     {

@@ -149,27 +149,30 @@ window.openEventPopoverFromData = (buttonEl) => {
 
     overflowData.forEach(evt => {
         const hasLink = isSafeEventUrl(evt.url);
+        const cssClass = evt.cssClass || '';
+        const tooltip = evt.tooltip || '';
+        const title = evt.title || '';
         let el;
         if (hasLink) {
             el = document.createElement('a');
             el.href = evt.url;
             el.target = '_blank';
             el.rel = 'noopener noreferrer';
-            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm ${evt.cssClass}`;
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-pointer hover:translate-x-0.5 transition-all shadow-sm ${cssClass}`;
         } else {
             el = document.createElement('div');
-            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm ${evt.cssClass}`;
+            el.className = `calendar-event block text-xs px-2 py-1 rounded-sm border-l-4 truncate cursor-help transition-all shadow-sm ${cssClass}`;
             el.tabIndex = 0;
         }
-        el.title = evt.tooltip;
+        el.title = tooltip;
         const span = document.createElement('span');
         span.className = 'font-medium';
-        span.textContent = evt.title;
+        span.textContent = title;
         el.appendChild(span);
-        if (!hasLink && evt.tooltip && evt.tooltip !== evt.title) {
+        if (!hasLink && tooltip && tooltip !== title) {
             const details = document.createElement('span');
             details.className = 'sr-only';
-            details.textContent = ` (${evt.tooltip})`;
+            details.textContent = ` (${tooltip})`;
             el.appendChild(details);
         }
         eventsEl.appendChild(el);

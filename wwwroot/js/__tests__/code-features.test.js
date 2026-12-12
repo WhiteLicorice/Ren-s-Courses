@@ -138,6 +138,34 @@ describe('addCodeFeatures: copy button', () => {
         expect(btn.classList.contains('copied')).toBe(false);
         jest.useRealTimers();
     });
+
+    test('rapid clicks reset the 2-second copied timer instead of clearing early', async () => {
+        buildDOM();
+        loadScript();
+        window.addCodeFeatures();
+
+        jest.useFakeTimers();
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: jest.fn().mockResolvedValue(undefined) },
+            configurable: true,
+        });
+
+        const btn = document.querySelector('.copy-button');
+        btn.click();
+        await Promise.resolve();
+        expect(btn.classList.contains('copied')).toBe(true);
+
+        jest.advanceTimersByTime(1500);
+        btn.click();
+        await Promise.resolve();
+
+        jest.advanceTimersByTime(1000);
+        expect(btn.classList.contains('copied')).toBe(true);
+
+        jest.advanceTimersByTime(1000);
+        expect(btn.classList.contains('copied')).toBe(false);
+        jest.useRealTimers();
+    });
 });
 
 describe('copy-code screen reader live region (B-043)', () => {

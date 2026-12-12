@@ -14,7 +14,7 @@ public class PostGridComponentTests
     [Fact]
     public void PostGrid_GridLayout_RendersCorrectContainer()
     {
-        using var ctx = new TestContext();
+        using var ctx = new BunitContext();
         var posts = new List<object> { "item1", "item2" };
 
         var cut = ctx.Render<PostGrid>(parameters => parameters
@@ -43,7 +43,7 @@ public class PostGridComponentTests
     [Fact]
     public void PostGrid_StackLayout_RendersFlexContainer()
     {
-        using var ctx = new TestContext();
+        using var ctx = new BunitContext();
         var posts = new List<object> { "project1", "project2" };
 
         var cut = ctx.Render<PostGrid>(parameters => parameters
@@ -69,7 +69,7 @@ public class PostGridComponentTests
     [Fact]
     public void PostGrid_EmptyItems_RendersEmptyContainer()
     {
-        using var ctx = new TestContext();
+        using var ctx = new BunitContext();
         var posts = new List<object>();
 
         var cut = ctx.Render<PostGrid>(parameters => parameters
@@ -90,7 +90,7 @@ public class PostGridComponentTests
     [Fact]
     public void PostGrid_CardTemplate_ReceivesCorrectItemContext()
     {
-        using var ctx = new TestContext();
+        using var ctx = new BunitContext();
         var items = new List<int> { 42, 99 };
 
         var cut = ctx.Render<PostGrid>(parameters => parameters

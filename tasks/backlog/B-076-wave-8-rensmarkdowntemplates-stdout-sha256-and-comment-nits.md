@@ -1,6 +1,6 @@
 # B-076 — Wave 8 RensMarkdownTemplates test helper stdout, SHA256 disposal, and comment nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail RensMarkdownTemplates audit on 2026-12-11.
 **Depends on:** —
@@ -32,3 +32,7 @@ Promote during the next maintenance pass on `RensMarkdownTemplates`.
 ## Acceptance criteria
 
 - `dotnet test -c Release` and CI on `RensMarkdownTemplates` pass with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

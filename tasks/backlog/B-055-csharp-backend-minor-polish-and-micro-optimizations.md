@@ -1,6 +1,6 @@
 # B-055 — C# backend minor polish and micro-optimizations
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Ponytail C# backend audit on 2026-12-11.
 **Depends on:** —
@@ -31,3 +31,7 @@ Minor redundant I/O, repeated allocations, uncompiled regexes, and unused JSON p
 
 - All six cleanup items are implemented with no behavior regressions.
 - `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

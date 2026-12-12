@@ -27,8 +27,8 @@ public class FAQContentProvider
         IEnumerable<Post<FAQFrontmatter>> sourcePosts, bool showcaseMode, DateTime utcNow)
     {
         var localNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, BuildTimeProvider.LocalTimeZone);
-        var localTermStart = TimeZoneInfo.ConvertTimeFromUtc(BuildTimeProvider.TermStart, BuildTimeProvider.LocalTimeZone);
-        var localTermEnd = TimeZoneInfo.ConvertTimeFromUtc(BuildTimeProvider.TermEnd, BuildTimeProvider.LocalTimeZone);
+        var localTermStart = BuildTimeProvider.LocalTermStart;
+        var localTermEnd = BuildTimeProvider.LocalTermEnd;
         if (!showcaseMode && utcNow >= BuildTimeProvider.TermEnd)
             return Enumerable.Empty<Post<FAQFrontmatter>>();
 
@@ -52,7 +52,7 @@ public class FAQContentProvider
         if (published < localTermStart
             || published >= localTermEnd)
             return false;
-        return !(fm.Tags?.Any() ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
+        return !(fm.Tags?.Any(t => !string.IsNullOrWhiteSpace(t)) ?? false) || BuildTimeProvider.IsCourseActive(fm.Tags, fm.Type);
     }
 
     private static DateTime EffectivePublished(FAQFrontmatter fm, DateTime localNow) =>

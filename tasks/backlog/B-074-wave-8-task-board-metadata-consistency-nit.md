@@ -1,6 +1,6 @@
 # B-074 — Wave 8 task board metadata consistency nit for B-067 through B-070
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 8 Ponytail tooling and task board audit on 2026-12-11.
 **Depends on:** —
@@ -31,3 +31,7 @@ Promote during the next task-board maintenance pass.
 ## Acceptance criteria
 
 - `python3 tasks/validate_board.py` and `python3 -m unittest tasks/test_validate_board.py` pass with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

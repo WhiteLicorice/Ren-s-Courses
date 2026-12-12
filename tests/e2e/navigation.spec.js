@@ -56,10 +56,10 @@ test.describe('Desktop Navigation', () => {
   test('first three nav items match the first three menu.json entries', async ({ page }) => {
     const topLinks = page.locator('#main-navbar nav > a');
     const texts = await topLinks.allTextContents();
-    // menu.json order: Home, Showcase, FAQs
+    // menu.json order: Home, Showcase, Courses
     expect(texts[0].trim()).toBe('Home');
     expect(texts[1].trim()).toBe('Showcase');
-    expect(texts[2].trim()).toBe('FAQs');
+    expect(texts[2].trim()).toBe('Courses');
   });
 
   test('desktop dropdown button (#desktop-dropdown-btn) is visible', async ({ page }) => {
@@ -80,9 +80,22 @@ test.describe('Desktop Navigation', () => {
     await expect(page.locator('#desktop-dropdown-menu')).toBeVisible();
 
     const items = page.locator('#desktop-dropdown-menu a');
-    // 7 total menu items − 3 shown directly = 4 in the dropdown.
-    // (Was 8/5 before the Submissions tab was deprecated and dropped from menu.json.)
-    expect(await items.count()).toBe(4);
+    // 8 total menu items − 3 shown directly (Home, Showcase, Courses) = 5 in the dropdown
+    // (FAQs, Materials, Bookings, Calendar, Grades).
+    expect(await items.count()).toBe(5);
+  });
+
+  test('FAQs link is in #desktop-dropdown-menu and navigates to /faqs', async ({ page }) => {
+    await page.locator('#desktop-dropdown-btn').click();
+    await expect(page.locator('#desktop-dropdown-menu')).toBeVisible();
+
+    const faqsLink = page.locator('#desktop-dropdown-menu a', { hasText: 'FAQs' });
+    await expect(faqsLink).toBeVisible();
+    await expect(faqsLink).toHaveAttribute('href', 'faqs');
+
+    await faqsLink.click();
+    await page.waitForURL(/\/faqs\/?$/);
+    expect(page.url()).toMatch(/\/faqs\/?$/);
   });
 
   test('clicking outside the dropdown closes it', async ({ page }) => {
@@ -184,13 +197,17 @@ test.describe('Mobile Navigation', () => {
     await expect(page.locator('#mobile-menu-container')).toBeVisible();
   });
 
-  test('mobile menu contains all navigation links', async ({ page }) => {
+  test('mobile menu contains all navigation links including Courses', async ({ page }) => {
     await page.locator('#toggle-button').click();
     await expect(page.locator('#mobile-menu-container')).toBeVisible();
 
     const links = page.locator('#mobile-menu-container a');
-    // All 7 menu.json items are rendered in the mobile menu.
-    expect(await links.count()).toBe(7);
+    // All 8 menu.json items are rendered in the mobile menu.
+    expect(await links.count()).toBe(8);
+
+    const coursesLink = page.locator('#mobile-menu-container a', { hasText: 'Courses' });
+    await expect(coursesLink).toBeVisible();
+    await expect(coursesLink).toHaveAttribute('href', 'courses');
   });
 
   test('close button (#close-mobile-menu-button) hides the menu', async ({ page }) => {

@@ -1,6 +1,6 @@
 # B-058 — CI workflow, feed filename, and content-check script polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Ponytail tooling and CI audit on 2026-12-11.
 **Depends on:** —
@@ -22,3 +22,7 @@ Minor defensive improvements remain in workflow rewrite checks, tag feed filenam
 ## Acceptance criteria
 
 - `python3 -B -m unittest discover -s .github/utils -v` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.

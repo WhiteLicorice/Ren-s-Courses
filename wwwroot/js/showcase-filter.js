@@ -241,6 +241,10 @@
         // Bind collapse/expand all button
         if (toggleAllBtn) {
             toggleAllBtn.addEventListener('click', function () {
+                var visibleSections = yearSections.filter(function (section) {
+                    return !section.hidden && !section.classList.contains('hidden');
+                });
+                if (visibleSections.length === 0) return;
                 allOpen = !allOpen;
                 yearSections.forEach(function (section) {
                     section.open = allOpen;

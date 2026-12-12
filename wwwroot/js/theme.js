@@ -1,7 +1,7 @@
 // wwwroot/js/theme.js
 
 /**
- * MULTI-THEME SWITCHER & PRISM / THEME-COLOR / SELECT SYNC
+ * MULTI-THEME SWITCHER & PRISM / THEME-COLOR / POPOVER SYNC
  * Registry-driven: window.siteThemeRegistry is rendered by App.razor from
  * Models/SiteThemeRegistry. Falls back to the full 17-theme registry when
  * absent (e.g. Jest unit tests).
@@ -97,6 +97,12 @@
         return mode === 'light' ? 'light' : 'dark';
     }
 
+    function resolveLabel(entry, mode) {
+        return (entry && typeof entry.label === 'string' && entry.label.length > 0)
+            ? entry.label
+            : mode;
+    }
+
     function updateThemeColorMeta(mode, entry) {
         let meta = document.querySelector('meta[name="theme-color"]');
         if (!meta) {
@@ -112,10 +118,77 @@
         return color;
     }
 
-    function syncThemeSelects(mode) {
+    function getSwitcherParts(switcher) {
+        const trigger = switcher.querySelector('[data-theme-trigger]');
+        const menu = switcher.querySelector('[data-theme-menu]');
+        return { trigger, menu };
+    }
+
+    function setSwitcherOpen(switcher, open, { restoreFocus = false, focusOption = false } = {}) {
+        const { trigger, menu } = getSwitcherParts(switcher);
+        if (!trigger || !menu) return;
+
+        if (open) {
+            closeAllThemeSwitchers(switcher);
+            const desktopMenu = document.getElementById('desktop-dropdown-menu');
+            const desktopBtn = document.getElementById('desktop-dropdown-btn');
+            if (desktopMenu && !desktopMenu.classList.contains('hidden')) {
+                desktopMenu.classList.add('hidden');
+                if (desktopBtn) desktopBtn.setAttribute('aria-expanded', 'false');
+            }
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+
+            if (focusOption) {
+                const active = menu.querySelector('[data-theme-option][aria-checked="true"]')
+                    || menu.querySelector('[data-theme-option]');
+                if (active) active.focus();
+            }
+        } else {
+            const wasOpen = !menu.classList.contains('hidden');
+            menu.classList.add('hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+            if (wasOpen && restoreFocus) {
+                trigger.focus();
+            }
+        }
+    }
+
+    function closeAllThemeSwitchers(exceptSwitcher = null, restoreFocus = false) {
+        const switchers = document.querySelectorAll('[data-theme-switcher]');
+        switchers.forEach(switcher => {
+            if (exceptSwitcher && switcher === exceptSwitcher) return;
+            setSwitcherOpen(switcher, false, { restoreFocus });
+        });
+    }
+
+    function syncThemeSwitchers(mode, entry) {
+        const label = resolveLabel(entry, mode);
+        const switchers = document.querySelectorAll('[data-theme-switcher]');
+        switchers.forEach(switcher => {
+            const { trigger, menu } = getSwitcherParts(switcher);
+            if (trigger) {
+                trigger.setAttribute('title', `Color theme: ${label}`);
+                trigger.setAttribute('data-active-theme', mode);
+            }
+            const currentLabel = switcher.querySelector('[data-theme-current-label]');
+            if (currentLabel) {
+                currentLabel.textContent = label;
+            }
+            if (menu) {
+                const options = menu.querySelectorAll('[data-theme-option]');
+                options.forEach(option => {
+                    const isSelected = option.getAttribute('data-theme-option') === mode;
+                    option.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                    option.classList.toggle('is-active', isSelected);
+                });
+            }
+        });
+
+        // Backward compatibility for any legacy <select data-theme-select>.
         const selects = document.querySelectorAll('select[data-theme-select], #theme-select');
         selects.forEach(select => {
-            if (select.value !== mode) {
+            if (select.tagName === 'SELECT' && select.value !== mode) {
                 select.value = mode;
             }
         });
@@ -135,14 +208,121 @@
         }
     }
 
-    function bindThemeSelects() {
+    function handleGlobalClick(event) {
+        const switchers = document.querySelectorAll('[data-theme-switcher]');
+        switchers.forEach(switcher => {
+            const { menu } = getSwitcherParts(switcher);
+            if (!menu || menu.classList.contains('hidden')) return;
+            if (!switcher.contains(event.target)) {
+                setSwitcherOpen(switcher, false);
+            }
+        });
+    }
+
+    function handleGlobalKeydown(event) {
+        if (event.key !== 'Escape') return;
+        const openMenu = document.querySelector('[data-theme-menu]:not(.hidden)');
+        if (!openMenu) return;
+        const switcher = openMenu.closest('[data-theme-switcher]');
+        if (!switcher) return;
+
+        event.preventDefault();
+        setSwitcherOpen(switcher, false, { restoreFocus: true });
+    }
+
+    function ensureGlobalListeners() {
+        if (window._themeSwitcherGlobalHandlers) {
+            document.removeEventListener('click', window._themeSwitcherGlobalHandlers.onClick);
+            document.removeEventListener('keydown', window._themeSwitcherGlobalHandlers.onKeydown);
+        }
+        window._themeSwitcherGlobalHandlers = {
+            onClick: handleGlobalClick,
+            onKeydown: handleGlobalKeydown,
+        };
+        document.addEventListener('click', handleGlobalClick);
+        document.addEventListener('keydown', handleGlobalKeydown);
+    }
+
+    function bindThemeSwitchers() {
         const entries = getRegistryEntries();
         const current = normalizeThemeName(
             document.documentElement.getAttribute('data-theme') || safeGetStorage(STORAGE_KEY),
             entries
         );
+        const currentEntry = entries.find(e => e.site === current) ?? entries[0];
+
+        ensureGlobalListeners();
+        syncThemeSwitchers(current, currentEntry);
+
+        const switchers = document.querySelectorAll('[data-theme-switcher]');
+        switchers.forEach(switcher => {
+            const { trigger, menu } = getSwitcherParts(switcher);
+            if (!trigger || !menu) return;
+            if (switcher.dataset.themeBound === 'true') return;
+            switcher.dataset.themeBound = 'true';
+
+            trigger.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const isOpen = !menu.classList.contains('hidden');
+                setSwitcherOpen(switcher, !isOpen);
+            });
+
+            trigger.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    setSwitcherOpen(switcher, true, { focusOption: true });
+                }
+            });
+
+            menu.addEventListener('click', (event) => {
+                const option = event.target.closest('[data-theme-option]');
+                if (!option || !menu.contains(option)) return;
+                const themeName = option.getAttribute('data-theme-option');
+                if (themeName) {
+                    window.switchPrismTheme(themeName);
+                }
+                setSwitcherOpen(switcher, false, { restoreFocus: true });
+            });
+
+            menu.addEventListener('keydown', (event) => {
+                const options = Array.from(menu.querySelectorAll('[data-theme-option]'));
+                if (options.length === 0) return;
+
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setSwitcherOpen(switcher, false, { restoreFocus: true });
+                    return;
+                }
+
+                if (event.key === 'Tab') {
+                    setSwitcherOpen(switcher, false);
+                    return;
+                }
+
+                const currentIndex = options.indexOf(document.activeElement);
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % options.length;
+                    options[nextIndex].focus();
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const prevIndex = currentIndex <= 0 ? options.length - 1 : currentIndex - 1;
+                    options[prevIndex].focus();
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    options[0].focus();
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    options[options.length - 1].focus();
+                }
+            });
+        });
+
+        // Legacy select binding if present.
         const selects = document.querySelectorAll('select[data-theme-select], #theme-select');
         selects.forEach(select => {
+            if (select.tagName !== 'SELECT') return;
             if (select.value !== current) {
                 select.value = current;
             }
@@ -155,6 +335,7 @@
     }
 
     window.normalizeSiteTheme = (theme) => normalizeThemeName(theme, getRegistryEntries());
+    window.closeThemeSwitchers = () => closeAllThemeSwitchers();
 
     window.switchPrismTheme = (theme) => {
         const entries = getRegistryEntries();
@@ -167,8 +348,7 @@
         if (link) {
             const newHref = link.getAttribute(`data-${targetMode}-href`)
                 || link.getAttribute(`data-${scheme}-href`)
-                || `css/prism-${scheme}.css`
-                || link.getAttribute('href');
+                || `css/prism-${scheme}.css`;
             if (newHref) link.href = newHref;
         }
 
@@ -186,8 +366,8 @@
         // 4. Update browser chrome theme-color meta tag.
         const color = updateThemeColorMeta(targetMode, entry);
 
-        // 5. Keep all grouped <select> switchers in sync.
-        syncThemeSelects(targetMode);
+        // 5. Keep all Palette switchers (and any legacy selects) in sync.
+        syncThemeSwitchers(targetMode, entry);
 
         // 6. Notify listeners (e.g. interactive diagrams / custom widgets).
         dispatchThemeEvent(targetMode, scheme, color);
@@ -195,7 +375,7 @@
         return targetMode;
     };
 
-    window.initThemeSwitcher = bindThemeSelects;
+    window.initThemeSwitcher = bindThemeSwitchers;
 
     // Migrate legacy stored value if boot script didn't run (e.g. direct script load).
     const entries = getRegistryEntries();
@@ -215,8 +395,8 @@
     document.documentElement.setAttribute('data-color-scheme', resolveScheme(initialEntry, resolvedInitial));
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bindThemeSelects);
+        document.addEventListener('DOMContentLoaded', bindThemeSwitchers);
     } else {
-        bindThemeSelects();
+        bindThemeSwitchers();
     }
 })();

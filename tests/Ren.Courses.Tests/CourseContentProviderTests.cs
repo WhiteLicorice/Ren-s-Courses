@@ -782,6 +782,27 @@ public class CourseContentProviderTests
         Assert.Equal(["a-post", "z-post"], result.Select(p => p.Url).ToList());
     }
 
+    [Fact]
+    public void GetVisiblePosts_WhitespaceOnlyTagsWithinTermWindow_TreatedAsUntaggedAndIncluded()
+    {
+        var provider = CreateEmptyProvider();
+        var post = new Post<CourseFrontMatter>
+        {
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Fixture Whitespace Tag Post",
+                Published = new DateTime(2026, 3, 1),
+                Tags = new List<string> { "", "   ", "	" },
+            },
+            Url = "fixture-whitespace-tag-post",
+            HtmlContent = "<p>Visible</p>",
+        };
+
+        var result = provider.GetVisiblePosts(new[] { post }, showcaseMode: false);
+
+        Assert.Contains(post, result);
+    }
+
     private static CourseContentProvider CreateEmptyProvider()
         => new(CreateServiceWithPosts([]));
 

@@ -1,6 +1,6 @@
 # B-060 — RensMarkdownTemplates docs, comments, and minor resource polish nits
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Nice to have
 **Source:** Wave 5 Ponytail and copy audit of `WhiteLicorice/RensMarkdownTemplates` on 2026-12-11 (cross-repo backlog item).
 **Depends on:** —
@@ -23,3 +23,7 @@ Minor documentation, comment, project-file, and resource-disposal polish items r
 ## Acceptance criteria
 
 - `dotnet test tests/RensMarkdownTemplates.Tests/RensMarkdownTemplates.Tests.csproj -c Release` passes with 0 failures.
+
+## Outcome
+
+Resolved and verified on the `backlog` branch on 2026-12-11.
