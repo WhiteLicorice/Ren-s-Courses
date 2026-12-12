@@ -1,6 +1,6 @@
 # B-081 — Replace navbar theme dropdown with a Palette icon switcher
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Owner UI request with screenshot on 2026-12-12
 **Depends on:** —
@@ -23,11 +23,11 @@ The navbar theme switcher (`Components/ThemeSwitcher.razor`) currently renders a
 
 ## Acceptance criteria
 
-- [ ] Navbar displays a compact Palette icon trigger instead of the wide text theme dropdown on desktop, with clean desktop/mobile parity.
-- [ ] All 17 grouped themes remain selectable with clear active state, keyboard navigation, Escape/click-outside close, and `>= 44px` mobile touch targets.
-- [ ] Zero horizontal overflow on desktop (`1280px`) and mobile (`375px`).
-- [ ] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant E2E tests pass.
-- [ ] `TESTING.md` reflects exact live test counts.
+- [x] Navbar displays a compact Palette icon trigger instead of the wide text theme dropdown on desktop, with clean desktop/mobile parity.
+- [x] All 17 grouped themes remain selectable with clear active state, keyboard navigation, Escape/click-outside close, and `>= 44px` mobile touch targets.
+- [x] Zero horizontal overflow on desktop (`1280px`) and mobile (`375px`).
+- [x] `.NET` build has 0 warnings and 0 errors, and all `.NET`, `JS`, and relevant E2E tests pass.
+- [x] `TESTING.md` reflects exact live test counts.
 
 ## Verify
 
@@ -44,8 +44,8 @@ python3 -B tasks/validate_board.py && python3 -B -m unittest discover -s tasks -
 
 ## Started
 
-_Not started._
+2026-12-12 on branch `feat/b-081-palette-icon-theme-switcher` (base `149fb71e341d1e87f890f9755c0eac4743cda6b2`).
 
 ## Outcome
 
-_Pending._
+Completed on `feat/b-081-palette-icon-theme-switcher` (`96439e6`), verified by independent review (`VERDICT: PASS`), and fast-forward merged into `backlog`. Replaced the wide `<select>` theme dropdown with a compact Palette SVG icon button and grouped 17-theme popover with swatches, checkmarks, keyboard navigation, Escape/click-outside/scroll dismissal, `>= 44px` mobile touch targets, desktop/mobile parity, and updated `.NET` (`523` total: `517` passing, `6` skipped), Jest (`406` tests across `18` suites), E2E specs, `DESIGN.md`, and `TESTING.md`.
