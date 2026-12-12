@@ -1,6 +1,6 @@
 # B-077 — Add Courses tab, dedicated course pages, and slim down Materials course overview
 
-**Status:** TODO
+**Status:** DONE
 **Severity:** Must fix
 **Source:** Owner priority request on 2026-12-12
 **Depends on:** B-050, B-052
@@ -27,14 +27,14 @@ Students opening a course's Materials page (`/materials/{TagName}`) currently se
 
 ## Acceptance criteria
 
-- [ ] `menu.json` contains a `Courses` entry linking to `courses` right before `Materials`.
-- [ ] `Components/Pages/Courses.razor` renders `/courses` (all courses + descriptions) and `/courses/{CourseKey}` (description, prerequisites, material count, schedule/venue, materials link, and clean 404 fallback).
-- [ ] `Components/Pages/Materials.razor` no longer renders course description, `data-course-prerequisites`, or `data-materials-count` on `/materials/{TagName}`, and links to `courses/{baseCourseKey}`.
-- [ ] `Program.cs` generates `/courses/{courseKey}` pages via `WebsiteKeys.AddCoursePages` with route key validation.
-- [ ] Mobile-first UI/UX with desktop/mobile design parity, `>= 44px` mobile touch targets, WCAG AA contrast tokens, and zero `opacity-50`/`opacity-75` on `text-text-dim`.
-- [ ] `tests/fixtures/site/Content/Courses/fixture-course-a.md` and `fixture-course-b.md` exist with synthetic metadata.
-- [ ] Unit tests in `tests/Ren.Courses.Tests/` cover `/courses`, `/courses/{CourseKey}`, slimmed `/materials/{TagName}`, `<PageTitle>` values, and `AddCoursePages` route generation/validation.
-- [ ] `.NET`, `JS`, `Python`, `Task board`, and `Conflict markers` gates all pass.
+- [x] `menu.json` contains a `Courses` entry linking to `courses` right before `Materials`.
+- [x] `Components/Pages/Courses.razor` renders `/courses` (all courses + descriptions) and `/courses/{CourseKey}` (description, prerequisites, material count, schedule/venue, materials link, and clean 404 fallback).
+- [x] `Components/Pages/Materials.razor` no longer renders course description, `data-course-prerequisites`, or `data-materials-count` on `/materials/{TagName}`, and links to `courses/{baseCourseKey}`.
+- [x] `Program.cs` generates `/courses/{courseKey}` pages via `WebsiteKeys.AddCoursePages` with route key validation.
+- [x] Mobile-first UI/UX with desktop/mobile design parity, `>= 44px` mobile touch targets, WCAG AA contrast tokens, and zero `opacity-50`/`opacity-75` on `text-text-dim`.
+- [x] `tests/fixtures/site/Content/Courses/fixture-course-a.md` and `fixture-course-b.md` exist with synthetic metadata.
+- [x] Unit tests in `tests/Ren.Courses.Tests/` cover `/courses`, `/courses/{CourseKey}`, slimmed `/materials/{TagName}`, `<PageTitle>` values, and `AddCoursePages` route generation/validation.
+- [x] `.NET`, `JS`, `Python`, `Task board`, and `Conflict markers` gates all pass.
 
 ## Verify
 
@@ -52,8 +52,8 @@ python3 -B tasks/validate_board.py && python3 -B -m unittest discover -s tasks -
 
 ## Started
 
-_Not started._
+Base commit `f505bbe` on `backlog`. Baseline: 488 .NET passed (6 skipped), 399 JS passed, 109 Python passed, 78 board records.
 
 ## Outcome
 
-_Pending._
+Merged `feat/b-077-courses-tab` (`a8b5294`, `0adcdef`) into `backlog` after independent review (`VERDICT: PASS` on round 2). Gates on `backlog`: 503 .NET passed (6 skipped), 399 JS passed, 109 Python passed, 78 board records valid, 0 conflict markers.
