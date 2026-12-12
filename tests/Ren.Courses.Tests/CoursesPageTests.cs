@@ -451,6 +451,157 @@ public class CoursesPageTests
     }
 
     [Fact]
+    public void CoursesCatalog_CardLinksHavePerCourseAccessibleAriaLabel()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-course-a.md", """
+            ---
+            title: "Synthetic Systems Design"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            ---
+            """);
+        temp.WriteFile("fixture-course-b.md", """
+            ---
+            title: "Synthetic Algorithms"
+            code: "FIX 102"
+            tags: [fixture-course-b]
+            ---
+            """);
+
+        using var ctx = CreateContext([], temp.Path);
+
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            var cut = ctx.Render<CoursesPage>();
+
+            var linkA = cut.Find("a[href='courses/fixture-course-a']");
+            Assert.Equal("Course details for Synthetic Systems Design", linkA.GetAttribute("aria-label"));
+
+            var linkB = cut.Find("a[href='courses/fixture-course-b']");
+            Assert.Equal("Course details for Synthetic Algorithms", linkB.GetAttribute("aria-label"));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void CoursesCatalogAndDetail_ComponentOnlyMetadataFallback_PrefersLectureOverLaboratory()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("fixture-course-a-lab.md", """
+            ---
+            title: "Synthetic Systems Lab"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            type: Laboratory
+            credits: 1.0
+            description: "Laboratory fallback description."
+            ---
+            """);
+        temp.WriteFile("fixture-course-a-lec.md", """
+            ---
+            title: "Synthetic Systems Lecture"
+            code: "FIX 101"
+            tags: [fixture-course-a]
+            type: Lecture
+            credits: 3.0
+            description: "Lecture fallback description."
+            ---
+            """);
+        temp.WriteFile("fixture-course-b-lab.md", """
+            ---
+            title: "Synthetic Algorithms Lab"
+            code: "FIX 102"
+            tags: [fixture-course-b-lab]
+            credits: 1.0
+            description: "Lab-only course description."
+            ---
+            """);
+
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            using var ctxCatalog = CreateContext([], temp.Path);
+            var catalog = ctxCatalog.Render<CoursesPage>();
+
+            var cards = catalog.FindAll("article[data-course-card]");
+            Assert.Equal(2, cards.Count);
+
+            var cardA = catalog.Find("article[data-course-card='fixture-course-a']");
+            Assert.Equal("Synthetic Systems Lecture", cardA.QuerySelector("h2")!.TextContent.Trim());
+            Assert.Contains("Lecture fallback description.", cardA.QuerySelector("[data-course-description]")!.TextContent);
+            Assert.Contains("3 units", cardA.QuerySelector("[data-course-credits]")!.TextContent);
+
+            var cardB = catalog.Find("article[data-course-card='fixture-course-b']");
+            Assert.Equal("Synthetic Algorithms Lab", cardB.QuerySelector("h2")!.TextContent.Trim());
+            Assert.Contains("Lab-only course description.", cardB.QuerySelector("[data-course-description]")!.TextContent);
+
+            using var ctxDetailA = CreateContext([], temp.Path);
+            var detailA = ctxDetailA.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-a"));
+            Assert.DoesNotContain("404 - Course not found", detailA.Markup);
+            Assert.Equal("Synthetic Systems Lecture", detailA.Find("h1").TextContent.Trim());
+            Assert.Contains("Lecture fallback description.", detailA.Find("[data-course-description]").TextContent);
+            Assert.Equal("0 materials", detailA.Find("[data-course-materials-count]").TextContent.Trim());
+
+            using var ctxDetailB = CreateContext([], temp.Path);
+            var detailB = ctxDetailB.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "fixture-course-b"));
+            Assert.DoesNotContain("404 - Course not found", detailB.Markup);
+            Assert.Equal("Synthetic Algorithms Lab", detailB.Find("h1").TextContent.Trim());
+            Assert.Contains("Lab-only course description.", detailB.Find("[data-course-description]").TextContent);
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
+    public void CourseDetail_UppercaseFrontmatterTags_EmitsLowercaseComponentRouteHrefs()
+    {
+        using var temp = new TempCoursesDir();
+        temp.WriteFile("cmsc-124.md", """
+            ---
+            title: "Design of Programming Languages"
+            code: "CMSC 124"
+            tags: [CMSC-124]
+            ---
+            """);
+
+        var posts = new List<Post<CourseFrontMatter>>
+        {
+            MakePost("cmsc-124-lec1", "Lecture 1", "CMSC-124", "Lecture"),
+            MakePost("cmsc-124-lab1", "Lab 1", "CMSC-124", "Laboratory"),
+        };
+
+        var previous = BuildTimeProvider.IsShowcaseMode;
+        BuildTimeProvider.IsShowcaseMode = true;
+        try
+        {
+            using var ctx = CreateContext(posts, temp.Path);
+            var cut = ctx.Render<CoursesPage>(p => p.Add(c => c.CourseKey, "cmsc-124"));
+
+            var hrefs = cut.FindAll("a[href^='materials/']")
+                .Select(a => a.GetAttribute("href"))
+                .ToList();
+
+            Assert.Contains("materials/cmsc-124", hrefs);
+            Assert.Contains("materials/cmsc-124-lec", hrefs);
+            Assert.Contains("materials/cmsc-124-lab", hrefs);
+            Assert.All(hrefs, href => Assert.Equal(href!.ToLowerInvariant(), href));
+        }
+        finally
+        {
+            BuildTimeProvider.IsShowcaseMode = previous;
+        }
+    }
+
+    [Fact]
     public void MenuJson_HasCoursesTabRightBeforeMaterials()
     {
         var menuPath = Path.Combine(RepoPaths.Root, "menu.json");

@@ -86,6 +86,7 @@
                                 @FormatMaterialCount(course.MaterialCount)
                             </span>
                             <a href="@($"{WebsiteKeys.Courses.PageUrl}/{course.BaseKey}")"
+                               aria-label="@($"Course details for {course.Title}")"
                                class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:border-accent hover:text-accent font-mono text-xs sm:text-sm font-medium transition-colors group">
                                 <span>Course details</span>
                                 <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -245,7 +246,7 @@
                             @foreach (var componentKey in _componentKeys)
                             {
                                 var componentName = CourseMetadataProvider.ResolveComponentLabel(componentKey) ?? componentKey;
-                                <a href="@($"{tagPageUrl}/{componentKey}")"
+                                <a href="@($"{tagPageUrl}/{componentKey.ToLowerInvariant()}")"
                                    class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-lg border border-border-muted bg-bg-base text-text-main hover:border-accent hover:text-accent font-mono text-xs sm:text-sm font-medium transition-colors">
                                     @componentName materials
                                 </a>
@@ -333,8 +334,7 @@
                 return;
             }
 
-            _courseMetadata = metadataProvider?.GetMetadata(_baseCourseKey)
-                ?? metadataProvider?.GetMetadata(CourseKey);
+            _courseMetadata = ResolveCourseMetadata(metadataProvider, _baseCourseKey, CourseKey);
 
             var matchingPosts = visiblePosts
                 .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
@@ -357,7 +357,7 @@
         List<Post<CourseFrontMatter>> visiblePosts,
         CourseMetadataProvider? metadataProvider)
     {
-        var metadata = metadataProvider?.GetMetadata(baseKey);
+        var metadata = ResolveCourseMetadata(metadataProvider, baseKey);
         var matchingPosts = visiblePosts
             .Where(x => CourseIdentity.GetFilterCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type)
                 .Contains(baseKey, StringComparer.OrdinalIgnoreCase))
@@ -377,20 +377,70 @@
             matchingPosts.Count);
     }
 
+    private static CourseMetadataFrontMatter? ResolveCourseMetadata(
+        CourseMetadataProvider? metadataProvider,
+        string baseKey,
+        string? requestedKey = null)
+    {
+        if (metadataProvider is null)
+        {
+            return null;
+        }
+
+        var direct = metadataProvider.GetMetadata(baseKey)
+            ?? (!string.IsNullOrWhiteSpace(requestedKey) ? metadataProvider.GetMetadata(requestedKey) : null);
+        if (direct is not null)
+        {
+            return direct;
+        }
+
+        return metadataProvider.AllMetadata
+            .Where(kv => string.Equals(
+                CourseMetadataProvider.GetBaseCourseKey(kv.Key),
+                baseKey,
+                StringComparison.OrdinalIgnoreCase))
+            .OrderBy(kv => GetComponentPriority(kv.Key, kv.Value.Type))
+            .ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .Select(kv => kv.Value)
+            .FirstOrDefault();
+    }
+
+    private static int GetComponentPriority(string key, string? type)
+    {
+        var label = CourseMetadataProvider.ResolveComponentLabel(key);
+        if (label is null && !string.IsNullOrWhiteSpace(type))
+        {
+            label = CourseIdentity.NormalizeTypeSlug(type) switch
+            {
+                "lec" => "Lecture",
+                "lab" => "Laboratory",
+                _ => null
+            };
+        }
+
+        return label switch
+        {
+            "Lecture" => 0,
+            "Laboratory" => 1,
+            _ => 2
+        };
+    }
+
     private static List<string> ResolveComponentKeys(List<Post<CourseFrontMatter>> matchingPosts, string baseCourseKey)
     {
         return matchingPosts
             .SelectMany(x => CourseIdentity.GetEffectiveCourseKeys(x.FrontMatter.Tags, x.FrontMatter.Type))
+            .Select(k => k.ToLowerInvariant())
             .Where(k => !string.Equals(k, baseCourseKey, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(CourseMetadataProvider.GetBaseCourseKey(k), baseCourseKey, StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Distinct(StringComparer.Ordinal)
             .OrderBy(k => CourseMetadataProvider.ResolveComponentLabel(k) switch
             {
                 "Lecture" => 0,
                 "Laboratory" => 1,
                 _ => 2
             })
-            .ThenBy(k => k, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(k => k, StringComparer.Ordinal)
             .ToList();
     }
 
