@@ -865,23 +865,106 @@ public class BlogPageTests
                 Assert.DoesNotContain("FIX 99", cut.Markup);
                 Assert.DoesNotContain("Foundations of Computing", cut.Markup);
 
-                // Catalog course accordion renders a compact Course overview link to /courses/{baseKey}.
+                // Catalog course accordion removes the Course overview strip and links the course title in <summary> h2.
+                Assert.DoesNotContain("Course overview", cut.Markup);
                 var courseSection = cut.Find("details[data-course-section='fixture-course-a-lab']");
-                var summaryStrip = courseSection.QuerySelector("[data-course-summary]");
-                Assert.NotNull(summaryStrip);
+                Assert.Null(courseSection.QuerySelector("[data-course-summary]"));
 
-                var overviewLink = summaryStrip!.QuerySelector("a[href='courses/fixture-course-a']");
-                Assert.NotNull(overviewLink);
-                Assert.Contains("Course overview", overviewLink!.TextContent);
-                Assert.Equal("Course overview for FIX 101 · LAB", overviewLink.GetAttribute("aria-label"));
-                Assert.Contains("min-h-[44px]", overviewLink.ClassName);
-                var decorativeArrow = overviewLink.QuerySelector("span[aria-hidden='true']");
-                Assert.NotNull(decorativeArrow);
-                Assert.Equal("→", decorativeArrow!.TextContent.Trim());
+                var badgeSpan = courseSection.QuerySelector("summary > div > span");
+                Assert.NotNull(badgeSpan);
+                Assert.Equal("FIX 101 · LAB", badgeSpan!.TextContent.Trim());
 
-                // General section has no course page, so the summary strip is omitted entirely.
+                var titleLink = courseSection.QuerySelector("summary h2 a[href='courses/fixture-course-a']");
+                Assert.NotNull(titleLink);
+                Assert.Equal("Synthetic Systems Design", titleLink!.TextContent.Trim());
+                Assert.Contains("hover:text-accent", titleLink.ClassName);
+                Assert.Contains("hover:underline", titleLink.ClassName);
+                Assert.Contains("focus-visible:text-accent", titleLink.ClassName);
+                Assert.Contains("focus-visible:underline", titleLink.ClassName);
+
+                // General section has no course page, so its heading renders plain text without a link.
                 var generalSection = cut.Find("details[data-course-section='General']");
                 Assert.Null(generalSection.QuerySelector("[data-course-summary]"));
+                Assert.Null(generalSection.QuerySelector("summary h2 a"));
+                var generalHeading = generalSection.QuerySelector("summary h2");
+                Assert.NotNull(generalHeading);
+                Assert.Equal("General", generalHeading!.TextContent.Trim());
+            }
+            finally
+            {
+                BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempCoursesDir))
+            {
+                Directory.Delete(tempCoursesDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void Home_CourseAccordion_LinksBadgeWhenTitleEmpty_AndOmitsLinkWhenGroupBySection()
+    {
+        var tempCoursesDir = Path.Combine(Path.GetTempPath(), $"ren-courses-b082-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempCoursesDir);
+        try
+        {
+            File.WriteAllText(Path.Combine(tempCoursesDir, "fixture-course-b.md"), """
+                ---
+                title: ""
+                code: "FIX 202"
+                tags: [fixture-course-b]
+                ---
+                """);
+
+            using var ctx = new BunitContext();
+            var post = new Post<CourseFrontMatter>
+            {
+                Url = "fixture-b-note1",
+                HtmlContent = "<p>Note body</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Fixture Note 1",
+                    Published = new DateTime(2026, 3, 11),
+                    Tags = ["fixture-course-b"],
+                    Week = "Week 1",
+                }
+            };
+
+            ctx.Services.AddSingleton(CreateServiceWithPosts([post]));
+            ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+            ctx.Services.AddSingleton<FrontmatterStatusService>();
+            ctx.Services.AddSingleton(new CourseMetadataProvider(tempCoursesDir));
+            ConfigureArticleScripts(ctx);
+
+            var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+            try
+            {
+                BuildTimeProvider.IsShowcaseMode = true;
+
+                // When Title is empty and course has a catalog page, the badge inside <h2> is linked.
+                var blogCut = ctx.Render<Blog>();
+                Assert.DoesNotContain("Course overview", blogCut.Markup);
+
+                var courseSection = blogCut.Find("details[data-course-section='fixture-course-b']");
+                Assert.Null(courseSection.QuerySelector("[data-course-summary]"));
+
+                var badgeLink = courseSection.QuerySelector("summary h2 a[href='courses/fixture-course-b']");
+                Assert.NotNull(badgeLink);
+                Assert.Equal("FIX 202", badgeLink!.TextContent.Trim());
+                Assert.Contains("hover:underline", badgeLink.ClassName);
+                Assert.Contains("focus-visible:underline", badgeLink.ClassName);
+
+                // When GroupBySection is true, <h2> renders plain text without an <a> link.
+                var groupedCut = ctx.Render<BlazorStaticMinimalBlog.Components.PostsList>(parameters => parameters
+                    .Add(p => p.Posts, [post])
+                    .Add(p => p.GroupBySection, true));
+
+                Assert.Null(groupedCut.Find("details").QuerySelector("[data-course-summary]"));
+                Assert.Null(groupedCut.Find("details").QuerySelector("summary h2 a"));
+                Assert.Equal("Week 1", groupedCut.Find("details summary h2").TextContent.Trim());
             }
             finally
             {

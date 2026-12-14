@@ -12,6 +12,7 @@
 <div class="flex flex-col gap-4" data-materials-sections>
     @foreach (var sectionGroup in _sections)
     {
+        var hasCourseLink = !GroupBySection && !string.IsNullOrWhiteSpace(sectionGroup.CourseHref);
         <details open
             class="group bg-surface border border-border-muted rounded-xl overflow-hidden"
             data-course-section="@sectionGroup.Key">
@@ -31,31 +32,34 @@
                             @sectionGroup.Badge
                         </span>
                         <h2 class="text-sm sm:text-base font-semibold text-text-main truncate">
-                            @sectionGroup.Title
+                            @if (hasCourseLink)
+                            {
+                                <a href="@sectionGroup.CourseHref"
+                                    class="hover:text-accent hover:underline underline-offset-4 transition-colors focus-visible:text-accent focus-visible:underline">@sectionGroup.Title</a>
+                            }
+                            else
+                            {
+                                @sectionGroup.Title
+                            }
                         </h2>
                     }
                     else
                     {
                         <h2
                             class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md bg-surface border border-border-muted text-accent truncate">
-                            @sectionGroup.Badge
+                            @if (hasCourseLink)
+                            {
+                                <a href="@sectionGroup.CourseHref"
+                                    class="hover:underline underline-offset-4 transition-colors focus-visible:underline">@sectionGroup.Badge</a>
+                            }
+                            else
+                            {
+                                @sectionGroup.Badge
+                            }
                         </h2>
                     }
                 </div>
             </summary>
-
-            @if (!GroupBySection && !string.IsNullOrWhiteSpace(sectionGroup.CourseHref))
-            {
-                <div data-course-summary
-                     class="px-4 py-1 sm:px-5 sm:py-2 border-t border-border-muted bg-bg-base/50 flex items-center justify-end">
-                    <a href="@sectionGroup.CourseHref"
-                       aria-label="Course overview for @sectionGroup.Badge"
-                       class="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1 font-mono text-xs font-semibold text-accent hover:underline underline-offset-4">
-                        <span>Course overview</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
-            }
 
             <div class="divide-y divide-border-muted border-t border-border-muted">
                 @foreach (var post in sectionGroup.Items)
