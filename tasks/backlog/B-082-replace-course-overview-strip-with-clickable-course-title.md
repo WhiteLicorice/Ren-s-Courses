@@ -1,6 +1,6 @@
 # B-082 — Replace course overview strip with clickable course title link
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner request, 2026-12-14
 **Depends on:** B-079
@@ -26,11 +26,11 @@ Each course accordion on the home page renders a separate `Course overview →` 
 
 ## Acceptance criteria
 
-- [ ] No `[data-course-summary]` element or `Course overview` text renders in `PostsList.razor`.
-- [ ] Catalog course accordions on the home page render a clickable `<a href="courses/{baseKey}">` on the course title inside `<summary> h2`.
-- [ ] Sections without a `CourseHref` (such as `General`) and `GroupBySection` sections render plain `<h2>` text without an `<a>` link.
-- [ ] Unit tests in `tests/Ren.Courses.Tests/BlogPageTests.cs` verify the removed strip, the clickable course title link, and the non-linked fallback.
-- [ ] `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` passes with zero failures.
+- [x] No `[data-course-summary]` element or `Course overview` text renders in `PostsList.razor`.
+- [x] Catalog course accordions on the home page render a clickable `<a href="courses/{baseKey}">` on the course title inside `<summary> h2`.
+- [x] Sections without a `CourseHref` (such as `General`) and `GroupBySection` sections render plain `<h2>` text without an `<a>` link.
+- [x] Unit tests in `tests/Ren.Courses.Tests/BlogPageTests.cs` verify the removed strip, the clickable course title link, and the non-linked fallback.
+- [x] `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj` passes with zero failures.
 
 ## Verify
 
@@ -47,4 +47,4 @@ Base commit: `b9feee3`. Baseline: JS 406/406, .NET 517/523 (6 depot skipped), bo
 
 ## Outcome
 
-Pending.
+Merged `fddacf1` (`wt/B-082`). Removed `<div data-course-summary>` and `Course overview →` from `Components/PostsList.razor`, linked `@sectionGroup.Title` (or `@sectionGroup.Badge` when `Title` is empty) inside `<summary> h2` to `@sectionGroup.CourseHref` when `!GroupBySection && !string.IsNullOrWhiteSpace(sectionGroup.CourseHref)`, and kept `General` / `GroupBySection` unlinked. `.NET`: 518 passed, 0 failed, 6 skipped (524 total).
