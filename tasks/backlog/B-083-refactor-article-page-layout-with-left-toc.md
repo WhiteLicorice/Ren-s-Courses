@@ -1,6 +1,6 @@
 # B-083 — Refactor article page layout with left TOC sidebar and symmetrical wider reading column
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Severity:** Should fix
 **Source:** Owner request, 2026-12-14
 **Depends on:** —
@@ -29,13 +29,13 @@ Article pages currently place the Table of Contents on the right and constrain t
 
 ## Acceptance criteria
 
-- [ ] Desktop article layout places `<aside>` TOC on the left, wider `<article>` (`max-w-[78ch]`) in the center, and a matching symmetrical right spacer column (`xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]`).
-- [ ] Left sidebar displays a clean title/header, `Table of Contents` heading, `#toc-content` inside its sticky scrollable parent, and a `Links` section.
-- [ ] Article header is left-aligned and maintains Download/Submit functionality and mobile touch targets (`>= 44px`).
-- [ ] `Styles/app.css` enhances `.prose` readability and inline code styling, and `wwwroot/css/app.css` is rebuilt cleanly.
-- [ ] `tests/fixtures/toc-fixtures.js` mirrors the updated `Blog.razor` hooks and `BlogPageTests.TocHarnessContract_MatchesTheArticleLayout` passes.
-- [ ] Unit tests in `tests/Ren.Courses.Tests/BlogPageTests.cs` verify the left-TOC grid ordering, wider reading column, and left-aligned header.
-- [ ] `npm test`, `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj`, and headless Chromium layout verification (checking left/right symmetry, reading width, contrast, and zero horizontal overflow at `375px`, `768px`, and `1440px`) all pass.
+- [x] Desktop article layout places `<aside>` TOC on the left, wider `<article>` (`max-w-[78ch]`) in the center, and a matching symmetrical right spacer column (`xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]`).
+- [x] Left sidebar displays a clean title/header, `Table of Contents` heading, `#toc-content` inside its sticky scrollable parent, and a `Links` section.
+- [x] Article header is left-aligned and maintains Download/Submit functionality and mobile touch targets (`>= 44px`).
+- [x] `Styles/app.css` enhances `.prose` readability and inline code styling, and `wwwroot/css/app.css` is rebuilt cleanly.
+- [x] `tests/fixtures/toc-fixtures.js` mirrors the updated `Blog.razor` hooks and `BlogPageTests.TocHarnessContract_MatchesTheArticleLayout` passes.
+- [x] Unit tests in `tests/Ren.Courses.Tests/BlogPageTests.cs` verify the left-TOC grid ordering, wider reading column, and left-aligned header.
+- [x] `npm test`, `dotnet test tests/Ren.Courses.Tests/Ren.Courses.Tests.csproj`, and headless Chromium layout verification (checking left/right symmetry, reading width, contrast, and zero horizontal overflow at `375px`, `768px`, and `1440px`) all pass.
 
 ## Verify
 
@@ -54,4 +54,4 @@ Base commit: `b9feee3`. Baseline: JS 406/406, .NET 517/523 (6 depot skipped), bo
 
 ## Outcome
 
-Pending.
+Merged `ab4fd62` (`wt/B-083`). Refactored `Components/Pages/Blog.razor` to `xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]` with sticky left `<aside>` TOC, centered `max-w-[78ch]` `<article>`, `aria-hidden="true"` right spacer, and left-aligned `<header>` + `#submission-menu-panel`. Updated `Styles/app.css`, `tests/fixtures/toc-fixtures.js`, `DESIGN.md`, and `BlogPageTests.cs`. `.NET`: 519 passed, 0 failed, 6 skipped; `JS`: 406/406; Chromium: `0px` symmetry delta, zero horizontal overflow, WCAG AA across all 17 themes.
