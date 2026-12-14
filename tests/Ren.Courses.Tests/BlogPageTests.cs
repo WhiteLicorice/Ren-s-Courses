@@ -491,6 +491,68 @@ public class BlogPageTests
     }
 
     [Fact]
+    public void ArticleLayout_UsesLeftTocSymmetricalGridAndLeftAlignedHeader()
+    {
+        using var ctx = new BunitContext();
+        var post = new Post<CourseFrontMatter>
+        {
+            Url = "left-toc-layout",
+            HtmlContent = "<h2>Section One</h2><p>Body</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Relational Algebra",
+                Subtitle = "Core operators",
+                Published = new DateTime(2026, 3, 1),
+                Submissions =
+                [
+                    new() { Name = "Exercise", Link = "https://forms.gle/ex" }
+                ]
+            }
+        };
+
+        ctx.Services.AddSingleton(CreateServiceWithPosts([post]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var cut = ctx.Render<Blog>(parameters => parameters.Add(p => p.FileName, "left-toc-layout"));
+
+        var grid = cut.Find("div.grid");
+        Assert.Contains("xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]", grid.ClassName);
+
+        var columns = grid.Children;
+        Assert.Equal(3, columns.Length);
+        Assert.Equal("ASIDE", columns[0].TagName);
+        Assert.Equal("ARTICLE", columns[1].TagName);
+        Assert.Equal("DIV", columns[2].TagName);
+        Assert.Equal("true", columns[2].GetAttribute("aria-hidden"));
+        Assert.Contains("hidden", columns[2].ClassName);
+        Assert.Contains("xl:block", columns[2].ClassName);
+
+        var article = columns[1];
+        Assert.Contains("max-w-[78ch]", article.ClassName);
+
+        var header = article.QuerySelector("header");
+        Assert.NotNull(header);
+        Assert.Contains("text-left", header.ClassName);
+        Assert.DoesNotContain("text-center", header.ClassName);
+
+        var panel = cut.Find("#submission-menu-panel");
+        Assert.Contains("left-0", panel.ClassName);
+        Assert.DoesNotContain("left-1/2", panel.ClassName);
+
+        var desktopToc = columns[0].QuerySelector("#toc-content");
+        Assert.NotNull(desktopToc);
+        var tocParent = desktopToc.ParentElement;
+        Assert.NotNull(tocParent);
+        Assert.Contains("sticky", tocParent.ClassName);
+        Assert.Contains("overflow-y-auto", tocParent.ClassName);
+        Assert.Contains("Table of Contents", tocParent.TextContent);
+        Assert.Contains("Relational Algebra", tocParent.TextContent);
+        Assert.NotNull(tocParent.QuerySelector("a[href='']"));
+    }
+
+    [Fact]
     public void Article_WithoutDiagrams_DoesNotRenderDiagramWidget()
     {
         using var ctx = new BunitContext();
