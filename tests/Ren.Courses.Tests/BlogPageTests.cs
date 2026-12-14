@@ -491,6 +491,69 @@ public class BlogPageTests
     }
 
     [Fact]
+    public void ArticleLayout_UsesLeftTocSymmetricalGridAndCenteredHeader()
+    {
+        using var ctx = new BunitContext();
+        var post = new Post<CourseFrontMatter>
+        {
+            Url = "left-toc-layout",
+            HtmlContent = "<h2>Section One</h2><p>Body</p>",
+            FrontMatter = new CourseFrontMatter
+            {
+                Title = "Relational Algebra",
+                Subtitle = "Core operators",
+                Published = new DateTime(2026, 3, 1),
+                Submissions =
+                [
+                    new() { Name = "Exercise", Link = "https://forms.gle/ex" }
+                ]
+            }
+        };
+
+        ctx.Services.AddSingleton(CreateServiceWithPosts([post]));
+        ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+        ctx.Services.AddSingleton<FrontmatterStatusService>();
+        ConfigureArticleScripts(ctx);
+
+        var cut = ctx.Render<Blog>(parameters => parameters.Add(p => p.FileName, "left-toc-layout"));
+
+        var grid = cut.Find("div.grid");
+        Assert.Contains("xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]", grid.ClassName);
+
+        var columns = grid.Children;
+        Assert.Equal(3, columns.Length);
+        Assert.Equal("ASIDE", columns[0].TagName);
+        Assert.Equal("ARTICLE", columns[1].TagName);
+        Assert.Equal("DIV", columns[2].TagName);
+        Assert.Equal("true", columns[2].GetAttribute("aria-hidden"));
+        Assert.Contains("hidden", columns[2].ClassName);
+        Assert.Contains("xl:block", columns[2].ClassName);
+
+        var article = columns[1];
+        Assert.Contains("max-w-[78ch]", article.ClassName);
+
+        var header = article.QuerySelector("header");
+        Assert.NotNull(header);
+        Assert.Contains("text-center", header.ClassName);
+        Assert.DoesNotContain("text-left", header.ClassName);
+
+        var panel = cut.Find("#submission-menu-panel");
+        Assert.Contains("left-1/2", panel.ClassName);
+        Assert.Contains("-translate-x-1/2", panel.ClassName);
+
+        var desktopToc = columns[0].QuerySelector("#toc-content");
+        Assert.NotNull(desktopToc);
+        var tocParent = desktopToc.ParentElement;
+        Assert.NotNull(tocParent);
+        Assert.Contains("sticky", tocParent.ClassName);
+        Assert.Contains("overflow-y-auto", tocParent.ClassName);
+        Assert.Contains("Table of Contents", tocParent.TextContent);
+        Assert.DoesNotContain("Relational Algebra", tocParent.TextContent);
+        Assert.DoesNotContain("Links", tocParent.TextContent);
+        Assert.Null(tocParent.QuerySelector("a[href='']"));
+    }
+
+    [Fact]
     public void Article_WithoutDiagrams_DoesNotRenderDiagramWidget()
     {
         using var ctx = new BunitContext();
@@ -865,23 +928,106 @@ public class BlogPageTests
                 Assert.DoesNotContain("FIX 99", cut.Markup);
                 Assert.DoesNotContain("Foundations of Computing", cut.Markup);
 
-                // Catalog course accordion renders a compact Course overview link to /courses/{baseKey}.
+                // Catalog course accordion removes the Course overview strip and links the course title in <summary> h2.
+                Assert.DoesNotContain("Course overview", cut.Markup);
                 var courseSection = cut.Find("details[data-course-section='fixture-course-a-lab']");
-                var summaryStrip = courseSection.QuerySelector("[data-course-summary]");
-                Assert.NotNull(summaryStrip);
+                Assert.Null(courseSection.QuerySelector("[data-course-summary]"));
 
-                var overviewLink = summaryStrip!.QuerySelector("a[href='courses/fixture-course-a']");
-                Assert.NotNull(overviewLink);
-                Assert.Contains("Course overview", overviewLink!.TextContent);
-                Assert.Equal("Course overview for FIX 101 · LAB", overviewLink.GetAttribute("aria-label"));
-                Assert.Contains("min-h-[44px]", overviewLink.ClassName);
-                var decorativeArrow = overviewLink.QuerySelector("span[aria-hidden='true']");
-                Assert.NotNull(decorativeArrow);
-                Assert.Equal("→", decorativeArrow!.TextContent.Trim());
+                var badgeSpan = courseSection.QuerySelector("summary > div > span");
+                Assert.NotNull(badgeSpan);
+                Assert.Equal("FIX 101 · LAB", badgeSpan!.TextContent.Trim());
 
-                // General section has no course page, so the summary strip is omitted entirely.
+                var titleLink = courseSection.QuerySelector("summary h2 a[href='courses/fixture-course-a']");
+                Assert.NotNull(titleLink);
+                Assert.Equal("Synthetic Systems Design", titleLink!.TextContent.Trim());
+                Assert.Contains("hover:text-accent", titleLink.ClassName);
+                Assert.Contains("hover:underline", titleLink.ClassName);
+                Assert.Contains("focus-visible:text-accent", titleLink.ClassName);
+                Assert.Contains("focus-visible:underline", titleLink.ClassName);
+
+                // General section has no course page, so its heading renders plain text without a link.
                 var generalSection = cut.Find("details[data-course-section='General']");
                 Assert.Null(generalSection.QuerySelector("[data-course-summary]"));
+                Assert.Null(generalSection.QuerySelector("summary h2 a"));
+                var generalHeading = generalSection.QuerySelector("summary h2");
+                Assert.NotNull(generalHeading);
+                Assert.Equal("General", generalHeading!.TextContent.Trim());
+            }
+            finally
+            {
+                BuildTimeProvider.IsShowcaseMode = previousShowcaseMode;
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempCoursesDir))
+            {
+                Directory.Delete(tempCoursesDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void Home_CourseAccordion_LinksBadgeWhenTitleEmpty_AndOmitsLinkWhenGroupBySection()
+    {
+        var tempCoursesDir = Path.Combine(Path.GetTempPath(), $"ren-courses-b082-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempCoursesDir);
+        try
+        {
+            File.WriteAllText(Path.Combine(tempCoursesDir, "fixture-course-b.md"), """
+                ---
+                title: ""
+                code: "FIX 202"
+                tags: [fixture-course-b]
+                ---
+                """);
+
+            using var ctx = new BunitContext();
+            var post = new Post<CourseFrontMatter>
+            {
+                Url = "fixture-b-note1",
+                HtmlContent = "<p>Note body</p>",
+                FrontMatter = new CourseFrontMatter
+                {
+                    Title = "Fixture Note 1",
+                    Published = new DateTime(2026, 3, 11),
+                    Tags = ["fixture-course-b"],
+                    Week = "Week 1",
+                }
+            };
+
+            ctx.Services.AddSingleton(CreateServiceWithPosts([post]));
+            ctx.Services.AddSingleton(new CourseContentProvider(CreateServiceWithPosts([])));
+            ctx.Services.AddSingleton<FrontmatterStatusService>();
+            ctx.Services.AddSingleton(new CourseMetadataProvider(tempCoursesDir));
+            ConfigureArticleScripts(ctx);
+
+            var previousShowcaseMode = BuildTimeProvider.IsShowcaseMode;
+            try
+            {
+                BuildTimeProvider.IsShowcaseMode = true;
+
+                // When Title is empty and course has a catalog page, the badge inside <h2> is linked.
+                var blogCut = ctx.Render<Blog>();
+                Assert.DoesNotContain("Course overview", blogCut.Markup);
+
+                var courseSection = blogCut.Find("details[data-course-section='fixture-course-b']");
+                Assert.Null(courseSection.QuerySelector("[data-course-summary]"));
+
+                var badgeLink = courseSection.QuerySelector("summary h2 a[href='courses/fixture-course-b']");
+                Assert.NotNull(badgeLink);
+                Assert.Equal("FIX 202", badgeLink!.TextContent.Trim());
+                Assert.Contains("hover:underline", badgeLink.ClassName);
+                Assert.Contains("focus-visible:underline", badgeLink.ClassName);
+
+                // When GroupBySection is true, <h2> renders plain text without an <a> link.
+                var groupedCut = ctx.Render<BlazorStaticMinimalBlog.Components.PostsList>(parameters => parameters
+                    .Add(p => p.Posts, [post])
+                    .Add(p => p.GroupBySection, true));
+
+                Assert.Null(groupedCut.Find("details").QuerySelector("[data-course-summary]"));
+                Assert.Null(groupedCut.Find("details").QuerySelector("summary h2 a"));
+                Assert.Equal("Week 1", groupedCut.Find("details summary h2").TextContent.Trim());
             }
             finally
             {

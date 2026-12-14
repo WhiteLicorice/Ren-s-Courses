@@ -63,19 +63,23 @@
 @* CONTAINER: Full width to allow sidebar to reach edges *@
 <div class="w-full">
 
-    @* PERFECT CENTER GRID STRATEGY:
+    @* SYMMETRICAL 3-COLUMN GRID STRATEGY:
        1. Mobile/Tablet/Laptop (< xl): Single centered column. Sidebar hidden.
-       2. Desktop (>= xl): 3 Columns. [1fr Spacer] [Content 65ch] [1fr Sidebar].
-          This ensures the middle column is DEAD CENTER relative to the viewport.
+       2. Desktop (>= xl): 3 Columns. [Left TOC] [Content 78ch] [Right Spacer].
+          Equal outer tracks keep the reading column dead center at every desktop viewport.
     *@
-    <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(auto,65ch)_1fr] gap-8 relative max-w-[1920px] mx-auto">
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)] gap-8 xl:gap-10 relative max-w-[1920px] mx-auto">
 
-        @* === LEFT SPACER (Desktop Only) === *@
-        @* Keeps the grid symmetric *@
-        <div class="hidden xl:block"></div>
+        @* === LEFT SIDEBAR (Desktop Only >= xl) === *@
+        <aside class="hidden xl:block relative">
+            <div class="sticky top-20 overflow-y-auto max-h-[calc(100vh-6rem)] w-full max-w-[280px] ml-auto pt-8 pb-8 pr-6 border-r border-border-muted scrollbar-slim">
+                <p class="font-mono text-xs font-semibold uppercase tracking-wider text-text-main mb-3">Table of Contents</p>
+                <nav id="toc-content" aria-label="Table of contents"></nav>
+            </div>
+        </aside>
 
         @* === MAIN CONTENT (Center) === *@
-        <article class="min-w-0 w-full mx-auto max-w-[65ch]">
+        <article class="min-w-0 w-full mx-auto max-w-[78ch]">
 
             <header class="border-b border-border-muted pb-10 pt-10 text-center">
                 @* 1. Tags *@
@@ -254,13 +258,8 @@
 
         </article>
 
-        @* === RIGHT SIDEBAR (Desktop Only >= xl) === *@
-        <aside class="hidden xl:block relative">
-            <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
-                @* TOC Container *@
-                <nav id="toc-content" aria-label="Table of contents"></nav>
-            </div>
-        </aside>
+        @* === RIGHT SPACER (Desktop Only >= xl) === *@
+        <div class="hidden xl:block" aria-hidden="true"></div>
 
     </div>
 </div>

@@ -78,9 +78,14 @@ function buildTocHarnessPage() {
     </header>
     <main id="main" class="grow w-full mx-auto px-4 sm:px-6">
         <div class="w-full">
-            <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(auto,65ch)_1fr] gap-8 relative max-w-[1920px] mx-auto">
-                <div class="hidden xl:block"></div>
-                <article class="min-w-0 w-full mx-auto max-w-[65ch]">
+            <div class="grid grid-cols-1 xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)] gap-8 xl:gap-10 relative max-w-[1920px] mx-auto">
+                <aside class="hidden xl:block relative">
+                    <div class="sticky top-20 overflow-y-auto max-h-[calc(100vh-6rem)] w-full max-w-[280px] ml-auto pt-8 pb-8 pr-6 border-r border-border-muted scrollbar-slim">
+                        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-text-main mb-3">Table of Contents</p>
+                        <nav id="toc-content" aria-label="Table of contents"></nav>
+                    </div>
+                </aside>
+                <article class="min-w-0 w-full mx-auto max-w-[78ch]">
                     <header class="border-b border-border-muted pb-10 pt-10 text-center">
                         <h1 class="text-3xl font-bold text-text-main sm:text-5xl font-mono">${TITLE_TEXT}</h1>
                     </header>
@@ -101,11 +106,7 @@ function buildTocHarnessPage() {
                         </a>
                     </div>
                 </article>
-                <aside class="hidden xl:block relative">
-                    <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
-                        <nav id="toc-content" aria-label="Table of contents"></nav>
-                    </div>
-                </aside>
+                <div class="hidden xl:block" aria-hidden="true"></div>
             </div>
         </div>
     </main>
