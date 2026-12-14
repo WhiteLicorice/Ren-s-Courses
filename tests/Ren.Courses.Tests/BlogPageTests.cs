@@ -491,7 +491,7 @@ public class BlogPageTests
     }
 
     [Fact]
-    public void ArticleLayout_UsesLeftTocSymmetricalGridAndLeftAlignedHeader()
+    public void ArticleLayout_UsesLeftTocSymmetricalGridAndCenteredHeader()
     {
         using var ctx = new BunitContext();
         var post = new Post<CourseFrontMatter>
@@ -534,12 +534,12 @@ public class BlogPageTests
 
         var header = article.QuerySelector("header");
         Assert.NotNull(header);
-        Assert.Contains("text-left", header.ClassName);
-        Assert.DoesNotContain("text-center", header.ClassName);
+        Assert.Contains("text-center", header.ClassName);
+        Assert.DoesNotContain("text-left", header.ClassName);
 
         var panel = cut.Find("#submission-menu-panel");
-        Assert.Contains("left-0", panel.ClassName);
-        Assert.DoesNotContain("left-1/2", panel.ClassName);
+        Assert.Contains("left-1/2", panel.ClassName);
+        Assert.Contains("-translate-x-1/2", panel.ClassName);
 
         var desktopToc = columns[0].QuerySelector("#toc-content");
         Assert.NotNull(desktopToc);
@@ -548,8 +548,9 @@ public class BlogPageTests
         Assert.Contains("sticky", tocParent.ClassName);
         Assert.Contains("overflow-y-auto", tocParent.ClassName);
         Assert.Contains("Table of Contents", tocParent.TextContent);
-        Assert.Contains("Relational Algebra", tocParent.TextContent);
-        Assert.NotNull(tocParent.QuerySelector("a[href='']"));
+        Assert.DoesNotContain("Relational Algebra", tocParent.TextContent);
+        Assert.DoesNotContain("Links", tocParent.TextContent);
+        Assert.Null(tocParent.QuerySelector("a[href='']"));
     }
 
     [Fact]
