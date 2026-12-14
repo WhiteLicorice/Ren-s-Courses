@@ -60,27 +60,52 @@
 
 <PageTitle>@(string.IsNullOrWhiteSpace(post.FrontMatter.Title) ? WebsiteKeys.Title : $"{post.FrontMatter.Title} | {WebsiteKeys.Title}")</PageTitle>
 
+@{
+    var courseKeys = post.FrontMatter.GetCourseKeys().ToList();
+    var sidebarTitle = courseKeys.Count > 0 ? courseKeys[0] : post.FrontMatter.Title;
+}
+
 @* CONTAINER: Full width to allow sidebar to reach edges *@
 <div class="w-full">
 
-    @* PERFECT CENTER GRID STRATEGY:
+    @* SYMMETRICAL 3-COLUMN GRID STRATEGY:
        1. Mobile/Tablet/Laptop (< xl): Single centered column. Sidebar hidden.
-       2. Desktop (>= xl): 3 Columns. [1fr Spacer] [Content 65ch] [1fr Sidebar].
-          This ensures the middle column is DEAD CENTER relative to the viewport.
+       2. Desktop (>= xl): 3 Columns. [Left TOC] [Content 78ch] [Right Spacer].
+          Equal outer tracks keep the reading column dead center at every desktop viewport.
     *@
-    <div class="grid grid-cols-1 xl:grid-cols-[1fr_minmax(auto,65ch)_1fr] gap-8 relative max-w-[1920px] mx-auto">
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)] gap-8 xl:gap-10 relative max-w-[1920px] mx-auto">
 
-        @* === LEFT SPACER (Desktop Only) === *@
-        @* Keeps the grid symmetric *@
-        <div class="hidden xl:block"></div>
+        @* === LEFT SIDEBAR (Desktop Only >= xl) === *@
+        <aside class="hidden xl:block relative">
+            <div class="sticky top-20 overflow-y-auto max-h-[calc(100vh-6rem)] w-full max-w-[280px] ml-auto pt-8 pb-8 pr-6 border-r border-border-muted scrollbar-slim">
+                <div class="font-mono text-sm font-bold text-text-main pb-4 mb-5 border-b border-border-muted">
+                    @sidebarTitle
+                </div>
+                <p class="font-mono text-xs font-semibold uppercase tracking-wider text-text-main mb-3">Table of Contents</p>
+                <nav id="toc-content" aria-label="Table of contents"></nav>
+                <div class="mt-6 pt-5 border-t border-border-muted">
+                    <p class="font-mono text-xs font-semibold uppercase tracking-wider text-text-dim mb-2.5">Links</p>
+                    <div class="flex flex-col gap-1.5 text-sm font-mono">
+                        @foreach (var tag in courseKeys)
+                        {
+                            <a href="courses/@CourseMetadataProvider.GetBaseCourseKey(tag)"
+                                class="text-text-dim hover:text-accent transition-colors truncate">
+                                @tag
+                            </a>
+                        }
+                        <a href="" class="text-text-dim hover:text-accent transition-colors">Home</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
 
         @* === MAIN CONTENT (Center) === *@
-        <article class="min-w-0 w-full mx-auto max-w-[65ch]">
+        <article class="min-w-0 w-full mx-auto max-w-[78ch]">
 
-            <header class="border-b border-border-muted pb-10 pt-10 text-center">
+            <header class="border-b border-border-muted pb-8 pt-8 sm:pt-10 text-left">
                 @* 1. Tags *@
-                <div class="mb-6 flex flex-wrap justify-center gap-2">
-                    @foreach (var tag in post.FrontMatter.GetCourseKeys())
+                <div class="mb-4 flex flex-wrap items-center gap-2">
+                    @foreach (var tag in courseKeys)
                     {
                         <a href="@blazorStaticContentService.Options.Tags.TagsPageUrl/@tag"
                             class="inline-flex items-center min-h-[44px] sm:min-h-[32px] rounded border border-accent/50 bg-accent-dim px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent hover:text-accent-contrast transition-colors uppercase tracking-wider">
@@ -90,18 +115,18 @@
                 </div>
 
                 @* 2. Title *@
-                <h1 class="text-3xl font-bold text-text-main sm:text-5xl font-mono">@post.FrontMatter.Title</h1>
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-text-main font-mono leading-tight">@post.FrontMatter.Title</h1>
 
                 @* 3. Subtitle *@
                 @if (!string.IsNullOrWhiteSpace(post.FrontMatter.Subtitle))
                 {
-                    <p class="mt-3 text-xl text-text-dim font-mono">@post.FrontMatter.Subtitle</p>
+                    <p class="mt-3 text-lg sm:text-xl text-text-dim font-mono">@post.FrontMatter.Subtitle</p>
                 }
 
                 @* 4. Metadata *@
-                <div class="mt-8 flex flex-col items-center gap-3">
+                <div class="mt-6 flex flex-col items-start gap-3">
                     <div
-                        class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-3 text-sm text-text-dim font-mono">
+                        class="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-3 text-sm text-text-dim font-mono">
                         @foreach (var author in post.FrontMatter.Authors ?? [])
                         {
                             @if (!string.IsNullOrWhiteSpace(author.GitHubUserName))
@@ -133,7 +158,7 @@
                     }
                     @if (hasExternal || hasGenerated || post.FrontMatter.Submissions.Count > 0)
                     {
-                        <div class="relative flex w-full flex-wrap items-start justify-center gap-4" data-material-actions>
+                        <div class="relative flex w-full flex-wrap items-start justify-start gap-4" data-material-actions>
                             @if (hasGenerated)
                             {
                                 var leafSlug = post.Url.Split('/').Last();
@@ -190,7 +215,7 @@
                                         </svg>
                                     </button>
                                     <div id="submission-menu-panel"
-                                        class="submission-menu-panel absolute left-1/2 top-full z-30 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-2 text-left">
+                                        class="submission-menu-panel absolute left-0 top-full z-30 w-72 max-w-[calc(100vw-2rem)] pt-2 text-left">
                                         <div class="rounded-lg border border-border-muted bg-surface p-2 shadow-xl">
                                             <p class="px-2 pb-2 pt-1 font-mono text-xs text-text-dim">Choose a submission bin</p>
                                             <ul class="flex flex-col gap-1">
@@ -254,13 +279,8 @@
 
         </article>
 
-        @* === RIGHT SIDEBAR (Desktop Only >= xl) === *@
-        <aside class="hidden xl:block relative">
-            <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-4rem)] pt-10 pl-8 scrollbar-slim">
-                @* TOC Container *@
-                <nav id="toc-content" aria-label="Table of contents"></nav>
-            </div>
-        </aside>
+        @* === RIGHT SPACER (Desktop Only >= xl) === *@
+        <div class="hidden xl:block" aria-hidden="true"></div>
 
     </div>
 </div>

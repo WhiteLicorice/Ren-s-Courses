@@ -34,7 +34,7 @@ Ren's Courses uses a dark-first, developer-inspired academic workspace aesthetic
 
 ## Layout and components
 
-- **Article reading column:** Centered `max-w-[65ch]` with symmetric desktop `xl:grid-cols-[1fr_minmax(auto,65ch)_1fr]` TOC sidebar and touch-accessible mobile TOC disclosure.
+- **Article reading column:** Centered `max-w-[78ch]` with symmetrical desktop `xl:grid-cols-[minmax(240px,1fr)_minmax(0,78ch)_minmax(240px,1fr)]` left-TOC sidebar, matching right spacer, left-aligned article header, and touch-accessible mobile TOC disclosure.
 - **Navigation (`NavMenu.razor`):** Fixed top bar with offline status indicator, brand mark, desktop links (`menu.json`), compact Palette icon 17-theme switcher (`#theme-switcher-btn` and grouped popover `#theme-switcher-menu`), and accessible mobile drawer (`role="dialog"`, `aria-modal="true"`).
 - **Courses catalog, material listings, and slimmed course overviews (shipped in `B-045`, `B-050`, and `B-077`):** Dedicated course catalog and detail pages (`Courses.razor` at `/courses` and `/courses/{CourseKey}`) displaying course descriptions, prerequisites, material counts, and schedule/venue metadata from `Content/Courses/*.md`, paired with Moodle-inspired traditional topic and course section lists (`PostsList.razor`, `Materials.razor`) with collapsible sections, activity-type icons, inline status badges, crisp horizontal rows, a slimmed `Materials.razor` overview header linking to `/courses/{CourseKey}`, and umbrella course filter toggles.
 - **Interactive diagrams (`InteractiveDiagram.razor`):** Step-by-step Mermaid viewer (`Previous` / `Next` + step counter, fixed step height across transitions, overflow scroll cues).
