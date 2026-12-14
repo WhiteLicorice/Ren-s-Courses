@@ -186,6 +186,8 @@ No owner-order ticket is open. B-010 and B-001 are `DONE`.
 | B-079 | [Remove course description, prerequisites, and item count from landing home page accordions](backlog/B-079-remove-course-summary-details-from-home-accordion.md) | DONE | B-077 |
 | B-080 | [Restore headless LMS lead blurb on landing home page](backlog/B-080-restore-headless-lms-blurb-on-home-page.md) | DONE | — |
 | B-081 | [Replace navbar theme dropdown with a Palette icon switcher](backlog/B-081-palette-icon-theme-switcher.md) | DONE | — |
+| B-082 | [Replace course overview strip with clickable course title link](backlog/B-082-replace-course-overview-strip-with-clickable-course-title.md) | IN PROGRESS | B-079 |
+| B-083 | [Refactor article page layout with left TOC sidebar and symmetrical wider reading column](backlog/B-083-refactor-article-page-layout-with-left-toc.md) | IN PROGRESS | — |
 
 Tickets B-016 to B-023 came from the owner on 2026-11-11, at commit `c13f018`. B-016 to B-021 move `Content` to the private repository `RensMaterialDepot`. B-022 and B-023 add a License page to the PDF template. Four of them change another repository: B-017 and B-020 work in the depot, B-022 works in `RensMarkdownTemplates`, and B-023 also works in `D:\Courses\RensMaterials`. The owner did not place them in `Owner order`.
 
