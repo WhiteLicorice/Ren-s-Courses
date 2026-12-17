@@ -164,6 +164,37 @@ public class PageTitleAndStylesRegressionTests
     }
 
     [Fact]
+    public void NavMenu_UsesFullWidthContainerAndRightAlignedMenus()
+    {
+        using var ctx = CreateFullContext();
+
+        var cut = ctx.Render<NavMenu>();
+
+        var innerBar = cut.Find("#main-navbar > div");
+        Assert.Contains("w-full", innerBar.ClassList);
+        Assert.Contains("justify-between", innerBar.ClassList);
+        Assert.DoesNotContain("max-w-5xl", innerBar.ClassList);
+        Assert.DoesNotContain("mx-auto", innerBar.ClassList);
+
+        var desktopNav = cut.Find("#main-navbar nav");
+        var navMarkup = desktopNav.InnerHtml;
+        var themeIdx = navMarkup.IndexOf("id=\"theme-switcher-btn\"", StringComparison.Ordinal);
+        var dropdownIdx = navMarkup.IndexOf("id=\"desktop-dropdown-btn\"", StringComparison.Ordinal);
+        Assert.True(themeIdx >= 0 && dropdownIdx > themeIdx,
+            "Desktop dropdown button must sit at the far right after the theme switcher.");
+
+        var desktopDropdown = cut.Find("#desktop-dropdown-menu");
+        Assert.Contains("right-0", desktopDropdown.ClassList);
+        Assert.Contains("origin-top-right", desktopDropdown.ClassList);
+
+        var mobilePanel = cut.Find("#mobile-menu-container > div:not(#mobile-backdrop)");
+        Assert.Contains("ml-auto", mobilePanel.ClassList);
+        Assert.Contains("w-full", mobilePanel.ClassList);
+        Assert.Contains("max-w-sm", mobilePanel.ClassList);
+        Assert.Contains("border-l", mobilePanel.ClassList);
+    }
+
+    [Fact]
     public void SiteCss_RestoresActiveNavAccentColorAndOpaqueCalendarTodayTint()
     {
         var appRazor = File.ReadAllText(Path.Combine(RepoPaths.Root, "Components", "App.razor"));

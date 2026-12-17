@@ -91,3 +91,39 @@ describe('Phone tap targets, tag size, and empty-state contrast (B-003, B-007, B
         expect(appCss).toContain('min-height: 44px');
     });
 });
+
+describe('Navbar flush layout and right-aligned expanded menus', () => {
+    test('NavMenu uses a full-width inner bar without centered max-w-5xl constraints', () => {
+        const headerMatch = navMenuRazor.match(/<header id="main-navbar"[\s\S]*?<div class="([^"]+)">/);
+        expect(headerMatch).not.toBeNull();
+        const innerClasses = headerMatch[1].split(/\s+/);
+        expect(innerClasses).toContain('w-full');
+        expect(innerClasses).toContain('justify-between');
+        expect(innerClasses).not.toContain('max-w-5xl');
+        expect(innerClasses).not.toContain('mx-auto');
+    });
+
+    test('NavMenu places the desktop dropdown trigger at the far right and aligns both expanded menus right', () => {
+        const navMatch = navMenuRazor.match(/<nav aria-label="Primary navigation"[\s\S]*?<\/nav>/);
+        expect(navMatch).not.toBeNull();
+        const desktopNav = navMatch[0];
+        const themeIdx = desktopNav.indexOf('<ThemeSwitcher');
+        const dropdownBtnIdx = desktopNav.indexOf('id="desktop-dropdown-btn"');
+        expect(themeIdx).toBeGreaterThan(-1);
+        expect(dropdownBtnIdx).toBeGreaterThan(themeIdx);
+
+        const dropdownMenuMatch = navMenuRazor.match(/<div id="desktop-dropdown-menu"[\s\S]*?class="([^"]+)"/);
+        expect(dropdownMenuMatch).not.toBeNull();
+        const dropdownClasses = dropdownMenuMatch[1].split(/\s+/);
+        expect(dropdownClasses).toContain('right-0');
+        expect(dropdownClasses).toContain('origin-top-right');
+
+        const mobilePanelMatch = navMenuRazor.match(/<div id="mobile-backdrop"[\s\S]*?<\/div>\s*<div\s+class="([^"]+)">/);
+        expect(mobilePanelMatch).not.toBeNull();
+        const mobilePanelClasses = mobilePanelMatch[1].split(/\s+/);
+        expect(mobilePanelClasses).toContain('ml-auto');
+        expect(mobilePanelClasses).toContain('w-full');
+        expect(mobilePanelClasses).toContain('max-w-sm');
+        expect(mobilePanelClasses).toContain('border-l');
+    });
+});
